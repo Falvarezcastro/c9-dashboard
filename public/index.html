@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C9 · Dashboard · Control de Acceso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --bg2: #121726;
+      --bg3: #182033;
+      --bg4: #1e2840;
+      --line: #29324b;
+      --text: #cfd8f6;
+      --dim: #6c7aa8;
+      --bright: #f1f5ff;
+      --blue: #4f8eff;
+      --violet: #a78bfa;
+      --green: #43d97b;
+      --red: #ff6b6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+    }
+
+    .hdr {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'DM Mono', monospace;
+      color: var(--blue);
+      letter-spacing: 0.22em;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .hdr-spacer {
+      flex: 1;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      border-right: 1px solid var(--line);
+    }
+
+    .user-name {
+      color: var(--bright);
+      font-weight: 500;
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .btn-logout {
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 40px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .login-card h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      color: var(--bright);
+    }
+
+    .login-card p {
+      color: var(--dim);
+      margin-bottom: 24px;
+      font-size: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: var(--bg4);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 10px;
+      background: var(--blue);
+      border: none;
+      border-radius: 4px;
+      color: white;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-login:hover {
+      opacity: 0.9;
+    }
+
+    .btn-login:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: var(--red);
+      font-size: 11px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .modules-container {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .module-btn {
+      aspect-ratio: 1;
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      transition: all 0.2s;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .module-btn:hover {
+      background: var(--bg4);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .module-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    .module-viewer {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg);
+      z-index: 200;
+    }
+
+    .module-viewer.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .module-viewer-header {
+      height: 54px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 12px;
+    }
+
+    .module-viewer-title {
+      font-weight: 600;
+      color: var(--bright);
+      flex: 1;
+    }
+
+    .btn-close {
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--dim);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .btn-close:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .module-iframe {
+      flex: 1;
+      border: none;
+      background: var(--bg);
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: var(--dim);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--line);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-container">
+    <div class="login-card">
+      <h1>🔐 C9</h1>
+      <p>Acceso al sistema de control</p>
+      
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="password" required>
+        </div>
+        <button type="submit" class="btn-login" id="btnLogin">Ingresar</button>
+        <div class="error-msg" id="errorMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN VIEW -->
+  <div id="mainView" style="display: none; height: 100vh; display: flex; flex-direction: column;">
+    <!-- Header -->
+    <div class="hdr">
+      <div class="logo">C9</div>
+      <div class="hdr-spacer"></div>
+      <div class="user-info">
+        <div>
+          <div class="user-name" id="userName">-</div>
+          <div class="user-role" id="userRole">admin</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+
+    <!-- Modules Grid -->
+    <div style="flex: 1; overflow-y: auto;">
+      <div class="modules-container" id="modulesContainer">
+        <!-- Se llenará dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE VIEWER -->
+  <div id="moduleViewer" class="module-viewer">
+    <div class="module-viewer-header">
+      <span class="module-viewer-title" id="moduleViewerTitle">Módulo</span>
+      <button class="btn-close" onclick="closeModule()">Cerrar</button>
+    </div>
+    <iframe id="moduleIframe" class="module-iframe"></iframe>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingView" class="loading" style="display: none;">
+    <div class="spinner"></div>
+    <span>Cargando...</span>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+      authDomain: "operaciones-746b5.firebaseapp.com",
+      projectId: "operaciones-746b5",
+      storageBucket: "operaciones-746b5.firebasestorage.app",
+      messagingSenderId: "259817619945",
+      appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Mapeo de módulos HTML
+    const modulesMap = {
+      'Estudios': 'Estudios.html',
+      'Sonido': 'Sonido.html',
+      'Video': 'Video.html',
+      'Camara': 'Camara.html',
+      'Iluminacion': 'Iluminacion.html',
+      'Empleados_consulta': 'Empleados_consulta.html',
+      'Base_de_datos': 'Base_de_datos.html',
+      'Asignaciones_Programas': 'Asignaciones_Programas.html',
+      'Tape': 'Tape.html',
+      'C9_Limpieza_Firebase': 'C9_Limpieza_Firebase.html',
+      'Estudios_admin': 'Estudios_admin.html'
+    };
+
+    let currentUser = null;
+
+    // Monitorear cambios de autenticación
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        currentUser = user;
+        await loadUserModules(user.uid);
+        showMainView();
+      } else {
+        showLoginView();
+      }
+    });
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const btnLogin = document.getElementById('btnLogin');
+      const errorMsg = document.getElementById('errorMsg');
+
+      btnLogin.disabled = true;
+      errorMsg.textContent = '';
+
+      try {
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        currentUser = userCredential.user;
+        await loadUserModules(userCredential.user.uid);
+      } catch (error) {
+        errorMsg.textContent = 'Email o contraseña incorrectos';
+      } finally {
+        btnLogin.disabled = false;
+      }
+    }
+
+    async function loadUserModules(userId) {
+      try {
+        // Buscar en la colección usuarios por email
+        const email = currentUser.email;
+        const userQuery = await db.collection('usuarios')
+          .where('email', '==', email)
+          .get();
+
+        if (userQuery.empty) {
+          console.error('Usuario no encontrado en Firestore');
+          logout();
+          return;
+        }
+
+        const userData = userQuery.docs[0].data();
+        const modulos = userData.modulos || [];
+        const nombre = userData.nombre || email;
+
+        // Actualizar UI
+        document.getElementById('userName').textContent = nombre;
+        document.getElementById('userRole').textContent = email;
+
+        // Mostrar módulos
+        renderModules(modulos);
+      } catch (error) {
+        console.error('Error al cargar módulos:', error);
+      }
+    }
+
+    function renderModules(modulos) {
+      const container = document.getElementById('modulesContainer');
+      container.innerHTML = '';
+
+      modulos.forEach(moduloName => {
+        const btn = document.createElement('button');
+        btn.className = 'module-btn';
+        btn.textContent = moduloName;
+        btn.onclick = () => openModule(moduloName);
+        container.appendChild(btn);
+      });
+    }
+
+    function openModule(moduleName) {
+      const htmlFile = modulesMap[moduleName];
+      if (!htmlFile) {
+        alert(`No se encontró el archivo para ${moduleName}`);
+        return;
+      }
+
+      document.getElementById('moduleViewerTitle').textContent = moduleName;
+      document.getElementById('moduleIframe').src = htmlFile;
+      document.getElementById('moduleViewer').classList.add('active');
+    }
+
+    function closeModule() {
+      document.getElementById('moduleViewer').classList.remove('active');
+      document.getElementById('moduleIframe').src = '';
+    }
+
+    function showLoginView() {
+      document.getElementById('loginView').style.display = 'flex';
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('moduleViewer').classList.remove('active');
+    }
+
+    function showMainView() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('mainView').style.display = 'flex';
+    }
+
+    async function logout() {
+      await auth.signOut();
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+      showLoginView();
+    }
+  </script>
+</body>
+</html>

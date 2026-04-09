@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C9 · Estudios &amp; Controles · Firebase</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0f17;
+  --bg2:#121726;
+  --bg3:#182033;
+  --bg4:#1e2840;
+  --line:#29324b;
+  --text:#cfd8f6;
+  --dim:#6c7aa8;
+  --bright:#f1f5ff;
+  --blue:#4f8eff;
+  --violet:#a78bfa;
+  --green:#43d97b;
+  --red:#ff6b6b;
+  --yellow:#f5c542;
+  --orange:#ff9f43;
+}
+
+body.light{
+  --bg:#f3f6fb;
+  --bg2:#ffffff;
+  --bg3:#eef3fb;
+  --bg4:#e7edf8;
+  --line:#cfd8ea;
+  --text:#1f2a44;
+  --dim:#5f6f91;
+  --bright:#0f172a;
+  --blue:#2563eb;
+  --violet:#7c3aed;
+  --green:#16a34a;
+  --red:#dc2626;
+  --yellow:#ca8a04;
+  --orange:#ea580c;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:13px;
+}
+.hdr{
+  height:54px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  padding:0 20px;
+  border-bottom:1px solid var(--line);
+  background:var(--bg2);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.logo{
+  font-family:'DM Mono',monospace;
+  color:var(--blue);
+  letter-spacing:.22em;
+  font-weight:600;
+  font-size:15px;
+}
+.live{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 0 0 rgba(67,217,123,.5);
+  animation:blink 1.5s infinite;
+}
+@keyframes blink{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(67,217,123,.5)}
+  50%{opacity:.55;box-shadow:0 0 0 6px rgba(67,217,123,0)}
+}
+.hdr-date{
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  color:var(--dim);
+}
+.hdr-date b{color:var(--bright)}
+.badge{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border:1px solid rgba(79,142,255,.25);
+  border-radius:6px;
+  color:var(--blue);
+  background:rgba(79,142,255,.08);
+}
+.badge-firebase{
+  border-color:rgba(255,160,0,.4);
+  color:var(--orange);
+  background:rgba(255,160,0,.1);
+}
+.clock{
+  margin-left:auto;
+  font-family:'DM Mono',monospace;
+  font-size:12px;
+  color:var(--dim);
+  padding:5px 12px;
+  border:1px solid var(--line);
+  border-radius:6px;
+}
+.wrap{padding:16px 20px}
+
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:11px;
+  font-weight:600;
+  padding:8px 14px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--bg3);
+  color:var(--text);
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:var(--bg4);border-color:var(--blue)}
+.inp{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:11px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:var(--bg3);
+  color:var(--text);
+  width:140px;
+}
+.spacer{flex:1}
+
+.sheets-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:500;
+  padding:8px 14px;
+  border-radius:8px;
+  margin-bottom:12px;
+  color:var(--dim);
+  background:var(--bg3);
+  border:1px solid var(--line);
+}
+.sheets-bar .dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--dim);
+}
+.sheets-bar.sync .dot{background:var(--yellow);animation:pulse 1s infinite}
+.sheets-bar.ok .dot{background:var(--green)}
+.sheets-bar.ok{color:var(--green)}
+.sheets-bar.err .dot{background:var(--red)}
+.sheets-bar.err{color:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.box{
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.grid-scroll{
+  overflow-x:auto;
+  overflow-y:auto;
+  max-height:calc(100vh - 210px);
+}
+
+.gtable{
+  border-collapse:collapse;
+  width:100%;
+  min-width:1100px;
+  table-layout:fixed;
+}
+.gtable th{
+  background:var(--bg3);
+  border:1px solid var(--line);
+  font-weight:600;
+  font-size:10px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--dim);
+  padding:8px 0;
+  text-align:center;
+  position:sticky;
+  top:0;
+  z-index:8;
+  box-shadow:0 1px 0 var(--line);
+}
+.gtable th.name{
+  width:110px;
+  text-align:left;
+  padding-left:12px;
+  left:0;
+  z-index:10;
+}
+.gtable th.hour{
+  width:58px;
+  min-width:58px;
+  color:var(--text);
+  text-align:left;
+  padding:8px 0 8px 8px;
+}
+.gtable.half-step th.hour{
+  width:44px;
+  min-width:44px;
+  padding-left:6px;
+  font-size:9px;
+}
+
+.row td{
+  border-bottom:1px solid var(--line);
+}
+.namecell{
+  width:110px;
+  background:var(--bg3);
+  padding:8px 10px;
+  border-right:1px solid var(--line);
+  vertical-align:middle;
+  position:sticky;
+  left:0;
+  z-index:6;
+}
+.namecell .n1{font-weight:700;font-size:12px;color:var(--bright)}
+.namecell .n2{font-size:10px;color:var(--blue);margin-top:2px}
+
+.timeline{
+  position:relative;
+  height:50px;
+  background:var(--bg2);
+  overflow:visible;
+}
+.gridline{
+  position:absolute;
+  top:0;
+  width:1px;
+  height:100%;
+  background:rgba(108,122,168,.22);
+  opacity:1;
+}
+.gridline.major{
+  width:2px;
+  background:rgba(108,122,168,.62);
+}
+body.light .gridline{background:rgba(95,111,145,.18)}
+body.light .gridline.major{background:rgba(31,42,68,.42)}
+.now{
+  position:absolute;
+  top:0;
+  width:2px;
+  height:100%;
+  background:var(--red);
+  z-index:5;
+  box-shadow:0 0 6px var(--red);
+}
+
+.block{
+  position:absolute;
+  top:6px;
+  height:calc(100% - 12px);
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:0 10px;
+  font-size:11px;
+  font-weight:600;
+  color:#fff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  cursor:default;
+  transition:filter .15s;
+  z-index:3;
+}
+.block:hover{filter:brightness(1.15)}
+
+.block .chip{
+  font-size:9px;
+  padding:2px 6px;
+  background:rgba(255,255,255,.18);
+  border-radius:4px;
+  color:#fff;
+  font-weight:700;
+}
+
+/* Colores por programa */
+.p-tl9{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+.p-manana{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.p-carmen{background:linear-gradient(135deg,#ec4899,#db2777)}
+.p-prof{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.p-bendita{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.p-bag{background:linear-gradient(135deg,#10b981,#059669)}
+.p-dal{background:linear-gradient(135deg,#06b6d4,#0891b2)}
+.p-nara{background:linear-gradient(135deg,#f43f5e,#e11d48)}
+.p-jey{background:linear-gradient(135deg,#eab308,#ca8a04)}
+.p-liveu{background:linear-gradient(135deg,#a855f7,#9333ea)}
+.p-especial{background:linear-gradient(135deg,#64748b,#475569)}
+
+/* Estilos por modalidad */
+.p-grabado{
+  background:repeating-linear-gradient(
+    -45deg,
+    var(--blue),
+    var(--blue) 3px,
+    rgba(0,0,0,0.2) 3px,
+    rgba(0,0,0,0.2) 6px
+  ) !important;
+  border: 2px dashed rgba(255,255,255,0.5);
+}
+.p-grabado .chip{
+  color: #000 !important;
+  background: rgba(0,0,0,0.15) !important;
+}
+.p-grabado::before{
+  content: 'GRAB';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  opacity: 0.8;
+  color: #000;
+}
+.p-vivo{
+  border: 2px solid rgba(255,255,255,0.25);
+}
+.p-especial-mod{
+  border: 2px solid #f59e0b !important;
+  box-shadow: 0 0 8px rgba(245,158,11,0.4);
+}
+.p-especial-mod::before{
+  content: '⭐';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+}
+
+/* Observaciones */
+.obs-section{
+  margin-top:16px;
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  overflow:hidden;
+}
+.obs-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  background:var(--bg3);
+  font-weight:600;
+  font-size:12px;
+  color:var(--bright);
+  border-bottom:1px solid var(--line);
+}
+.obs-header .badge{
+  font-size:10px;
+  padding:2px 8px;
+  min-width:20px;
+  text-align:center;
+}
+.obs-list{
+  max-height:200px;
+  overflow-y:auto;
+}
+.obs-empty{
+  padding:20px;
+  text-align:center;
+  color:var(--dim);
+  font-size:12px;
+}
+.obs-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 16px;
+  border-bottom:1px solid var(--line);
+}
+.obs-item:last-child{border-bottom:none}
+.obs-item .prog{
+  font-weight:600;
+  color:var(--blue);
+  min-width:140px;
+}
+.obs-item .hora{
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  color:var(--dim);
+  min-width:100px;
+}
+.obs-item .texto{
+  flex:1;
+  color:var(--text);
+}
+
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">C9 · OPS</div>
+  <div class="live" id="liveIndicator"></div>
+  <div class="hdr-date" id="hdrDate">—</div>
+  <div class="badge">ESTUDIOS</div>
+  <div class="badge badge-firebase">🔥 FIREBASE</div>
+  <div class="clock" id="clk">--:--:--</div>
+</div>
+
+<div class="wrap">
+  <div class="bar">
+    <button class="btn" onclick="moveDay(-1)">← DÍA ANTERIOR</button>
+    <button class="btn" onclick="goToday()">HOY</button>
+    <button class="btn" onclick="moveDay(1)">DÍA SIGUIENTE →</button>
+    <input id="dayPicker" class="inp" type="date" onchange="onDayPicked()">
+    <select id="rangoHorario" class="inp" style="width:auto" onchange="onRangoChange()">
+      <option value="auto">⏱ Rango AUTO</option>
+      <option value="5-24">05:00 - 24:00</option>
+      <option value="0-24">00:00 - 24:00</option>
+      <option value="6-24">06:00 - 24:00</option>
+      <option value="8-20">08:00 - 20:00</option>
+    </select>
+    <select id="escalaHorario" class="inp" style="width:auto" onchange="onEscalaChange()">
+      <option value="60">🕐 Marcas 1 hora</option>
+      <option value="30">🕧 Marcas 30 min</option>
+    </select>
+    <div class="spacer"></div>
+    <div style="display:flex;gap:12px;align-items:center;font-size:11px;color:var(--txt2);margin-right:12px">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:12px;background:#4f8eff;border:2px solid rgba(255,255,255,0.25);border-radius:3px"></span> VIVO</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:12px;background:repeating-linear-gradient(-45deg,#4f8eff,#4f8eff 2px,rgba(0,0,0,0.2) 2px,rgba(0,0,0,0.2) 4px);border:2px dashed rgba(255,255,255,0.5);border-radius:3px"></span> GRAB</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:16px;height:12px;background:#4f8eff;border:2px solid #f59e0b;border-radius:3px;box-shadow:0 0 4px rgba(245,158,11,0.4)"></span> ⭐ ESPECIAL</span>
+    </div>
+    <button class="btn" onclick="toggleTheme()" id="themeBtn">☀ MODO CLARO</button>
+  </div>
+
+  <div class="sheets-bar" id="sheetBar">
+    <div class="dot"></div>
+    <div id="sheetMsg">Conectando con Firebase...</div>
+  </div>
+
+  <div class="box">
+    <div class="grid-scroll">
+      <table class="gtable">
+        <thead id="gthead"></thead>
+        <tbody id="gtbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="obs-section" id="obsSection">
+    <div class="obs-header">
+      📋 OBSERVACIONES <span class="badge" id="obsBadge">0</span>
+    </div>
+    <div class="obs-list" id="obsList">
+      <div class="obs-empty">Sin observaciones para este día</div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+// ========== FIREBASE CONFIG ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain: "operaciones-746b5.firebaseapp.com",
+  projectId: "operaciones-746b5",
+  storageBucket: "operaciones-746b5.firebasestorage.app",
+  messagingSenderId: "259817619945",
+  appId: "1:259817619945:web:3fb7d890e4a491e6774b78",
+  measurementId: "G-5PB62LR73G"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// ========== STATE ==========
+let H_START = 5;
+let H_END = 24;
+let H_TOTAL = H_END - H_START;
+let SLOT_MINUTES = 60;
+let rangoMode = 'auto';
+let currentDate = new Date();
+let estudios = [];
+let unsubscribe = null; // Para el listener en tiempo real
+
+// ========== HELPERS ==========
+function pad(n){ return String(n).padStart(2,'0'); }
+function toISODate(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function fromISODate(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d,12,0,0); }
+function dayNameEs(d){ return ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'][d.getDay()]; }
+function displayHeaderDate(d){ return `${dayNameEs(d)} <b>${pad(d.getDate())} · ${pad(d.getMonth()+1)} · ${d.getFullYear()}</b>`; }
+
+function parseTime(t){
+  if(!t) return null;
+  const p = String(t).split(':').map(Number);
+  return (p[0] || 0) * 60 + (p[1] || 0);
+}
+
+function calcularRangoAuto(){
+  if(!estudios.length){
+    H_START = 5;
+    H_END = 24;
+  } else {
+    let minHora = 24 * 60;
+    let maxHora = 0;
+    
+    estudios.forEach(r => {
+      const ini = parseTime(r.hora_ini);
+      const fin = parseTime(r.hora_fin);
+      if(ini !== null) minHora = Math.min(minHora, ini);
+      if(fin !== null) maxHora = Math.max(maxHora, fin);
+    });
+    
+    H_START = Math.floor(minHora / 60);
+    H_END = Math.ceil(maxHora / 60);
+    H_START = Math.max(0, H_START - 1);
+    H_END = Math.min(24, H_END + 1);
+    
+    if(H_END - H_START < 4){
+      H_END = Math.min(24, H_START + 4);
+    }
+  }
+  H_TOTAL = H_END - H_START;
+}
+
+function aplicarRango(valor){
+  rangoMode = valor;
+  if(valor === 'auto'){
+    calcularRangoAuto();
+  } else {
+    const partes = valor.split('-').map(Number);
+    H_START = partes[0];
+    H_END = partes[1];
+    H_TOTAL = H_END - H_START;
+  }
+}
+
+function onRangoChange(){
+  const sel = document.getElementById('rangoHorario');
+  aplicarRango(sel.value);
+  buildTable();
+}
+
+function onEscalaChange(){
+  const sel = document.getElementById('escalaHorario');
+  SLOT_MINUTES = Number(sel.value) || 60;
+  localStorage.setItem('c9_estudios_slot_minutes', String(SLOT_MINUTES));
+  buildTable();
+}
+
+function t2pct(t){
+  if(!t) return 0;
+  const p = String(t).split(':').map(Number);
+  const h = p[0] || 0;
+  const m = p[1] || 0;
+  return Math.max(0, Math.min(100, (((h*60+m) - H_START*60) / (H_TOTAL*60))*100));
+}
+
+function setStatus(type,text){
+  const bar = document.getElementById('sheetBar');
+  bar.className = 'sheets-bar ' + type;
+  document.getElementById('sheetMsg').textContent = text;
+}
+
+function tick(){
+  const d = new Date();
+  document.getElementById('clk').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+setInterval(tick,1000);
+tick();
+
+function refreshHeader(){
+  document.getElementById('hdrDate').innerHTML = displayHeaderDate(currentDate);
+  document.getElementById('dayPicker').value = toISODate(currentDate);
+}
+
+function goToday(){
+  currentDate = new Date();
+  refreshHeader();
+  loadData();
+}
+
+function moveDay(delta){
+  currentDate.setDate(currentDate.getDate()+delta);
+  refreshHeader();
+  loadData();
+}
+
+function onDayPicked(){
+  currentDate = fromISODate(document.getElementById('dayPicker').value);
+  refreshHeader();
+  loadData();
+}
+
+function progClass(nombre){
+  const p = String(nombre || '').toLowerCase();
+  if (p.includes('tl9 amanecer') || p.includes('tl9 mediodía') || p.includes('tl9 mediodia') || p.includes('tl9 central')) return 'p-tl9';
+  if (p.includes('qué mañana') || p.includes('que mañana') || p.includes('que manana')) return 'p-manana';
+  if (p.includes('con carmen')) return 'p-carmen';
+  if (p.includes('los profesionales')) return 'p-prof';
+  if (p.includes('bendita')) return 'p-bendita';
+  if (p.includes('bag')) return 'p-bag';
+  if (p.includes('dal')) return 'p-dal';
+  if (p.includes('nara')) return 'p-nara';
+  if (p.includes('jey')) return 'p-jey';
+  if (p.includes('live u') || p.includes('noticiero live u')) return 'p-liveu';
+  return 'p-especial';
+}
+
+function applyTheme(theme){
+  document.body.classList.toggle('light', theme === 'light');
+  const btn = document.getElementById('themeBtn');
+  if(btn){
+    btn.textContent = theme === 'light' ? '🌙 MODO OSCURO' : '☀ MODO CLARO';
+  }
+  localStorage.setItem('c9_estudios_theme', theme);
+}
+
+function toggleTheme(){
+  const current = document.body.classList.contains('light') ? 'light' : 'dark';
+  applyTheme(current === 'light' ? 'dark' : 'light');
+}
+
+// ========== AUTH (anónimo automático) ==========
+auth.signInAnonymously()
+  .then(() => {
+    loadData();
+  })
+  .catch(err => {
+    setStatus('err', 'Error de conexión: ' + err.message);
+  });
+
+// ========== FIREBASE DATA (TIEMPO REAL) ==========
+function loadData(){
+  // Cancelar listener anterior si existe
+  if(unsubscribe) unsubscribe();
+  
+  setStatus('sync','Conectando con Firebase...');
+  
+  const fecha = toISODate(currentDate);
+  
+  // Listener en TIEMPO REAL
+  unsubscribe = db.collection('estudios_diario')
+    .where('fecha', '==', fecha)
+    .onSnapshot(snapshot => {
+      estudios = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      
+      const sel = document.getElementById('rangoHorario');
+      aplicarRango(sel.value);
+      
+      setStatus('ok', `Firebase OK · ${estudios.length} bloque${estudios.length===1?'':'s'} · ${fecha} · 🔴 TIEMPO REAL`);
+      buildTable();
+      buildObservaciones();
+    }, err => {
+      console.error(err);
+      setStatus('err','Error Firebase: ' + err.message);
+    });
+}
+
+// ========== BUILD UI ==========
+function buildObservaciones(){
+  const obsList = document.getElementById('obsList');
+  const obsBadge = document.getElementById('obsBadge');
+  
+  const conObs = estudios.filter(r => r.observaciones && String(r.observaciones).trim());
+  
+  obsBadge.textContent = conObs.length;
+  
+  if(conObs.length === 0){
+    obsList.innerHTML = '<div class="obs-empty">Sin observaciones para este día</div>';
+    return;
+  }
+  
+  obsList.innerHTML = '';
+  
+  conObs.forEach(r => {
+    const item = document.createElement('div');
+    item.className = 'obs-item';
+    item.innerHTML = `
+      <div class="prog">${r.programa || '-'}</div>
+      <div class="hora">${r.hora_ini || ''} - ${r.hora_fin || ''}</div>
+      <div class="texto">${r.observaciones}</div>
+    `;
+    obsList.appendChild(item);
+  });
+}
+
+
+function buildTable(){
+  const thead = document.getElementById('gthead');
+  const tbody = document.getElementById('gtbody');
+  const table = document.querySelector('.gtable');
+  thead.innerHTML = '';
+  tbody.innerHTML = '';
+  table.classList.toggle('half-step', SLOT_MINUTES === 30);
+
+  const rowsOrder = [
+    'Est. 1','Est. 3','Est. 4','Est. 6','Est. 7',
+    'Live U 1-2','Live U 3-4','Live U 5-6','Live U 7','Móvil Starlink'
+  ];
+
+  const trh = document.createElement('tr');
+  const thName = document.createElement('th');
+  thName.className = 'name';
+  thName.textContent = 'ESTUDIO · CTRL';
+  trh.appendChild(thName);
+
+  for(let minutes = H_START * 60; minutes < H_END * 60; minutes += SLOT_MINUTES){
+    const th = document.createElement('th');
+    th.className = 'hour';
+    th.textContent = `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+    trh.appendChild(th);
+  }
+  thead.appendChild(trh);
+
+  rowsOrder.forEach(name => {
+    const rows = estudios.filter(r => String(r.estudio||'').trim() === name);
+    if(!rows.length) return;
+
+    const tr = document.createElement('tr');
+    tr.className = 'row';
+
+    const tdName = document.createElement('td');
+    tdName.className = 'namecell';
+
+    const controls = [...new Set(rows.map(r => String(r.control||'').trim()).filter(Boolean).filter(v => v !== '-'))];
+    tdName.innerHTML = `
+      <div class="n1">${name}</div>
+      <div class="n2">${controls.length ? controls.join(' · ') : '-'}</div>
+    `;
+    tr.appendChild(tdName);
+
+    const tdTl = document.createElement('td');
+    tdTl.colSpan = ((H_END - H_START) * 60) / SLOT_MINUTES;
+    tdTl.className = 'timeline';
+
+    for(let minutes = H_START * 60 + SLOT_MINUTES; minutes < H_END * 60; minutes += SLOT_MINUTES){
+      const gl = document.createElement('div');
+      gl.className = 'gridline ' + (minutes % 60 === 0 ? 'major' : '');
+      gl.style.left = (((minutes - H_START * 60) / (H_TOTAL * 60)) * 100) + '%';
+      tdTl.appendChild(gl);
+    }
+
+    const now = new Date();
+    if(toISODate(currentDate) === toISODate(now)){
+      const nl = document.createElement('div');
+      nl.className = 'now';
+      nl.style.left = ((((now.getHours()*60)+now.getMinutes()) - H_START*60) / (H_TOTAL*60) * 100) + '%';
+      tdTl.appendChild(nl);
+    }
+
+    rows.forEach(r => {
+      const left = t2pct(r.hora_ini);
+      const width = Math.max(0.5, t2pct(r.hora_fin) - left);
+
+      const b = document.createElement('div');
+      const mod = String(r.modalidad||'').trim().toUpperCase();
+      let modClass = 'p-vivo';
+      if(mod === 'GRABADO' || mod === 'GR') modClass = 'p-grabado';
+      else if(mod === 'ESPECIAL' || mod === 'ESP') modClass = 'p-especial-mod';
+      b.className = 'block ' + progClass(r.programa) + ' ' + modClass;
+      b.style.left = left + '%';
+      b.style.width = width + '%';
+      b.innerHTML = `${r.programa}<span class="chip">${r.control || '-'}</span>`;
+      b.title = `${r.programa} · ${r.hora_ini}-${r.hora_fin} · ${r.control || '-'}\nModalidad: ${mod || 'VIVO'}`;
+      tdTl.appendChild(b);
+    });
+
+    tr.appendChild(tdTl);
+    tbody.appendChild(tr);
+  });
+}
+
+// ========== INIT ==========
+const savedTheme = localStorage.getItem('c9_estudios_theme') || 'dark';
+const savedSlotMinutes = Number(localStorage.getItem('c9_estudios_slot_minutes') || '60');
+SLOT_MINUTES = savedSlotMinutes === 30 ? 30 : 60;
+const escalaSel = document.getElementById('escalaHorario');
+if(escalaSel) escalaSel.value = String(SLOT_MINUTES);
+applyTheme(savedTheme);
+refreshHeader();
+</script>
+</body>
+</html>

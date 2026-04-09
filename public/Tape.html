@@ -1,0 +1,4461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C9 · TAPE · Gantt · Firebase</title>
+  <style>
+    :root{
+      --bg:#f3f5f9;
+      --panel:#ffffff;
+      --panel-alpha:rgba(255,255,255,0.95);
+      --line:#d7dde8;
+      --line2:#e8edf5;
+      --text:#162033;
+      --muted:#66748a;
+      --blue:#2764ff;
+      --blue-soft:#ecf2ff;
+      --green:#1fb56a;
+      --yellow:#d29d15;
+      --gray:#95a1b2;
+      --danger:#cf3c3c;
+      --shadow:0 8px 18px rgba(17,24,39,.06);
+      --chip:#f6f8fc;
+      --gantt-head:#f8fbff;
+      --gantt-cell:#ffffff;
+    }
+
+    /* TEMAS DE FONDO */
+    body.theme-claro{
+      --bg:#f3f5f9;
+      --panel:#ffffff;
+      --panel-alpha:rgba(255,255,255,0.95);
+      --line:#d7dde8;
+      --line2:#e8edf5;
+      --text:#162033;
+      --muted:#66748a;
+      --chip:#f6f8fc;
+      --gantt-head:#f8fbff;
+      --gantt-cell:#ffffff;
+    }
+    body.theme-gris{
+      --bg:#1e1e2e;
+      --panel:#2a2a3c;
+      --panel-alpha:rgba(42,42,60,0.95);
+      --line:#3d3d54;
+      --line2:#35354a;
+      --text:#e8e8ec;
+      --muted:#9898a8;
+      --chip:#35354a;
+      --gantt-head:#252536;
+      --gantt-cell:#2a2a3c;
+    }
+    body.theme-azul{
+      --bg:#0f172a;
+      --panel:#1e293b;
+      --panel-alpha:rgba(30,41,59,0.95);
+      --line:#334155;
+      --line2:#2d3a4f;
+      --text:#e2e8f0;
+      --muted:#94a3b8;
+      --chip:#2d3a4f;
+      --gantt-head:#1a2536;
+      --gantt-cell:#1e293b;
+    }
+    body.theme-calido{
+      --bg:#faf7f5;
+      --panel:#ffffff;
+      --panel-alpha:rgba(255,255,255,0.95);
+      --line:#e7e0da;
+      --line2:#f0ebe6;
+      --text:#292524;
+      --muted:#78716c;
+      --chip:#f5f0eb;
+      --gantt-head:#fdfcfb;
+      --gantt-cell:#ffffff;
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .3s,color .3s}
+    .wrap{max-width:1620px;margin:0 auto;padding:12px}
+    .topbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);transition:background .3s,border-color .3s}
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;margin-bottom:4px;gap:6px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.04em}
+    .brand .c9{display:flex;align-items:center}
+.logo-c9{height:34px;width:auto;object-fit:contain}
+    .brand .area{font-size:16px}
+    .brand .pill{padding:3px 7px;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-size:10px}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .clock{font-size:13px;color:var(--blue);font-weight:700}
+
+    /* SELECTOR DE TEMAS */
+    .theme-selector{display:flex;align-items:center;gap:6px}
+    .theme-selector span{font-size:12px;color:var(--muted);font-weight:700;margin-right:4px}
+    .gantt-text-selector{display:flex;align-items:center;gap:6px;margin-left:8px}
+    .gantt-text-selector .gt-label{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+    .gantt-text-btn{min-width:28px;height:28px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-weight:800;font-size:12px;padding:0 10px;transition:transform .15s,border-color .15s,background .15s,color .15s}
+    .gantt-text-btn:hover{transform:scale(1.06)}
+    .gantt-text-btn.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+    .gantt-text-btn[data-color="white"]{background:#1f2937;color:#fff;border-color:#374151}
+    .gantt-text-btn[data-color="white"].active{border-color:var(--blue);box-shadow:0 0 0 2px rgba(39,100,255,.15) inset}
+    .gantt-text-btn[data-color="black"]{background:#fff;color:#111827}
+    .theme-btn{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s}
+    .theme-btn:hover{transform:scale(1.15)}
+    .theme-btn.active{border-color:var(--blue);transform:scale(1.1)}
+    .theme-btn.t-claro{background:linear-gradient(135deg,#f3f5f9,#e0e4eb)}
+    .theme-btn.t-gris{background:linear-gradient(135deg,#1e1e2e,#2d2d3d)}
+    .theme-btn.t-azul{background:linear-gradient(135deg,#0f172a,#1e3a5f)}
+    .theme-btn.t-calido{background:linear-gradient(135deg,#faf7f5,#e7e0da)}
+
+    .tabs{display:flex;gap:4px;margin-bottom:4px;flex-wrap:nowrap;overflow-x:auto}
+    .tab{padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;color:var(--text);transition:all .2s;font-size:12px;white-space:nowrap}
+    .tab.active{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+    .panel{padding:6px;margin-bottom:4px}
+    .controls{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+    .btn,.field input,.field select,.field textarea{height:34px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:12px;transition:all .2s}
+    .btn{padding:0 10px;font-weight:700;cursor:pointer;font-size:12px}
+    .btn:disabled{opacity:.65;cursor:wait}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.warn{background:#fff8e8;border-color:#f0d58d;color:#8a6500}
+    .btn.danger{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{padding:6px 9px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-weight:700;cursor:pointer;color:var(--text);transition:all .2s;font-size:12px}
+    .chip.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+    .statusbar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+    .statusleft{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px}
+    .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+    .dot.green{background:var(--green)}
+    .dot.yellow{background:var(--yellow)}
+    .dot.gray{background:var(--gray)}
+    .summary{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:4px}
+    .card{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--panel);transition:all .2s}
+    .card .k{font-size:9px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+    .card .v{font-size:14px;font-weight:700}
+    .view-mode{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .view-mode label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
+    .view-mode select{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;outline:none}
+    .gantt-wrap{position:relative;overflow:auto;max-height:calc(100vh - 185px);border:1px solid var(--line);border-radius:14px;background:var(--gantt-cell);transition:all .2s;overscroll-behavior:contain;padding:0}
+    .gantt{min-width:1400px;width:max-content;min-width:calc(100% - 24px)}
+    .g-head,.g-row{display:grid;position:relative}
+    .g-head{position:sticky;top:0;background:linear-gradient(180deg,#f7f9fc 0%, #eef2f7 100%);z-index:120;border-bottom:1px solid #cfd7e3;transition:background .2s;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+    .g-head>div{padding:2px 2px;border-right:1px solid #dbe2ec;font-size:10px;font-weight:700;color:#5f6f86;text-align:center;display:flex;align-items:center;justify-content:center;min-height:34px;line-height:1;white-space:nowrap;overflow:hidden}
+    .g-head>div.slot-head-hour{border-right:1.5px solid #c7d0dc;color:#1f2937;text-align:center;justify-content:center;padding-left:0;font-size:10px;letter-spacing:-.01em;background:rgba(255,255,255,.35)}
+    .g-head>div.slot-head-half{border-right:1px solid #e2e8f0;color:transparent;font-size:0;background:rgba(255,255,255,.18)}
+    .g-head .name-col{text-align:left;padding-left:9px;justify-content:flex-start;position:sticky;left:0;z-index:50;background:linear-gradient(180deg,#f7f9fc 0%, #eef2f7 100%);box-shadow:2px 0 0 #dbe2ec;font-size:10px;letter-spacing:.04em}
+    .g-row>div.slot-hour{border-right:1.5px solid var(--line)}
+    .g-row>div.slot-half{border-right:1px solid var(--line2)}
+    .group-title{padding:4px 10px;background:var(--gantt-head);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted);transition:background .2s}
+    .section-title{padding:2px 10px;background:linear-gradient(90deg,#6366F1,#8B5CF6);color:#fff;font-size:13px;font-weight:700;letter-spacing:.12em;border-bottom:1px solid #4F46E5}
+    .g-row{min-height:32px;border-bottom:1px solid var(--line2);position:relative;overflow:visible;background:var(--gantt-cell);transition:background .2s}
+    .g-row.tarea-row{background:rgba(99,102,241,0.05)}
+    .g-row.tarea-row .name-cell{background:rgba(99,102,241,0.05)}
+    .g-row>div{border-right:1px solid var(--line2)}
+    .name-cell{padding:4px 6px;display:flex;flex-direction:column;justify-content:center;position:sticky;left:0;z-index:12;background:var(--gantt-cell);box-shadow:2px 0 0 var(--line2)}
+    .name-cell .name{font-weight:800;font-size:15px;line-height:1.05}
+    .name-cell .sub{font-size:12px;color:var(--text);margin-top:4px;font-weight:800;letter-spacing:.01em;line-height:1.1}
+    .name-cell .sub-absence{font-weight:800;color:#d29d15;letter-spacing:.02em}
+    .bars{grid-column:2 / -1;grid-row:1;position:relative;min-height:32px;overflow:hidden}
+
+    /* BARRAS CON COLORES POR PROGRAMA + BORDE POR ESTADO */
+    .bar{position:absolute;height:18px;top:5px;border-radius:5px;padding:0 5px;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;line-height:1.2;border:none;box-shadow:0 1px 4px rgba(0,0,0,.22);color:#fff;transition:transform .1s,box-shadow .1s;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+    .bar span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+    .bar.bar-xs{font-size:9px;padding:0 3px}
+    .bar.bar-sm{font-size:10px;padding:0 4px}
+    .bar.bar-md{font-size:11px}
+    .bar.bar-lg{font-size:11px;white-space:nowrap}
+    .bar.bar-lg span{white-space:nowrap}
+    .bar.bar-xl{font-size:11px;white-space:nowrap}
+    .bar.bar-xl span{white-space:nowrap}
+    .bar:hover{transform:scale(1.05);z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+    .bar.tarea-bar{border-color:#6366F1;border-style:solid}
+
+    /* Estados (bordes) */
+    .bar.pending{border-color:#3B82F6}
+    .bar.inprogress{border-color:#F59E0B}
+    .bar.done{border-color:#10B981}
+    .bar.cancel{border-color:#EF4444;opacity:0.7}
+
+    /* Ausencias */
+    .bar.ausencia{background:repeating-linear-gradient(45deg,#374151,#374151 6px,#4B5563 6px,#4B5563 12px);border-color:#9CA3AF;color:#F9FAFB;font-weight:700;font-size:11px;letter-spacing:0.3px}
+    .bar.ausencia .aus-tipo{font-size:10px;opacity:0.85;margin-left:4px}
+
+    .empty{padding:24px;text-align:center;color:var(--muted)}
+    .form-grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:10px}
+    .field label{display:block;margin:0 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
+    .field input,.field select{width:100%;padding:0 12px}
+    .field textarea{width:100%;height:74px;padding:10px 12px;resize:vertical}
+    .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+    .msg.ok{display:block;background:#eaf9f0;color:#137246;border:1px solid #bde7cc}
+    .msg.err{display:block;background:#fff0f0;color:#b33a3a;border:1px solid #f0c2c2}
+    .msg.info{display:block;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+    .note{color:var(--muted);font-size:12px;margin-top:8px}
+    /* ── LICENCIAS ── */
+    .vac-leyenda{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .vac-leyenda-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:600}
+    .vac-dot{width:12px;height:12px;border-radius:3px;display:inline-block;flex-shrink:0}
+    .vac-gantt-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+    .vac-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+    .vac-modal-overlay.show{display:flex}
+    .vac-modal{background:var(--panel);border-radius:16px;padding:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);color:var(--text)}
+    .vac-modal h3{margin:0 0 16px;font-size:18px}
+    .vac-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .vac-form-grid .full{grid-column:span 2}
+    .vac-form-grid label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+    .vac-form-grid input,.vac-form-grid select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)}
+    .vac-periodos-list{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+    .vac-periodo-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:var(--chip);margin-bottom:6px;font-size:13px;flex-wrap:wrap}
+    .vac-periodo-badge{padding:3px 8px;border-radius:5px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+    .vac-periodo-item .dias{color:var(--muted);font-size:11px}
+    .vac-periodo-item .notas{color:var(--muted);font-size:11px;font-style:italic}
+    .vac-periodo-item .acciones{margin-left:auto;display:flex;gap:5px}
+
+    /* Leyenda de estados */
+    .legend{display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap}
+    .legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+    .legend-box{width:14px;height:14px;border-radius:4px;background:#6366F1;border:3px solid}
+    .legend-box.st-pending{border-color:#3B82F6}
+    .legend-box.st-inprogress{border-color:#F59E0B}
+    .legend-box.st-done{border-color:#10B981}
+    .legend-box.st-cancel{border-color:#EF4444;opacity:0.7}
+
+    /* Indicador de modo edición */
+    .edit-banner{background:linear-gradient(90deg,#3B82F6,#6366F1);color:#fff;padding:12px 16px;border-radius:12px;margin-bottom:12px;display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .edit-banner.visible{display:flex}
+    .edit-banner .edit-info{display:flex;align-items:center;gap:10px}
+    .edit-banner .edit-icon{font-size:20px}
+    .edit-banner .edit-text{font-weight:700}
+    .edit-banner .edit-subtext{font-size:12px;opacity:0.9}
+    .edit-banner .btn-cancel-edit{background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:700}
+    .edit-banner .btn-cancel-edit:hover{background:rgba(255,255,255,0.3)}
+
+    /* Botones de estado rápido */
+    .quick-status{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .quick-status .qs-btn{padding:10px 16px;border-radius:10px;border:2px solid;font-weight:700;cursor:pointer;transition:all .15s;font-size:13px}
+    .quick-status .qs-btn:hover{transform:scale(1.03)}
+    .quick-status .qs-pending{background:#eff6ff;border-color:#3B82F6;color:#1d4ed8}
+    .quick-status .qs-pending:hover,.quick-status .qs-pending.active{background:#3B82F6;color:#fff}
+    .quick-status .qs-inprogress{background:#fef3c7;border-color:#F59E0B;color:#92400e}
+    .quick-status .qs-inprogress:hover,.quick-status .qs-inprogress.active{background:#F59E0B;color:#fff}
+    .quick-status .qs-done{background:#d1fae5;border-color:#10B981;color:#065f46}
+    .quick-status .qs-done:hover,.quick-status .qs-done.active{background:#10B981;color:#fff}
+    .quick-status .qs-cancel{background:#fee2e2;border-color:#EF4444;color:#b91c1c}
+    .quick-status .qs-cancel:hover,.quick-status .qs-cancel.active{background:#EF4444;color:#fff}
+
+    /* Tabla de listado del día */
+    .day-list{margin-top:20px;border-top:2px solid var(--line);padding-top:16px}
+    .day-list h3{margin:0 0 12px 0;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+    .day-list h3 .count{background:var(--blue);color:#fff;padding:2px 8px;border-radius:10px;font-size:12px}
+    .day-table{width:100%;border-collapse:collapse;font-size:13px}
+    .day-table th{background:var(--gantt-head);padding:10px 8px;text-align:left;font-weight:700;color:var(--muted);border-bottom:2px solid var(--line)}
+    .day-table td{padding:10px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+    .day-table tr:hover{background:var(--chip)}
+    .day-table .actions-cell{display:flex;gap:6px}
+    .day-table .btn-sm{padding:6px 10px;font-size:11px;border-radius:6px;border:none;cursor:pointer;font-weight:600}
+    .day-table .btn-edit{background:var(--blue-soft);color:var(--blue)}
+    .day-table .btn-edit:hover{background:var(--blue);color:#fff}
+    .day-table .btn-del{background:#fee2e2;color:#b91c1c}
+    .day-table .btn-del:hover{background:#EF4444;color:#fff}
+    .day-table .status-badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600}
+    .day-table .st-pend{background:#eff6ff;color:#1d4ed8}
+    .day-table .st-curso{background:#fef3c7;color:#92400e}
+    .day-table .st-listo{background:#d1fae5;color:#065f46}
+    .day-table .st-cancel{background:#fee2e2;color:#b91c1c}
+
+    @media (max-width:1100px){
+      .gantt-wrap{min-height:300px;max-height:calc(100vh - 260px)}
+      .controls,.summary,.form-grid{grid-template-columns:1fr}
+      .btn{width:100%}
+      .topbar{flex-direction:column;align-items:flex-start}
+      .topbar-right{width:100%;justify-content:space-between}
+    }
+  
+    /* Login overlay */
+    .login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0c0f17,#1a2035);display:flex;align-items:center;justify-content:center;z-index:2000}
+    .login-box{background:#121726;border:1px solid #29324b;border-radius:16px;padding:36px;width:90%;max-width:360px;text-align:center}
+    .login-box .login-logo{font-size:22px;font-weight:800;color:#4f8eff;margin-bottom:4px;letter-spacing:1px}
+    .login-box .login-area{font-size:12px;color:#6c7aa8;margin-bottom:28px;text-transform:uppercase;letter-spacing:2px}
+    .login-box input{width:100%;padding:12px 14px;border:1px solid #29324b;border-radius:8px;background:#0c0f17;color:#cfd8f6;font-size:14px;margin-bottom:12px;outline:none}
+    .login-box input:focus{border-color:#4f8eff}
+    .login-box .btn-login{width:100%;padding:13px;background:#4f8eff;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+    .login-box .btn-login:hover{background:#3b7aff}
+    .login-box .login-err{color:#ff6b6b;font-size:12px;margin-top:10px;min-height:18px}
+    .login-box .login-hint{color:#6c7aa8;font-size:11px;margin-top:16px}
+
+    /* ===== COLORES PROGRAMAS ===== */
+    .colores-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-bottom:10px}
+    .colores-toggle{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+    .colores-toggle .arrow{font-size:11px;transition:transform .2s;color:var(--muted)}
+    .colores-toggle.open .arrow{transform:rotate(90deg)}
+    .colores-body{display:none;margin-top:12px}
+    .colores-body.visible{display:block}
+    .colores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+    .color-item{display:flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+    .color-swatch{width:26px;height:26px;border-radius:6px;border:2px solid rgba(0,0,0,.12);flex-shrink:0;cursor:pointer;padding:0;background:none;overflow:hidden}
+    .color-swatch input[type=color]{width:100%;height:100%;border:none;padding:0;cursor:pointer;background:none}
+    .color-name{flex:1;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+    .color-save{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-weight:700;white-space:nowrap}
+    .color-save:hover{border-color:var(--green);color:var(--green)}
+
+    /* ===== FIX STICKY REAL ===== */
+    #ganttPanelBody{overflow:hidden}
+    .gantt-wrap{overflow:auto !important;position:relative}
+    .g-head{position:sticky !important;top:0;z-index:200;background:var(--gantt-head)}
+    .name-cell{position:sticky !important;left:0;z-index:150;background:var(--gantt-cell)}
+    .g-head .name-col{position:sticky !important;left:0;z-index:300}
+    .section-title{position:sticky;top:24px;z-index:180}
+    .gantt,.g-row,.bars{overflow:visible !important}
+
+    .floating-date-badge{position:fixed;right:16px;top:74px;z-index:1200;background:rgba(255,255,255,.96);border:1px solid var(--line);box-shadow:0 10px 24px rgba(17,24,39,.12);border-radius:14px;padding:10px 14px;min-width:210px;backdrop-filter:blur(6px)}
+    .floating-date-badge .fd-label{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+    .floating-date-badge .fd-main{font-size:18px;font-weight:800;color:var(--blue);line-height:1.1}
+    .floating-date-badge .fd-sub{font-size:12px;font-weight:700;color:var(--text);margin-top:2px}
+
+
+    /* ===== DRAG + PICKER PROGRAMAS SALAS ===== */
+    .drag-program-overlay{
+      position:fixed; z-index:3000; display:none; min-width:320px; max-width:420px;
+      background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px;
+      box-shadow:0 18px 40px rgba(17,24,39,.22); padding:12px;
+    }
+    .drag-program-overlay.visible{display:block}
+    .drag-program-overlay .dpo-title{font-size:13px;font-weight:800;margin-bottom:8px}
+    .drag-program-overlay .dpo-sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+    .drag-program-overlay .dpo-row{display:grid;grid-template-columns:1fr;gap:8px}
+    .drag-program-overlay select,.drag-program-overlay input{
+      width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);padding:0 10px;font-size:13px
+    }
+    .drag-program-overlay .dpo-actions{display:flex;gap:8px;margin-top:10px}
+    .drag-preview-label{font-size:10px;color:#111}
+
+</style>
+</head>
+<body class="theme-claro">
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">C9</div>
+    <div class="login-area">TAPE · FIREBASE</div>
+
+    <input
+      type="email"
+      id="loginEmail"
+      placeholder="Email"
+      onkeydown="if(event.key==='Enter') doLogin()"
+    />
+
+    <input
+      type="password"
+      id="loginPass"
+      placeholder="Contraseña"
+      onkeydown="if(event.key==='Enter') doLogin()"
+    />
+
+    <button class="btn-login" onclick="doLogin()">INGRESAR</button>
+
+    <div class="login-err" id="loginErr"></div>
+
+    <div class="login-hint">Acceso restringido al área TAPE</div>
+  </div>
+</div>
+
+<div class="floating-date-badge" id="floatingDateBadge">
+  <div class="fd-label">Fecha de trabajo</div>
+  <div class="fd-main" id="floatingDateMain">--</div>
+  <div class="fd-sub" id="floatingDateSub">--</div>
+</div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="c9"><img src="C9.jpeg" class="logo-c9"></div>
+      <div class="area">· TAPE</div>
+      <div class="pill">GANTT</div>
+      <div class="pill" style="background:#fff3e0;color:#e65100;border:1px solid #ffcc80">🔥 FIREBASE</div>
+    </div>
+    <div class="topbar-right">
+      <div class="theme-selector">
+        <span>TEMA:</span>
+        <button class="theme-btn t-claro active" title="Claro" onclick="setTheme('claro')"></button>
+        <button class="theme-btn t-calido" title="Cálido" onclick="setTheme('calido')"></button>
+        <button class="theme-btn t-gris" title="Gris elegante" onclick="setTheme('gris')"></button>
+        <button class="theme-btn t-azul" title="Azul profundo" onclick="setTheme('azul')"></button>
+        <div class="gantt-text-selector">
+          <span class="gt-label">LETRA:</span>
+          <button class="gantt-text-btn active" id="btnTextWhite" data-color="white" title="Texto blanco en barras" onclick="setGanttTextColor('white')">B</button>
+          <button class="gantt-text-btn" id="btnTextBlack" data-color="black" title="Texto negro en barras" onclick="setGanttTextColor('black')">N</button>
+        </div>
+      </div>
+      <span id="userDisplay" style="font-size:11px;color:var(--muted)"></span>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="gantt">📁 GANTT</button>
+    <button class="tab" data-tab="cargar">📝 CARGAR TURNO</button>
+    <button class="tab" data-tab="cargarTarea">📋 CARGAR TAREA</button>
+    <button class="tab" data-tab="licencias">🏖️ LICENCIAS</button>
+  </div>
+
+
+    <!-- COLORES DE PROGRAMAS -->
+    <div class="colores-panel">
+      <div class="colores-toggle" id="coloresToggle" onclick="toggleColores()">
+        <span class="arrow">▶</span>
+        🎨 Colores de programas en el Gantt
+      </div>
+      <div class="colores-body" id="coloresBody">
+        <div class="colores-grid" id="coloresGrid">
+          <div style="color:var(--muted);font-size:12px">Cargando programas...</div>
+        </div>
+      </div>
+    </div>
+
+  <div class="panel" id="panel-gantt">
+    <div class="controls">
+      <button class="btn" id="btnPrev">← DÍA ANTERIOR</button>
+      <button class="btn" id="btnToday">HOY</button>
+      <button class="btn" id="btnNext">DÍA SIGUIENTE →</button>
+      <input class="btn" type="date" id="fecha" />
+      <div class="view-mode">
+        <label for="zoomMinutes">Grilla</label>
+        <select id="zoomMinutes">
+          <option value="60">1 hora</option>
+          <option value="30">30 minutos</option>
+        </select>
+      </div>
+      <div class="view-mode">
+        <label for="rangoHorario">Rango</label>
+        <select id="rangoHorario">
+          <option value="auto">🔍 Auto</option>
+          <option value="0-24">00:00 – 24:00</option>
+          <option value="5-24">05:00 – 24:00</option>
+          <option value="6-24">06:00 – 24:00</option>
+          <option value="0-14">00:00 – 14:00</option>
+          <option value="14-24">14:00 – 24:00</option>
+        </select>
+      </div>
+      <div class="chips" id="chipsSubarea">
+        <button class="chip active" data-subarea="TODAS">TODAS</button>
+        <button class="chip" data-subarea="Play Out">PLAY OUT</button>
+        <button class="chip" data-subarea="Video Graph">VIDEO GRAPH</button>
+        <button class="chip" data-subarea="Musicalización">MUSICALIZACIÓN</button>
+        <button class="chip" data-subarea="Editores">EDITORES</button>
+      </div>
+      <button class="btn primary" id="btnActualizar">ACTUALIZAR</button>
+      <button class="btn" id="btnRecargarBase" title="Recarga operadores, programas y salas desde Firebase">↺ RECARGAR BASE</button>
+      <button class="btn" id="btnEnviarPdf">ENVIAR PDF A MI MAIL</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="statusbar">
+      <div class="statusleft">
+        <div><span class="dot green"></span><span id="statusText">Sheets OK</span></div>
+        <div><span id="countText">0 tareas</span></div>
+        <div><span id="dateText">-</span></div>
+        <div><span id="updateText">sin actualizar</span></div>
+      </div>
+      <div class="statusleft">
+        <div><span class="dot gray"></span>Pendiente: <strong id="nPend">0</strong></div>
+        <div><span class="dot yellow"></span>En curso: <strong id="nCurso">0</strong></div>
+        <div><span class="dot green"></span>Listo: <strong id="nListo">0</strong></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--muted);font-weight:700">LEYENDA:</span>
+      <div class="legend-item"><div class="legend-box st-pending"></div>Pendiente</div>
+      <div class="legend-item"><div class="legend-box st-inprogress"></div>En curso</div>
+      <div class="legend-item"><div class="legend-box st-done"></div>Listo</div>
+      <div class="legend-item"><div class="legend-box st-cancel"></div>Cancelado</div>
+      <span style="font-size:11px;color:var(--muted);margin-left:8px">💡 Hacé clic en una barra para editar</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="summary">
+      <div class="card"><div class="k">Operadores visibles</div><div class="v" id="sumOps">0</div></div>
+      <div class="card"><div class="k">Tareas del día</div><div class="v" id="sumTareas">0</div></div>
+      <div class="card"><div class="k">Subárea activa</div><div class="v" id="sumSubarea">TODAS</div></div>
+      <div class="card"><div class="k">Área</div><div class="v">TAPE</div></div>
+    </div>
+  </div>
+
+  <div class="panel" id="ganttPanelBody">
+    <div class="gantt-wrap"><div class="gantt" id="gantt"></div></div>
+  </div>
+
+  <div class="panel" id="panel-cargar" style="display:none">
+    <!-- Navegación de fecha -->
+    <div class="controls" style="margin-bottom:16px">
+      <button class="btn" id="btnPrevCargar">← DÍA ANTERIOR</button>
+      <button class="btn" id="btnTodayCargar">HOY</button>
+      <button class="btn" id="btnNextCargar">DÍA SIGUIENTE →</button>
+      <input type="date" id="fechaCargar" class="btn" style="font-size:14px" />
+    </div>
+    <input type="hidden" id="fFecha" />
+    
+    <!-- Banner de modo edición -->
+    <div class="edit-banner" id="editBanner">
+      <div class="edit-info">
+        <span class="edit-icon">✏️</span>
+        <div>
+          <div class="edit-text">MODO EDICIÓN</div>
+          <div class="edit-subtext" id="editSubtext">Editando tarea...</div>
+        </div>
+      </div>
+      <button class="btn-cancel-edit" onclick="cancelEdit()">CANCELAR Y CREAR NUEVA</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label>Subárea</label>
+        <select id="fSubarea">
+          <option value="Play Out">Play Out</option>
+          <option value="Video Graph">Video Graph</option>
+          <option value="Musicalización">Musicalización</option>
+          <option value="Editores">Editores</option>
+        </select>
+      </div>
+      <div class="field"><label>Operador</label><select id="fOperador"></select></div>
+      <div class="field"><label>Programa / Tarea</label><input type="text" id="fPrograma" list="listaProgramas" placeholder="Ej: Bendita" /><datalist id="listaProgramas"></datalist></div>
+      <div class="field"><label>Legajo</label><input type="text" id="fLegajo" readonly /></div>
+      <div class="field"><label>Ingreso empresa</label><input type="text" id="fIngreso" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" onchange="autoCalcEgreso()" /></div>
+      <div class="field"><label>Egreso empresa</label><input type="text" id="fEgreso" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" /></div>
+      <div class="field"><label>Estado tarea</label>
+        <select id="fEstado" onchange="onEstadoChange()">
+          <option value="pendiente">Pendiente</option>
+          <option value="en_curso">En curso</option>
+          <option value="listo">Listo</option>
+          <option value="cancelado">Cancelado</option>
+          <option value="ausente">Ausente</option>
+        </select>
+      </div>
+      <div class="field" id="fieldAusencia"><label>Tipo de ausencia</label>
+        <select id="fAusencia" onchange="onAusenciaChange()">
+          <option value="">-- Seleccionar --</option>
+        </select>
+      </div>
+      <div class="field"><label>Hora tarea inicio</label><input type="text" id="fIni" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" /></div>
+      <div class="field"><label>Hora tarea fin</label><input type="text" id="fFin" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" /></div>
+      <div class="field"><label>Sala / Control</label><select id="fSalaControl"></select></div>
+      <div class="field" style="grid-column: span 4;"><label>Notas</label><textarea id="fNotas" placeholder="detalle breve, observación, reemplazo..."></textarea></div>
+    </div>
+
+    <!-- Botones de estado rápido -->
+    <div class="quick-status">
+      <span style="font-size:12px;color:var(--muted);font-weight:700;margin-right:8px;align-self:center">ESTADO RÁPIDO:</span>
+      <button class="qs-btn qs-pending" onclick="setQuickStatus('pendiente')">⏳ Pendiente</button>
+      <button class="qs-btn qs-inprogress" onclick="setQuickStatus('en_curso')">▶ En curso</button>
+      <button class="qs-btn qs-done" onclick="setQuickStatus('listo')">✓ Listo</button>
+      <button class="qs-btn qs-cancel" onclick="setQuickStatus('cancelado')">✕ Cancelado</button>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn primary" id="btnGuardar">💾 GUARDAR CAMBIOS</button>
+      <button class="btn" id="btnGuardarVer">💾 GUARDAR Y VER GANTT</button>
+      <button class="btn danger" id="btnEliminar">🗑️ ELIMINAR TAREA</button>
+      <button class="btn" id="btnLimpiarForm">🧹 LIMPIAR / NUEVA</button>
+    </div>
+    <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <button class="btn" id="btnCopiarDia">📋 COPIAR SELECCIONADOS</button>
+      <button class="btn" id="btnPegarDia" disabled>📥 PEGAR DÍA</button>
+    </div>
+    <div class="note">💡 Hacé clic en una fila de la tabla o en una barra del Gantt para editar.</div>
+    <div class="msg" id="formMsg"></div>
+    
+    <!-- Lista de turnos del día -->
+    <div class="day-list" id="turnosDelDia">
+      <h3>📋 TURNOS DEL DÍA <span class="count" id="countTurnos">0</span></h3>
+      <table class="day-table">
+        <thead>
+          <tr>
+            <th>Operador</th>
+            <th>Subárea</th>
+            <th>Programa</th>
+            <th>Sala</th>
+            <th>Horario</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+            <th style="width:40px"><input type="checkbox" id="chkAllTurnos" title="Seleccionar todas" onchange="toggleAllTurnos(this.checked)"></th>
+          </tr>
+        </thead>
+        <tbody id="tbodyTurnos"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL CARGAR TAREA (Sala + Programa) -->
+<div class="panel" id="panel-cargarTarea" style="display:none">
+  <!-- Navegación de fecha -->
+  <div class="controls" style="margin-bottom:16px">
+    <button class="btn" id="btnPrevTarea">← DÍA ANTERIOR</button>
+    <button class="btn" id="btnTodayTarea">HOY</button>
+    <button class="btn" id="btnNextTarea">DÍA SIGUIENTE →</button>
+    <input type="date" id="fechaTarea" class="btn" style="font-size:14px" />
+  </div>
+  <input type="hidden" id="tFecha" />
+
+  <div class="edit-banner" id="editBannerTarea">
+    <div class="edit-info">
+      <span class="edit-icon">✏️</span>
+      <div>
+        <div class="edit-text">MODO EDICIÓN TAREA</div>
+        <div class="edit-subtext" id="editSubtextTarea">Editando tarea...</div>
+      </div>
+    </div>
+    <button class="btn-cancel-edit" onclick="cancelEditTarea()">CANCELAR Y CREAR NUEVA</button>
+  </div>
+
+  <div class="form-grid">
+    <div class="field"><label>Sala / Control</label><select id="tSala"></select></div>
+    <div class="field"><label>Programa</label><select id="tPrograma"></select></div>
+    <div class="field"><label>Hora Inicio</label><input type="text" id="tIni" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" /></div>
+    <div class="field"><label>Hora Fin</label><input type="text" id="tFin" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" /></div>
+    <div class="field"><label>Notas</label><input type="text" id="tNotas" placeholder="Notas opcionales" /></div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn primary" id="btnGuardarTarea">💾 GUARDAR TAREA</button>
+    <button type="button" class="btn" id="btnGuardarTareaVer">💾 GUARDAR Y VER GANTT</button>
+    <button type="button" class="btn danger" id="btnEliminarTarea">🗑️ ELIMINAR TAREA</button>
+    <button type="button" class="btn" id="btnLimpiarTarea">🧹 LIMPIAR / NUEVA</button>
+  </div>
+  <div class="actions" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+    <button class="btn" id="btnCopiarDiaTarea">📋 COPIAR SELECCIONADOS</button>
+    <button class="btn danger" id="btnEliminarSelTarea">🗑️ ELIMINAR SELECCIONADAS</button>
+    <button class="btn" id="btnPegarDiaTarea" disabled>📥 PEGAR DÍA</button>
+  </div>
+  <div class="note">💡 Hacé clic en una fila de la tabla para editar.</div>
+  <div class="msg" id="formMsgTarea"></div>
+  
+  <!-- Lista de tareas del día -->
+  <div class="day-list" id="tareasDelDia">
+    <h3>📋 TAREAS DEL DÍA <span class="count" id="countTareasSalas">0</span></h3>
+    <table class="day-table">
+      <thead>
+        <tr>
+          <th>Sala</th>
+          <th>Programa</th>
+          <th>Horario</th>
+          <th>Notas</th>
+          <th>Acciones</th>
+          <th style="width:40px"><input type="checkbox" id="chkAllTareas" title="Seleccionar todas" onchange="toggleAllTareas(this.checked)"></th>
+        </tr>
+      </thead>
+      <tbody id="tbodyTareasSalas"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PANEL LICENCIAS -->
+<div class="panel" id="panel-licencias" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:16px;border-bottom:2px solid var(--line);flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0;font-size:18px">📋 Licencias — TAPE</h2>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <button class="btn" id="vacBtnPrev">← AÑO</button>
+    <span style="font-size:20px;font-weight:700;color:var(--blue);min-width:55px;text-align:center" id="vacAñoLabel">2026</span>
+    <button class="btn" id="vacBtnNext">AÑO →</button>
+    <button class="btn" id="vacBtnRecargar">↺ Recargar</button>
+    <div class="vac-leyenda" id="vacLeyenda" style="margin-left:auto"></div>
+  </div>
+  <div class="vac-gantt-wrap">
+    <div id="vacGantt"><div style="padding:20px;color:var(--muted);text-align:center">Cargando...</div></div>
+  </div>
+</div>
+
+<!-- MODAL LICENCIAS -->
+<div class="vac-modal-overlay" id="modalVacaciones">
+  <div class="vac-modal">
+    <h3 id="vacModalTitle">📋 Licencias</h3>
+    <input type="hidden" id="vacOpId" />
+    <div id="vacEditBanner" style="display:none;background:linear-gradient(90deg,#3b82f6,#6366f1);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:12px;align-items:center;justify-content:space-between;font-weight:700;font-size:13px">
+      <span>✏️ Editando período</span>
+      <button onclick="vacCancelEdit()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer">✕ Cancelar</button>
+    </div>
+    <input type="hidden" id="vacEditIdx" value="" />
+    <div class="vac-form-grid">
+      <div class="full"><label>Tipo</label><select id="vacTipo"></select></div>
+      <div><label>Desde</label><input type="date" id="vacDesde" /></div>
+      <div><label>Hasta</label><input type="date" id="vacHasta" /></div>
+      <div class="full"><label>Notas</label><input type="text" id="vacNotas" placeholder="Opcional" /></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn primary" style="flex:1" onclick="vacGuardarPeriodo()">💾 Guardar período</button>
+      <button class="btn" onclick="vacCancelEdit()">✕</button>
+    </div>
+    <div id="vacMsg" style="padding:10px 14px;border-radius:8px;font-weight:700;display:none;margin-bottom:10px"></div>
+    <div class="vac-periodos-list" id="vacPeriodosList"></div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="btn" onclick="closeVacModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+  <!-- MODAL TURNOS (carga desde Gantt) -->
+  <div class="vac-modal-overlay" id="modalTurnos">
+    <div class="vac-modal" style="max-width:640px">
+      <h3 id="tModalTitle">📋 Turnos</h3>
+      <input type="hidden" id="tOpId" />
+      <input type="hidden" id="tEditTaskId" />
+      <div id="tLicenciaAlert" style="display:none;background:linear-gradient(90deg,#d29d15,#f59e0b);color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:14px">
+        <div style="font-size:16px;font-weight:700" id="tLicenciaTitulo"></div>
+        <div style="font-size:12px;margin-top:4px;opacity:.9" id="tLicenciaDetalle"></div>
+      </div>
+      <div id="tFormWrap">
+        <div id="tEditBanner" style="display:none;background:linear-gradient(90deg,#3b82f6,#6366f1);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:12px;align-items:center;justify-content:space-between;font-weight:700;font-size:13px">
+          <span id="tEditBannerText">✏️ Editando turno</span>
+          <button onclick="tCancelEdit()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer">✕ Cancelar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto auto auto 1fr;gap:8px;align-items:end;margin-bottom:14px">
+          <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Ingreso empresa</div><input type="text" id="tIngreso" placeholder="HH:MM" maxlength="5" oninput="maskTime(this);tAutoCalcEgreso()" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" /></div>
+          <span style="color:var(--muted);font-weight:700;padding-bottom:10px">→</span>
+          <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Egreso empresa</div><input type="text" id="tEgreso" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" /></div>
+          <span style="color:var(--line);font-weight:400;font-size:20px;padding-bottom:8px">|</span>
+          <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Fecha</div><input type="date" id="tFecha" onchange="tOnFechaChange()" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" /></div>
+        </div>
+        <div id="tSoloEmpresaHelp" style="padding:10px 12px;margin:2px 0 12px 0;background:var(--chip);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted)">Acá solo cargás <strong>ingreso</strong>, <strong>egreso</strong> y el <strong>tipo de ausencia</strong>.</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <button class="btn primary" style="flex:1;min-width:220px" onclick="tGuardarEmpresaHorario()">💾 Guardar horario empresa</button>
+        </div>
+        <div id="tProgramSection" style="display:none">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Programa</div>
+          <select id="tProgramaSelect" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text);margin-bottom:12px">
+            <option value="">-- Seleccionar programa --</option>
+          </select>
+          <div id="tProgramasChecklist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:7px;max-height:220px;overflow-y:auto;padding-right:4px;margin-bottom:12px"></div>
+          <div id="tDetalleWrap" style="display:none;border-top:1px solid var(--line);padding-top:12px;margin-top:4px">
+            <div id="tProgSelInfo" style="padding:8px 12px;background:var(--chip);border-radius:8px;font-size:12px;margin-bottom:10px"></div><div style="font-size:11px;color:var(--muted);margin:-2px 0 10px 0">Podés tildar más de un programa. Seleccioná uno de la lista para ajustar sala y horario.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+              <div style="grid-column:span 2"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Sala / Control</div><select id="tSala" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)"></select></div>
+              <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Inicio tarea</div><input type="text" id="tIni" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" /></div>
+              <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Fin tarea</div><input type="text" id="tFin" placeholder="HH:MM" maxlength="5" oninput="maskTime(this)" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" /></div>
+              <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Estado</div><select id="tEstado" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)"><option value="pendiente">Pendiente</option><option value="en_curso">En curso</option><option value="listo">Listo</option><option value="cancelado">Cancelado</option></select></div>
+              <div><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px">Notas</div><input type="text" id="tNotas" placeholder="Opcional" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" /></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <button class="btn primary" style="flex:1" onclick="tGuardarTurno()">💾 Guardar turno</button>
+              <button class="btn danger" id="tBtnEliminar" style="display:none" onclick="tEliminarTurno()">🗑️ Eliminar</button>
+              <button class="btn" onclick="tCancelEdit()">✕</button>
+            </div>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:7px">Ausencia</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="tAusencia" style="flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)"><option value="">-- Sin ausencia --</option></select>
+            <button class="btn warn" onclick="tGuardarAusencia()">💾 Guardar ausencia</button>
+          </div>
+        </div>
+      </div>
+      <div id="tMsg" style="padding:10px 14px;border-radius:8px;font-weight:700;display:none;margin-top:10px;margin-bottom:4px"></div>
+      <div id="tTurnosList" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"></div>
+      <div style="margin-top:14px;text-align:right"><button class="btn" onclick="closeTurnosModal()">Cerrar</button></div>
+    </div>
+  </div>
+
+
+<div class="vac-modal-overlay" id="modalDragOperador">
+  <div class="vac-modal" style="max-width:520px">
+    <h3>👤 Asignar tarea al operador</h3>
+    <div id="dragOpResumen" style="padding:10px 12px;background:var(--chip);border-radius:8px;font-size:12px;margin-bottom:12px"></div>
+    <div style="margin-bottom:10px">
+      <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Tarea ya marcada</label>
+      <select id="dragOpTareaSelect" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)"></select>
+    </div>
+    <div id="dragOpNoData" style="display:none;padding:10px 12px;background:#fff8e8;border:1px solid #f0d58d;border-radius:8px;color:#8a6500;font-size:12px;margin-bottom:10px">No hay tareas marcadas en ese horario.</div>
+    <div style="margin-bottom:12px">
+      <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Notas</label>
+      <input type="text" id="dragOpNotas" placeholder="Opcional" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn primary" id="btnDragOpGuardar">Guardar</button>
+      <button class="btn" id="btnDragOpIrFormulario">Ir a Cargar Turno</button>
+      <button class="btn" id="btnDragOpCancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="drag-program-overlay" id="dragProgramOverlay">
+  <div class="dpo-title">Nueva tarea de sala</div>
+  <div class="dpo-sub" id="dragProgramInfo">—</div>
+  <div class="dpo-row">
+    <select id="dragProgramaSelect"></select>
+  </div>
+  <div class="dpo-actions">
+    <button type="button" class="btn primary" id="dragGuardarBtn">GUARDAR</button>
+    <button type="button" class="btn" id="dragEditarBtn">IR A CARGAR TAREA</button>
+    <button type="button" class="btn danger" id="dragCancelarBtn">CANCELAR</button>
+  </div>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+// ========== FIREBASE CONFIG ==========
+const firebaseConfig = {
+  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain: "operaciones-746b5.firebaseapp.com",
+  projectId: "operaciones-746b5",
+  storageBucket: "operaciones-746b5.firebasestorage.app",
+  messagingSenderId: "259817619945",
+  appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const AREA = 'TAPE';
+const PDF_MAIL_WEBAPP = 'https://script.google.com/macros/s/AKfycbzCtWJkNkgbdpSSImWBZk3uxymfCg_2ZzBW90uBKzI8CwMhwSyhQQ4WghPrMHBxbIlT/exec';
+const PDF_MAIL_TO = 'alvarrzcastrofernando@gmail.com';
+const PDF_PAGE = {
+  orientation: 'p',
+  format: 'a4',
+  renderWidthPx: 794,
+  outerPaddingPx: 12,
+  panelPaddingPx: 4,
+  pdfMarginMm: 6
+};
+let HOUR_START = 5;
+let HOUR_END = 24;
+let COLS = HOUR_END - HOUR_START;
+let HOUR_WIDTH = 52;
+const NAME_COL_WIDTH = 215;
+const ZOOM_STORAGE_KEY = 'gantt-tape-zoom-minutes';
+const RANGE_STORAGE_KEY = 'gantt-tape-rango-horario';
+const GANTT_TEXT_COLOR_STORAGE_KEY = 'gantt-tape-text-color';
+const CONTROLES_BASE = []; // Ahora viene de la hoja Salas_Controles en la base de datos
+
+// Paleta de colores vibrantes para programas
+const PROGRAM_COLORS = [
+  '#8B5CF6', // Violeta
+  '#06B6D4', // Cyan
+  '#F59E0B', // Naranja
+  '#EC4899', // Rosa
+  '#10B981', // Verde
+  '#6366F1', // Indigo
+  '#EF4444', // Rojo
+  '#14B8A6', // Teal
+  '#F97316', // Naranja fuerte
+  '#A855F7', // Púrpura
+  '#3B82F6', // Azul
+  '#84CC16', // Lima
+  '#F43F5E', // Rosa fuerte
+  '#22D3EE', // Cyan claro
+  '#FBBF24', // Amarillo
+  '#E879F9', // Fucsia
+];
+
+// Cache de colores por programa
+const programColorCache = {};
+
+// Estado de edición
+let editingTask = null;
+
+function getColorForProgram(programa) {
+  // 1. Buscar color en programas de Firebase
+  const progs = (state.data.programas || []);
+  const found = progs.find(p => (p.nombre||'').trim().toLowerCase() === (programa||'').trim().toLowerCase());
+  if (found && found.color) return found.color;
+  // 2. Fallback por hash
+  const key = (programa || '').trim().toLowerCase();
+  if (!key) return PROGRAM_COLORS[0];
+  if (programColorCache[key]) return programColorCache[key];
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = ((hash << 5) - hash) + key.charCodeAt(i);
+    hash = hash & hash;
+  }
+  const index = Math.abs(hash) % PROGRAM_COLORS.length;
+  programColorCache[key] = PROGRAM_COLORS[index];
+  return programColorCache[key];
+}
+
+// ===== PANEL COLORES =====
+function toggleColores(){
+  const toggle = document.getElementById('coloresToggle');
+  const body = document.getElementById('coloresBody');
+  toggle.classList.toggle('open');
+  body.classList.toggle('visible');
+}
+
+function renderColores(){
+  const grid = document.getElementById('coloresGrid');
+  const progs = (state.data.programas || []);
+  if(!progs.length){
+    grid.innerHTML = '<div style="color:var(--muted);font-size:12px">No hay programas cargados.</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  [...progs].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')).forEach(p => {
+    const color = p.color || '#8B5CF6';
+    const div = document.createElement('div');
+    div.className = 'color-item';
+    div.innerHTML = `
+      <div class="color-swatch" title="Elegir color">
+        <input type="color" id="cprog-${p.id}" value="${color}">
+      </div>
+      <span class="color-name" title="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)}</span>
+      <button class="color-save" onclick="saveColorPrograma('${p.id}','${escapeHtmlAttr(p.nombre)}')">Guardar</button>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+async function saveColorPrograma(docId, nombre){
+  const input = document.getElementById('cprog-' + docId);
+  if(!input) return;
+  const color = input.value;
+  try {
+    await db.collection('programas').doc(docId).update({ color });
+    const prog = (state.data.programas||[]).find(p => p.id === docId);
+    if(prog) prog.color = color;
+    renderGantt();
+    const btn = input.closest('.color-item').querySelector('.color-save');
+    btn.textContent = '✓';
+    btn.style.color = 'var(--green)';
+    btn.style.borderColor = 'var(--green)';
+    setTimeout(()=>{ btn.textContent = 'Guardar'; btn.style.color=''; btn.style.borderColor=''; }, 1500);
+  } catch(err){
+    alert('Error al guardar: ' + err.message);
+  }
+}
+
+// Selector de temas
+function setTheme(theme) {
+  document.body.className = 'theme-' + theme;
+  document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelector('.theme-btn.t-' + theme).classList.add('active');
+  localStorage.setItem('gantt-tape-theme', theme);
+}
+
+function updateGanttTextButtons(){
+  const whiteBtn = document.getElementById('btnTextWhite');
+  const blackBtn = document.getElementById('btnTextBlack');
+  if(!whiteBtn || !blackBtn) return;
+  whiteBtn.classList.toggle('active', state.ganttTextColor === 'white');
+  blackBtn.classList.toggle('active', state.ganttTextColor === 'black');
+}
+
+function setGanttTextColor(color){
+  state.ganttTextColor = color === 'black' ? 'black' : 'white';
+  localStorage.setItem(GANTT_TEXT_COLOR_STORAGE_KEY, state.ganttTextColor);
+  updateGanttTextButtons();
+  renderGantt();
+}
+
+// Cargar tema guardado
+const savedTheme = localStorage.getItem('gantt-tape-theme');
+
+const savedZoomMinutes = Number(localStorage.getItem(ZOOM_STORAGE_KEY));
+const state = {
+  fecha: todayIso(),
+  subarea: 'TODAS',
+  zoomMinutes: savedZoomMinutes === 30 ? 30 : 60,
+  rangeMode: localStorage.getItem(RANGE_STORAGE_KEY) || 'auto',
+  ganttTextColor: localStorage.getItem(GANTT_TEXT_COLOR_STORAGE_KEY) || 'white',
+  data: { operadores:[], tareas:[], programas:[], estudios:[] },
+  lastUpdate:null
+};
+const $ = (id) => document.getElementById(id);
+
+if (savedTheme) setTheme(savedTheme);
+updateGanttTextButtons();
+
+function todayIso(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function formatEsDate(iso){ if(!iso) return '-'; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+function plusDays(iso,delta){ const d=new Date(`${iso}T12:00:00`); d.setDate(d.getDate()+delta); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+function formatIsoPretty(iso){
+  if(!iso) return '--';
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, (m||1)-1, d||1, 12, 0, 0);
+  return dt.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function getDayNameEs(iso){
+  if(!iso) return '--';
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, (m||1)-1, d||1, 12, 0, 0);
+  const day = dt.toLocaleDateString('es-AR',{weekday:'long'});
+  return day.charAt(0).toUpperCase() + day.slice(1);
+}
+function updateFloatingDate(){
+  const main = $('floatingDateMain');
+  const sub = $('floatingDateSub');
+  if(!main || !sub) return;
+  main.textContent = getDayNameEs(state.fecha);
+  sub.textContent = formatIsoPretty(state.fecha);
+}
+
+
+function parseTimeToMin(t){
+  if(!t) return null;
+  const m=String(t).trim().match(/^(\d{1,2}):(\d{2})$/);
+  if(!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if(Number.isNaN(hh) || Number.isNaN(mm)) return null;
+  return hh * 60 + mm;
+}
+function calculateAutoRange(){
+  const items = [];
+  (state.data.tareas || []).forEach(t => items.push([t.ini || t.hora_ini, t.fin || t.hora_fin]));
+  (state.data.tareas_salas || []).forEach(t => items.push([t.ini || t.hora_ini, t.fin || t.hora_fin]));
+  let minMin = null;
+  let maxMin = null;
+  items.forEach(([iniTxt, finTxt]) => {
+    const ini = parseTimeToMin(iniTxt);
+    const fin = parseTimeToMin(finTxt);
+    if(ini !== null) minMin = minMin === null ? ini : Math.min(minMin, ini);
+    if(fin !== null) maxMin = maxMin === null ? fin : Math.max(maxMin, fin);
+  });
+  if(minMin === null || maxMin === null){
+    HOUR_START = 5;
+    HOUR_END = 24;
+  } else {
+    HOUR_START = Math.max(0, Math.floor(minMin / 60) - 1);
+    HOUR_END = Math.min(24, Math.ceil(maxMin / 60) + 1);
+    if(HOUR_END <= HOUR_START) HOUR_END = Math.min(24, HOUR_START + 1);
+  }
+  COLS = HOUR_END - HOUR_START;
+}
+function applyTimelineRange(){
+  const mode = state.rangeMode || 'auto';
+
+  if(mode === 'auto'){
+    calculateAutoRange();
+    return;
+  }
+
+  const parts = mode.split('-').map(Number);
+
+  if(parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])){
+    HOUR_START = Math.max(0, parts[0]);
+    HOUR_END = Math.min(24, parts[1]);
+  } else {
+    HOUR_START = 0;
+    HOUR_END = 24;
+  }
+
+  if(HOUR_END <= HOUR_START){
+    HOUR_END = Math.min(24, HOUR_START + 1);
+  }
+
+  COLS = HOUR_END - HOUR_START;
+}
+function getZoomMinutes(){ return state.zoomMinutes === 30 ? 30 : 60; }
+function getSlotsPerHour(){ return getZoomMinutes() === 30 ? 2 : 1; }
+function getSlotCount(){ return COLS * getSlotsPerHour(); }
+function getSlotWidth(){ return HOUR_WIDTH / getSlotsPerHour(); }
+function getGridTemplate(){ return `${NAME_COL_WIDTH}px repeat(${getSlotCount()}, ${getSlotWidth()}px)`; }
+function ajustarSlotPx(){
+  const disponible = Math.max(400, window.innerWidth - NAME_COL_WIDTH - 40);
+  const horas = COLS;
+  HOUR_WIDTH = Math.min(74, Math.max(30, Math.floor(disponible / horas)));
+}
+function gridSlotsHtml(){
+  let html = '';
+  if(getZoomMinutes() === 30){
+    for(let h=HOUR_START; h<HOUR_END; h++){
+      html += `<div class="slot-hour"></div><div class="slot-half"></div>`;
+    }
+  } else {
+    for(let h=HOUR_START; h<HOUR_END; h++) html += `<div class="slot-hour"></div>`;
+  }
+  return html;
+}
+function setClock(){ const d=new Date(); $('clock').textContent = d.toLocaleTimeString('es-AR',{hour12:false}); }
+setInterval(setClock,1000); setClock();
+
+function normSubarea(v){
+  const s=(v||'').trim().toLowerCase();
+  if(s.includes('play')) return 'Play Out';
+  if(s.includes('video')) return 'Video Graph';
+  if(s.includes('music')) return 'Musicalización';
+  if(s.includes('editor')) return 'Editores';
+  return v || '';
+}
+
+// ========== FIREBASE AUTH ==========
+let currentUser = null;
+const ALLOWED_EMAILS = ['admin.jt@canal9.com', 'alleq.tape@canal9.com'];
+
+auth.onAuthStateChanged(user => {
+  if(user && ALLOWED_EMAILS.includes(user.email)){
+    currentUser = user;
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.body.classList.remove('logged-out');
+    loadData();
+  } else if(user) {
+    auth.signOut();
+    const err = document.getElementById('loginErr');
+    if(err) err.textContent = 'Sin acceso a esta área.';
+  } else {
+    document.getElementById('loginOverlay').style.display = 'flex';
+  }
+});
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  if(!email || !pass){ err.textContent = 'Completá email y contraseña.'; return; }
+  err.textContent = 'Ingresando...';
+  auth.signInWithEmailAndPassword(email, pass)
+    .catch(() => { err.textContent = 'Email o contraseña incorrectos.'; });
+}
+
+// ========== CACHE DE COLECCIONES ESTÁTICAS ==========
+const staticCache = {
+  operadores: null,
+  programas: null,
+  ausencias: null,
+  salas: null,
+};
+
+async function loadStaticData(){
+  const [opsSnap, progsSnap, ausSnap, salasSnap] = await Promise.all([
+    db.collection('operadores').where('area', '==', AREA).get(),
+    db.collection('programas').get(),
+    db.collection('ausencias').orderBy('orden').get(),
+    db.collection('salas').where('area', '==', AREA).get(),
+  ]);
+  staticCache.operadores = opsSnap.docs.map(d => ({id: d.id, ...d.data()}));
+  staticCache.programas = progsSnap.docs.map(d => ({id: d.id, ...d.data()}));
+  staticCache.ausencias = ausSnap.docs.map(d => ({id: d.id, ...d.data()})).filter(a => a.activo !== false);
+  const salas = salasSnap.docs.map(d => ({id: d.id, ...d.data(), label: d.data().nombre}));
+  const SALAS_ORDEN = [
+    'CONTROL 4','CONTROL 8','CONTROL IP',
+    '(Avid 2) Ofic. 723','(Avid 4) Ofic. 704','(Avid 6) Ofic. 703',
+    '(Avid 9) Ofic. 721','(AVID 10) Ofic. 713',
+    '(Multif.1) Ofic. 716','Post Graph Ofic. 714'
+  ];
+  salas.sort((a, b) => {
+    const nameA = (a.label || a.nombre || '').trim();
+    const nameB = (b.label || b.nombre || '').trim();
+    const idxA = SALAS_ORDEN.findIndex(s => s.toLowerCase() === nameA.toLowerCase());
+    const idxB = SALAS_ORDEN.findIndex(s => s.toLowerCase() === nameB.toLowerCase());
+    if (idxA === -1 && idxB === -1) return nameA.localeCompare(nameB);
+    if (idxA === -1) return 1;
+    if (idxB === -1) return -1;
+    return idxA - idxB;
+  });
+  staticCache.salas = salas;
+}
+
+// ========== FIREBASE DATA ==========
+async function loadData(){
+  $('statusText').textContent='Cargando...';
+  try{
+    // Cargar datos estáticos solo la primera vez
+    if(!staticCache.operadores){
+      await loadStaticData();
+    }
+
+    // Solo 3 queries por fecha en vez de 7
+    const [turnosSnap, tareasSalasSnap, estudiosSnap] = await Promise.all([
+      db.collection('turnos').where('fecha', '==', state.fecha).where('area', '==', AREA).get(),
+      db.collection('tareas_salas').where('fecha', '==', state.fecha).get(),
+      db.collection('estudios_diario').where('fecha', '==', state.fecha).get(),
+    ]);
+
+    const tareas = turnosSnap.docs.map(d => {
+      const data = d.data();
+      return {
+        id: d.id,
+        ...data,
+        nombre: data.operador || data.nombre,
+        ini: data.hora_ini || data.ini,
+        fin: data.hora_fin || data.fin,
+        sala: data.estudio || data.sala
+      };
+    });
+    const tareas_salas = tareasSalasSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    const estudios_diario = estudiosSnap.docs.map(d => ({id: d.id, ...d.data()}));
+
+    state.data = {
+      operadores: staticCache.operadores,
+      programas: staticCache.programas,
+      ausencias: staticCache.ausencias,
+      salas: staticCache.salas,
+      tareas,
+      tareas_salas,
+      estudios_diario,
+    };
+    state.lastUpdate = new Date();
+
+    // Auto-import desde estudios_diario si no hay tareas_salas cargadas aún
+    await autoImportDesdeEstudios();
+
+    $('statusText').textContent='Firebase OK';
+    $('countText').textContent=`${tareas.length} tareas`;
+    $('dateText').textContent=state.fecha;
+    $('updateText').textContent=`actualizado ${state.lastUpdate.toLocaleTimeString('es-AR',{hour12:false})}`;
+    renderAll();
+  }catch(err){
+    $('statusText').textContent='Error';
+    showMsg(err.message||String(err), true);
+    console.error(err);
+  }
+}
+
+// ========== AUTO-IMPORT DESDE ESTUDIOS ==========
+// Mapeo: campo 'control' en estudios_diario → nombre de sala en tareas_salas
+function controlToSala(control) {
+  const c = String(control || '').trim().toUpperCase();
+  if (c === 'C4' || c === 'CONTROL 4' || c === 'CONTROL4') return 'CONTROL 4';
+  if (c === 'C8' || c === 'CONTROL 8' || c === 'CONTROL8') return 'CONTROL 8';
+  if (c === 'CIP' || c === 'CONTROL IP' || c === 'CONTROLIP' || c === 'C IP') return 'CONTROL IP';
+  return null;
+}
+
+async function autoImportDesdeEstudios() {
+  const estudios = state.data.estudios_diario || [];
+  const tareas_salas = state.data.tareas_salas || [];
+
+  const norm = (v) => String(v || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  const makeKey = (obj) => [
+    norm(obj.sala),
+    String(obj.hora_ini || '').trim(),
+    String(obj.hora_fin || '').trim(),
+    norm(obj.programa),
+    String(obj.fecha || state.fecha).trim()
+  ].join('|');
+
+  const clavesEstudios = new Set();
+  const nuevosAutoImport = [];
+
+  estudios.forEach(e => {
+    const sala = controlToSala(e.control);
+    if (!sala) return;
+
+    const item = {
+      fecha: state.fecha,
+      sala,
+      programa: e.programa || '',
+      hora_ini: e.hora_ini || '',
+      hora_fin: e.hora_fin || '',
+      notas: 'Auto-importado de Estudios',
+      created_by: 'auto-import'
+    };
+
+    const clave = makeKey(item);
+    if (clavesEstudios.has(clave)) return;
+    clavesEstudios.add(clave);
+    nuevosAutoImport.push(item);
+  });
+
+  const batch = db.batch();
+  let nuevas = 0;
+  let eliminadas = 0;
+
+  const clavesManuales = new Set(
+    tareas_salas
+      .filter(t => (t.created_by || '') !== 'auto-import')
+      .map(t => makeKey(t))
+  );
+
+  const autoVistas = new Set();
+  tareas_salas.forEach(t => {
+    if ((t.created_by || '') !== 'auto-import') return;
+
+    const clave = makeKey(t);
+    const duplicadaAuto = autoVistas.has(clave);
+    autoVistas.add(clave);
+
+    const yaNoExisteEnEstudios = !clavesEstudios.has(clave);
+    const duplicadaPorManual = clavesManuales.has(clave);
+
+    if (duplicadaAuto || yaNoExisteEnEstudios || duplicadaPorManual) {
+      batch.delete(db.collection('tareas_salas').doc(t.id));
+      eliminadas++;
+    }
+  });
+
+  const clavesActuales = new Set(tareas_salas.map(t => makeKey(t)));
+
+  nuevosAutoImport.forEach(item => {
+    const clave = makeKey(item);
+    if (clavesActuales.has(clave)) return;
+    if (clavesManuales.has(clave)) return;
+
+    const ref = db.collection('tareas_salas').doc();
+    batch.set(ref, {
+      ...item,
+      created_at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    clavesActuales.add(clave);
+    nuevas++;
+  });
+
+  if (nuevas > 0 || eliminadas > 0) {
+    await batch.commit();
+    const snap = await db.collection('tareas_salas')
+      .where('fecha', '==', state.fecha)
+      .get();
+    state.data.tareas_salas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    showMsgTarea(`✅ Estudios sincronizado: ${nuevas} agregada(s), ${eliminadas} duplicada(s)/obsoleta(s) eliminada(s)`, false, true);
+  }
+}
+
+function fillAusenciasSelect(){
+  const sel = $('fAusencia');
+  if(!sel) return;
+  const aus = state.data.ausencias || [];
+  sel.innerHTML = '<option value="">-- Seleccionar --</option>' + aus.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('');
+}
+function renderAll(){ applyTimelineRange(); renderSummary(); renderGantt(); fillProgramas(); fillOperadoresForm(); fillControles(); fillSalasSelect(); fillProgramasSelect(); fillAusenciasSelect(); renderTurnosDelDia(); renderTareasSalasDelDia(); renderColores(); updateFloatingDate(); }
+function filteredOperadores(){ const ops=(state.data.operadores||[]).filter(o=> (o.area||'')===AREA); return state.subarea==='TODAS'?ops:ops.filter(o=>normSubarea(o.subarea)===state.subarea); }
+function filteredTareas(){ const tareas=(state.data.tareas||[]).filter(t=> (t.area||'')===AREA); return state.subarea==='TODAS'?tareas:tareas.filter(t=>normSubarea(t.subarea)===state.subarea); }
+function renderSummary(){ const ops=filteredOperadores(); const tareas=filteredTareas(); $('sumOps').textContent=ops.length; $('sumTareas').textContent=tareas.length; $('sumSubarea').textContent=state.subarea; $('nPend').textContent=tareas.filter(t=>t.estado==='pendiente').length; $('nCurso').textContent=tareas.filter(t=>t.estado==='en_curso').length; $('nListo').textContent=tareas.filter(t=>t.estado==='listo').length; }
+function headerHtml(){
+  let html=`<div class="g-head" style="grid-template-columns:${getGridTemplate()};position:relative;overflow:visible"><div class="name-col">OPERADOR · EMPRESA</div>`;
+  if(getZoomMinutes() === 30){
+    for(let h=HOUR_START; h<HOUR_END; h++){
+      html += `<div class="slot-head-hour">${String(h).padStart(2,'0')}:00</div><div class="slot-head-half"></div>`;
+    }
+  } else {
+    for(let h=HOUR_START; h<HOUR_END; h++){
+      html += `<div class="slot-head-hour">${String(h).padStart(2,'0')}:00</div>`;
+    }
+  }
+  html += `</div>`;
+  return html;
+}
+function rowOpenHtml(extraClass=''){ return `<div class="g-row${extraClass ? ' ' + extraClass : ''}" style="grid-template-columns:${getGridTemplate()}">`; }
+function barsOpenHtml(){ return `<div class="bars" style="grid-column:2 / span ${getSlotCount()}">`; }
+function timeToMin(hhmm){ if(!hhmm) return null; const m=String(hhmm).match(/^(\d{1,2}):(\d{2})$/); if(!m) return null; return Number(m[1])*60+Number(m[2]); }
+
+function pxToTime(px){
+  const hours = px / HOUR_WIDTH;
+  const minutes = (HOUR_START + hours) * 60;
+  const hh = Math.floor(minutes / 60);
+  const mm = Math.round(minutes % 60);
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+
+function minsToGrid(min){
+  const endMin = HOUR_END * 60;
+  const clamped = Math.max(HOUR_START * 60, Math.min(min, endMin));
+  return ((clamped - HOUR_START * 60) / 60) * HOUR_WIDTH;
+}
+function maskTime(input){
+  let v = input.value.replace(/[^0-9]/g, '');
+  if(v.length >= 3) v = v.slice(0,2) + ':' + v.slice(2,4);
+  input.value = v;
+}
+
+function autoCalcEgreso(){
+  const ingreso = $('fIngreso').value;
+  if(!ingreso || !ingreso.match(/^\d{2}:\d{2}$/)) return;
+  const [hh, mm] = ingreso.split(':').map(Number);
+  if(hh > 23 || mm > 59) return;
+  const totalMin = hh * 60 + mm + 360; // +6 horas
+  const egresoHH = Math.floor(totalMin / 60) % 24;
+  const egresoMM = totalMin % 60;
+  $('fEgreso').value = `${String(egresoHH).padStart(2,'0')}:${String(egresoMM).padStart(2,'0')}`;
+}
+
+function onEstadoChange(){
+  // nada — el tipo de ausencia se maneja desde onAusenciaChange
+}
+
+function onAusenciaChange(){
+  const aus = $('fAusencia') ? $('fAusencia').value : '';
+  if(aus){
+    // Si eligió una ausencia, forzar estado a ausente y cubrir todo el día
+    $('fEstado').value = 'ausente';
+    if(!$('fIni').value) $('fIni').value = '00:00';
+    if(!$('fFin').value) $('fFin').value = '23:59';
+  } else {
+    // Si borra la ausencia, volver a pendiente
+    if($('fEstado').value === 'ausente') $('fEstado').value = 'pendiente';
+  }
+}
+
+function barClass(estado){ if(estado==='listo') return 'done'; if(estado==='en_curso') return 'inprogress'; if(estado==='cancelado') return 'cancel'; return 'pending'; }
+function normSalaLabel(v){ const s=String(v||'').trim(); if(!s) return ''; const m=s.match(/^control\s*(\d+)$/i); if(m) return 'C'+m[1]; const m2=s.match(/^c\s*(\d+)$/i); if(m2) return 'C'+m2[1]; const m3=s.match(/^control\s*central$/i); if(m3) return 'CC'; return s.replace(/\s+/g,' '); }
+function cleanStr(v){ return String(v ?? '').trim(); }
+function joinEmpresaHorario(entrada, salida){
+  const e = cleanStr(entrada);
+  const s = cleanStr(salida);
+  if (!e && !s) return '';
+  return e + (s ? '→' + s : '');
+}
+function taskMatchesOperator(t, op){
+  const taskLegajo = cleanStr(t && t.legajo);
+  const opLegajo = cleanStr(op && op.legajo);
+  if (taskLegajo && opLegajo) return taskLegajo === opLegajo;
+
+  const taskNombre = cleanStr(t && (t.nombre || t.operador)).toUpperCase();
+  const opNombre = cleanStr(op && op.nombre).toUpperCase();
+  const taskSub = normSubarea(t && t.subarea);
+  const opSub = normSubarea(op && op.subarea);
+
+  return !!taskNombre && !!opNombre && taskNombre === opNombre && taskSub === opSub;
+}
+
+function empresaHorarioOperador(op, tareas){
+  const licenciaHoy = (op.licencias||[]).find(p => {
+    if(!p.desde || !p.hasta) return false;
+    return state.fecha >= p.desde && state.fecha <= p.hasta;
+  });
+
+  // Si está franco/licencia, no mostrar horario empresa
+  if (licenciaHoy) return '';
+
+  const base = joinEmpresaHorario(op.horario_empresa_entrada, op.horario_empresa_salida);
+  if (base) return base;
+  if (cleanStr(op.horario_empresa)) return cleanStr(op.horario_empresa);
+
+  // No arrastrar horarios desde tareas del día si no fueron cargados como horario empresa
+  return '';
+}
+
+// Índice de tareas para click
+window.tasksIndex = {};
+
+function renderGantt(){
+  ajustarSlotPx();
+  const ops = filteredOperadores().sort((a,b)=> normSubarea(a.subarea).localeCompare(normSubarea(b.subarea)) || a.nombre.localeCompare(b.nombre));
+  const tareas=filteredTareas();
+  const tareasSalas = state.data.tareas_salas || [];
+  const salas = state.data.salas || [];
+  const gantt=$('gantt');
+  
+  let html=headerHtml();
+  const gridWidth = COLS * HOUR_WIDTH;
+  
+  window.tasksIndex = {};
+  window.tareasSalasIndex = {};
+  let taskIdx = 0;
+  let tareaSalaIdx = 0;
+
+  // ========== SECCIÓN TAREAS (Salas/Controles) — solo en vista TODAS ==========
+  if(salas.length && state.subarea === 'TODAS'){
+    html += `<div class="section-title">📋 TAREAS · SALAS / CONTROLES</div>`;
+    salas.forEach(sala => {
+      const salaName = sala.label || sala.nombre;
+      const salaTareas = tareasSalas.filter(t => 
+        (t.sala || '').toLowerCase() === salaName.toLowerCase() ||
+        (t.sala || '').toLowerCase() === (sala.nombre || '').toLowerCase()
+      );
+      
+      html += rowOpenHtml('tarea-row') + `<div class="name-cell"><div class="name">${escapeHtml(salaName)}</div><div class="sub">${salaTareas.length} tarea(s)</div></div>`;
+      html += gridSlotsHtml();
+      html += barsOpenHtml();
+      
+      salaTareas.sort((a,b)=>(timeToMin(a.hora_ini)||0)-(timeToMin(b.hora_ini)||0));
+      salaTareas.forEach(t=>{
+        const ini=timeToMin(t.hora_ini), finRaw=timeToMin(t.hora_fin); 
+        if(ini===null || finRaw===null) return;
+        let fin=finRaw; if(fin<ini) fin+=1440;
+        const rawLeft = minsToGrid(ini);
+        const rawRight = minsToGrid(fin);
+        const left = Math.max(0, Math.min(rawLeft, gridWidth));
+        const right = Math.max(0, Math.min(rawRight, gridWidth));
+        if(right <= left) return;
+        let width = right - left;
+        if(width < 64) width = Math.min(64, gridWidth - left);
+        if(width <= 0) return;
+        const bgColor = getColorForProgram(t.programa);
+        
+        let sizeClass = 'bar-md';
+        if(width < 50) sizeClass = 'bar-xs';
+        else if(width < 80) sizeClass = 'bar-sm';
+        else if(width >= 150) sizeClass = 'bar-lg';
+        else if(width >= 200) sizeClass = 'bar-xl';
+        
+        window.tareasSalasIndex[tareaSalaIdx] = { ...t, sala: salaName };
+        
+        const ganttTextCss = state.ganttTextColor === 'black' ? '#111827' : '#ffffff';
+        html += `<div class="bar tarea-bar ${sizeClass}" title="${escapeHtml(t.programa)} · ${t.hora_ini}-${t.hora_fin}${t.notas ? '\n'+escapeHtml(t.notas) : ''}\n\n💡 Clic para editar" style="left:${left}px;width:${width}px;background:${bgColor};color:${ganttTextCss}" onclick="loadTareaSalaForEdit(${tareaSalaIdx})"><span>${escapeHtml(t.programa)}</span></div>`;
+        tareaSalaIdx++;
+      });
+      html += `</div></div>`;
+    });
+  }
+
+  // ========== SECCIÓN OPERADORES ==========
+  html += `<div class="section-title">👤 OPERADORES${state.subarea !== 'TODAS' ? ' · ' + state.subarea.toUpperCase() : ''}</div>`;
+  if(!ops.length){ 
+    html += `<div class="empty">Sin operadores para esta subárea.</div>`;
+    gantt.innerHTML = html;
+    return;
+  }
+  const groups=['Play Out','Video Graph','Musicalización','Editores'];
+
+  groups.forEach(group=>{
+    const list=ops.filter(o=>normSubarea(o.subarea)===group);
+    if(!list.length) return;
+    html += `<div class="group-title">• ${group.toUpperCase()}</div>`;
+    list.forEach(op=>{
+      const opTareas=tareas.filter(t => taskMatchesOperator(t, op));
+      const empresaTxt = empresaHorarioOperador(op, tareas);
+
+      // Chequear licencia activa para la fecha del Gantt
+      const licenciaHoy = (op.licencias||[]).find(p => {
+        if(!p.desde || !p.hasta) return false;
+        return state.fecha >= p.desde && state.fecha <= p.hasta;
+      });
+      const ausenciaHoy = opTareas.find(t => t.estado === 'ausente');
+      const tieneAusenciaHoy = !!(licenciaHoy || ausenciaHoy);
+      const ausenciaLabel = licenciaHoy
+        ? (licenciaHoy.tipo || 'Licencia')
+        : ((ausenciaHoy && (ausenciaHoy.ausencia || ausenciaHoy.programa)) || 'Ausente');
+
+      const subHorario = tieneAusenciaHoy ? '' : escapeHtml(empresaTxt || '—');
+      const subAusencia = tieneAusenciaHoy ? `<span class="sub-absence">${escapeHtml(ausenciaLabel).toUpperCase()}</span>` : '';
+      const subLinea = tieneAusenciaHoy ? subAusencia : subHorario;
+      if(licenciaHoy) {
+        html += `<div class="g-row operador-row" data-op-id="${escapeHtmlAttr(op.id)}" data-op-nombre="${escapeHtmlAttr(op.nombre)}" data-op-subarea="${escapeHtmlAttr(normSubarea(op.subarea)||'')}" style="grid-template-columns:${getGridTemplate()}">` + `<div class="name-cell" style="cursor:pointer" title="En licencia — clic para ver detalle" onclick="abrirModalTurnos('${escapeHtmlAttr(op.id)}')"><div class="name">${escapeHtml(op.nombre)}</div><div class="sub">${subLinea}</div></div>`;
+      } else {
+        html += `<div class="g-row operador-row" data-op-id="${escapeHtmlAttr(op.id)}" data-op-nombre="${escapeHtmlAttr(op.nombre)}" data-op-subarea="${escapeHtmlAttr(normSubarea(op.subarea)||'')}" style="grid-template-columns:${getGridTemplate()}">` + `<div class="name-cell" style="cursor:pointer" title="Clic para gestionar turnos" onclick="abrirModalTurnos('${escapeHtmlAttr(op.id)}')"><div class="name">${escapeHtml(op.nombre)}</div><div class="sub">${subLinea}</div></div>`;
+      }
+      html += gridSlotsHtml();
+      html += barsOpenHtml();
+
+      // Barra tenue de horario empresa
+      const _tRef = opTareas.find(t => t.empresa_entrada || t.empresa_salida) || {};
+      const _empEnt = String(op.horario_empresa_entrada||'').trim() || String(_tRef.empresa_entrada||'').trim();
+      const _empSal = String(op.horario_empresa_salida||'').trim() || String(_tRef.empresa_salida||'').trim();
+      if(_empEnt && _empSal && !tieneAusenciaHoy) {
+        const _eMin = timeToMin(_empEnt), _sMin = timeToMin(_empSal);
+        if(_eMin !== null && _sMin !== null) {
+          const _sMinAdj = _sMin < _eMin ? _sMin + 1440 : _sMin;
+          const _left = Math.max(0, minsToGrid(_eMin));
+          const _right = Math.min(gridWidth, minsToGrid(_sMinAdj));
+          if(_right > _left) html += `<div title="Empresa ${escapeHtml(_empEnt)}→${escapeHtml(_empSal)}" style="position:absolute;left:${_left}px;width:${_right-_left}px;height:22px;top:9px;border-radius:5px;background:rgba(150,161,178,0.13);border:1px dashed rgba(150,161,178,0.3);pointer-events:none;z-index:0"></div>`;
+        }
+      }
+
+      // Barra semitransparente de licencia
+      if(licenciaHoy) {
+        const iniMin = HOUR_START * 60;
+        const finMin = HOUR_END * 60;
+        const left = 0;
+        const width = minsToGrid(finMin) - minsToGrid(iniMin);
+        const color = typeof vacTipoColor === 'function' ? vacTipoColor(licenciaHoy.tipo) : '#d29d15';
+        html += `<div class="bar" title="🏖️ ${escapeHtml(licenciaHoy.tipo||'Licencia')}${licenciaHoy.notas?' · '+licenciaHoy.notas:''}" style="left:${left}px;width:${width}px;background:${color};opacity:0.35;pointer-events:none"></div>`;
+      }
+      opTareas.sort((a,b)=>(timeToMin(a.ini)||0)-(timeToMin(b.ini)||0));
+      opTareas.forEach(t=>{
+        const ini=timeToMin(t.ini), finRaw=timeToMin(t.fin); if(ini===null || finRaw===null) return;
+        let fin=finRaw; if(fin<ini) fin+=1440;
+        const salaTxt = normSalaLabel(t.sala);
+        const rawLeft = minsToGrid(ini);
+        const rawRight = minsToGrid(fin);
+        const left = Math.max(0, Math.min(rawLeft, gridWidth));
+        const right = Math.max(0, Math.min(rawRight, gridWidth));
+        if(right <= left) return;
+        let width = right - left;
+        if(width < 64) width = Math.min(64, gridWidth - left);
+        if(width <= 0) return;
+        const textLabel = `${t.programa}${salaTxt?` · ${salaTxt}`:''}`;
+        const empresaBar = joinEmpresaHorario(t.empresa_entrada, t.empresa_salida);
+        const bgColor = getColorForProgram(t.programa);
+        
+        // Clase de tamaño según ancho
+        let sizeClass = 'bar-md';
+        if(width < 50) sizeClass = 'bar-xs';
+        else if(width < 80) sizeClass = 'bar-sm';
+        else if(width >= 150) sizeClass = 'bar-lg';
+        else if(width >= 200) sizeClass = 'bar-xl';
+        
+        // Guardar tarea en índice
+        window.tasksIndex[taskIdx] = t;
+        
+        const isAusente = t.estado === 'ausente';
+        const ausLabel = isAusente ? (t.ausencia || 'Ausente') : textLabel;
+        const ausClass = isAusente ? 'ausencia' : barClass(t.estado);
+        const ganttTextCss = isAusente ? '#F9FAFB' : (state.ganttTextColor === 'black' ? '#111827' : '#ffffff');
+        html += `<div class="bar ${ausClass} ${sizeClass}" title="${escapeHtml(t.programa)}${salaTxt?` · ${escapeHtml(salaTxt)}`:''} · ${t.ini}-${t.fin}${empresaBar ? ` · Empresa ${escapeHtml(empresaBar)}` : ''}\n\n💡 Clic para editar" style="left:${left}px;width:${width}px;background:${bgColor};color:${ganttTextCss}" onclick="loadTaskForEdit(${taskIdx})"><span>${escapeHtml(ausLabel)}</span></div>`;
+        taskIdx++;
+      });
+      html += `</div></div>`;
+    });
+  });
+  gantt.innerHTML=html;
+}
+
+// Cargar tarea para edición
+function loadTaskForEdit(idx) {
+  const task = window.tasksIndex[idx];
+  if (!task) return;
+
+  // Guardar referencia de tarea original para eliminar
+  editingTask = { ...task };
+
+  // Cambiar a pestaña Cargar Turno
+  switchTab('cargar');
+
+  // Mostrar banner de edición
+  $('editBanner').classList.add('visible');
+  $('editSubtext').textContent = `${task.programa} · ${task.nombre} · ${task.ini}-${task.fin}`;
+
+  // Cargar datos en formulario
+  $('fFecha').value = state.fecha;
+  $('fSubarea').value = normSubarea(task.subarea) || 'Play Out';
+  
+  // Actualizar lista de operadores para la subárea
+  fillOperadoresForm();
+  
+  // Seleccionar operador
+  setTimeout(() => {
+    const opSelect = $('fOperador');
+    for (let i = 0; i < opSelect.options.length; i++) {
+      if (opSelect.options[i].value === task.nombre) {
+        opSelect.selectedIndex = i;
+        break;
+      }
+    }
+    syncOperadorFields();
+    
+    $('fPrograma').value = task.programa || '';
+    $('fEstado').value = task.estado || 'pendiente';
+  if($('fAusencia')) $('fAusencia').value = task.ausencia || '';
+    $('fIni').value = task.ini || '';
+    $('fFin').value = task.fin || '';
+    $('fIngreso').value = task.empresa_entrada || '';
+    $('fEgreso').value = task.empresa_salida || '';
+    $('fNotas').value = task.notas || '';
+    
+    // Seleccionar sala/control
+    const salaSelect = $('fSalaControl');
+    const salaValue = task.sala || '';
+    for (let i = 0; i < salaSelect.options.length; i++) {
+      if (salaSelect.options[i].value === salaValue) {
+        salaSelect.selectedIndex = i;
+        break;
+      }
+    }
+
+    // Actualizar botones de estado rápido
+    updateQuickStatusButtons();
+
+    // Mostrar mensaje informativo
+    showMsg(`Tarea cargada: ${task.programa}. Modificá los campos y guardá, o eliminá la tarea.`, false, true);
+  }, 100);
+
+  // Scroll al formulario
+  $('panel-cargar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Cancelar edición
+function cancelEdit() {
+  editingTask = null;
+  $('editBanner').classList.remove('visible');
+  limpiarForm();
+  showMsg('Modo edición cancelado. Podés crear una nueva tarea.', false, true);
+}
+
+// Estado rápido
+function setQuickStatus(status) {
+  $('fEstado').value = status;
+  updateQuickStatusButtons();
+}
+
+function updateQuickStatusButtons() {
+  const currentStatus = $('fEstado').value;
+  document.querySelectorAll('.quick-status .qs-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  const statusMap = {
+    'pendiente': '.qs-pending',
+    'en_curso': '.qs-inprogress',
+    'listo': '.qs-done',
+    'cancelado': '.qs-cancel'
+  };
+  if (statusMap[currentStatus]) {
+    document.querySelector(`.quick-status ${statusMap[currentStatus]}`).classList.add('active');
+  }
+}
+
+function fillProgramas(){ const progs=[...(state.data.programas||[])].sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''), 'es', {sensitivity:'base'})); $('listaProgramas').innerHTML=progs.map(p=>`<option value="${escapeHtmlAttr(p.nombre)}"></option>`).join(''); }
+function fillOperadoresForm(){
+  const sub=normSubarea($('fSubarea').value) || 'Play Out';
+  const ops=(state.data.operadores||[]).filter(o=> (o.area||'')===AREA && normSubarea(o.subarea)===sub);
+  $('fOperador').innerHTML=ops.map(o=>`<option value="${escapeHtmlAttr(o.nombre)}" data-legajo="${escapeHtmlAttr(o.legajo||'')}">${escapeHtml(o.nombre)}${o.legajo ? ' ('+escapeHtml(o.legajo)+')' : ''}</option>`).join('');
+  syncOperadorFields();
+}
+function fillControles(){
+  const set=new Set(CONTROLES_BASE);
+  
+  // Agregar salas desde la hoja Salas_Controles
+  (state.data.salas||[]).forEach(s=>{ 
+    if(s.label) set.add(s.label);
+    else if(s.nombre) set.add(s.nombre); 
+  });
+  
+  // Mantener compatibilidad con datos existentes
+  (state.data.estudios||[]).forEach(e=>{ if(e.control) set.add(String(e.control).trim()); });
+  (state.data.programas||[]).forEach(p=>{ if(p.control_base) set.add(String(p.control_base).trim()); });
+  
+  const vals=[...set].filter(Boolean).sort();
+  $('fSalaControl').innerHTML=vals.map(v=>`<option value="${escapeHtmlAttr(v)}">${escapeHtml(v)}</option>`).join('');
+}
+function syncOperadorFields(){
+  const sub=normSubarea($('fSubarea').value);
+  const nombre=$('fOperador').value;
+  const op=(state.data.operadores||[]).find(o=> (o.area||'')===AREA && normSubarea(o.subarea)===sub && o.nombre===nombre);
+  $('fLegajo').value=op?(op.legajo||''):'';
+}
+function showMsg(msg,isErr=false,isInfo=false){ 
+  const el=$('formMsg'); 
+  if (isInfo) {
+    el.className='msg info';
+  } else {
+    el.className='msg '+(isErr?'err':'ok'); 
+  }
+  el.textContent=msg; 
+}
+function clearMsg(){ const el=$('formMsg'); el.className='msg'; el.textContent=''; }
+
+async function blobToBase64(blob) {
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = String(reader.result || '');
+      resolve(result.split(',')[1] || '');
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function buildPdfHeader(sectionTitle) {
+  const header = document.createElement('div');
+  header.style.display = 'flex';
+  header.style.justifyContent = 'space-between';
+  header.style.alignItems = 'center';
+  header.style.gap = '12px';
+  header.style.marginBottom = '10px';
+  header.style.padding = '0 2px 8px 2px';
+  header.style.borderBottom = '2px solid #d7dde8';
+  header.innerHTML = `
+    <div>
+      <div style="font-size:18px;font-weight:800;letter-spacing:.04em;color:#162033">TAPE · GANTT</div>
+      <div style="font-size:11px;font-weight:700;color:#66748a;margin-top:3px">${sectionTitle}</div>
+    </div>
+    <div style="font-size:15px;font-weight:700;color:#2764ff;white-space:nowrap">${formatEsDate(state.fecha)}</div>
+  `;
+  return header;
+}
+
+function stylePdfNode(node, scale = 1, heightBoost = 1) {
+  node.querySelectorAll('button').forEach(btn => { btn.style.pointerEvents = 'none'; });
+  node.querySelectorAll('*').forEach(el => {
+    const id = el.id || '';
+    const cls = String(el.className || '');
+    if (id === 'ganttPanelBody' || id === 'gantt' || cls.includes('gantt-wrap') || cls.includes('panel-body') || cls.includes('table-wrap') || cls.includes('list-wrap')) {
+      el.style.height = 'auto';
+      el.style.maxHeight = 'none';
+      el.style.minHeight = '0';
+      el.style.overflow = 'visible';
+    }
+  });
+
+  const slotsPerHour = getSlotsPerHour();
+  const slotWidth = HOUR_WIDTH / slotsPerHour;
+  const lineEvery = slotWidth * slotsPerHour;
+  const subtleHourLine = 'rgba(22, 32, 51, 0.30)';
+  const halfHourLine = 'rgba(22, 32, 51, 0.10)';
+  const hourGuide = `linear-gradient(to right, transparent ${Math.max(0, lineEvery - 2)}px, ${subtleHourLine} ${Math.max(0, lineEvery - 2)}px, ${subtleHourLine} ${lineEvery}px)`;
+  const compact = Math.max(0.86, Math.min(1.06, scale * 1.03));
+  const verticalBoost = Math.max(1, Math.min(2.28, heightBoost));
+
+  node.querySelectorAll('.g-head > div').forEach(el => {
+    el.style.fontSize = `${Math.max(8, Math.round(11 * compact))}px`;
+    el.style.paddingTop = `${Math.max(4, Math.round(6 * compact * verticalBoost))}px`;
+    el.style.paddingBottom = `${Math.max(4, Math.round(6 * compact * verticalBoost))}px`;
+  });
+  node.querySelectorAll('.group-title').forEach(el => {
+    el.style.fontSize = `${Math.max(10, Math.round(12 * compact))}px`;
+    el.style.paddingTop = `${Math.max(4, Math.round(6 * compact * verticalBoost))}px`;
+    el.style.paddingBottom = `${Math.max(4, Math.round(6 * compact * verticalBoost))}px`;
+    el.style.backgroundImage = 'none';
+  });
+  node.querySelectorAll('.section-title').forEach(el => {
+    el.style.fontSize = `${Math.max(11, Math.round(13 * compact))}px`;
+    el.style.paddingTop = `${Math.max(4, Math.round(6 * compact * verticalBoost))}px`;
+    el.style.paddingBottom = `${Math.max(4, Math.round(6 * compact * verticalBoost))}px`;
+    el.style.backgroundImage = 'linear-gradient(90deg,#6366F1,#8B5CF6)';
+  });
+  node.querySelectorAll('.name-cell .name').forEach(el => {
+    el.style.fontSize = `${Math.max(10, Math.round(12 * compact))}px`;
+    el.style.fontWeight = '700';
+  });
+  node.querySelectorAll('.name-cell .sub').forEach(el => {
+    el.style.fontSize = `${Math.max(8, Math.round(10 * compact))}px`;
+  });
+  node.querySelectorAll('.g-row').forEach(el => {
+    el.style.minHeight = `${Math.max(30, Math.round(40 * compact * verticalBoost))}px`;
+  });
+  node.querySelectorAll('.g-row > div.slot-hour').forEach(el => {
+    el.style.borderRight = `2px solid ${subtleHourLine}`;
+  });
+  node.querySelectorAll('.g-row > div.slot-half').forEach(el => {
+    el.style.borderRight = `1px solid ${halfHourLine}`;
+  });
+  node.querySelectorAll('.bars').forEach(el => {
+    el.style.minHeight = `${Math.max(30, Math.round(40 * compact * verticalBoost))}px`;
+    el.style.backgroundImage = hourGuide;
+    el.style.backgroundRepeat = 'repeat-x';
+    el.style.backgroundSize = `${lineEvery}px 100%`;
+    el.style.backgroundPosition = '0 0';
+    el.style.backgroundBlendMode = 'multiply';
+  });
+  node.querySelectorAll('.bar').forEach(el => {
+    el.style.height = `${Math.max(18, Math.round(25 * compact * verticalBoost))}px`;
+    el.style.top = `${Math.max(4, Math.round(8 * compact * verticalBoost))}px`;
+    el.style.fontSize = `${Math.max(7, Math.round(10 * compact))}px`;
+    el.style.paddingLeft = `${Math.max(3, Math.round(5 * compact))}px`;
+    el.style.paddingRight = `${Math.max(3, Math.round(5 * compact))}px`;
+    el.style.lineHeight = '1.2';
+  });
+  node.querySelectorAll('.gantt-wrap, .gantt').forEach(el => {
+    el.style.position = 'relative';
+    el.style.backgroundImage = 'none';
+  });
+}
+
+
+function prunePdfGantt(node) {
+  if (!node) return node;
+
+  const children = Array.from(node.children || []);
+
+  // 1) Quitar filas de SALAS / CONTROLES sin barras Gantt
+  const tareasSection = children.find(el => el.classList && el.classList.contains('section-title') && String(el.textContent || '').toUpperCase().includes('TAREAS'));
+  const operatorsSection = children.find(el => el.classList && el.classList.contains('section-title') && String(el.textContent || '').toUpperCase().includes('OPERADORES'));
+
+  if (tareasSection) {
+    let cursor = tareasSection.nextElementSibling;
+    while (cursor && cursor !== operatorsSection) {
+      const next = cursor.nextElementSibling;
+      if (cursor.classList && cursor.classList.contains('tarea-row')) {
+        const taskBars = cursor.querySelectorAll('.bar');
+        if (!taskBars.length) cursor.remove();
+      }
+      cursor = next;
+    }
+
+    const remainingTaskRows = Array.from(node.children || []).filter(el => el.classList && el.classList.contains('tarea-row'));
+    if (!remainingTaskRows.length && tareasSection.isConnected) {
+      tareasSection.remove();
+    }
+  }
+
+  // 2) Quitar filas de OPERADORES sin barras Gantt y sus títulos de grupo vacíos
+  if (!operatorsSection) return node;
+
+  let currentGroupTitle = null;
+  const groupRows = new Map();
+
+  Array.from(node.children || []).forEach(el => {
+    if (el === operatorsSection) return;
+    if (el.classList && el.classList.contains('group-title')) {
+      currentGroupTitle = el;
+      groupRows.set(currentGroupTitle, []);
+      return;
+    }
+    if (currentGroupTitle && el.classList && el.classList.contains('operador-row')) {
+      groupRows.get(currentGroupTitle).push(el);
+    }
+  });
+
+  groupRows.forEach((rows, groupTitle) => {
+    const rowsToRemove = [];
+    rows.forEach(row => {
+      const taskBars = row.querySelectorAll('.bar');
+      if (!taskBars.length) rowsToRemove.push(row);
+    });
+    rowsToRemove.forEach(row => row.remove());
+
+    const groupStillHasRows = rows.some(row => row.isConnected);
+    if (!groupStillHasRows && groupTitle && groupTitle.isConnected) groupTitle.remove();
+  });
+
+  const remainingOperatorRows = Array.from(node.children || []).filter(el => el.classList && el.classList.contains('operador-row'));
+  if (!remainingOperatorRows.length && operatorsSection.isConnected) {
+    operatorsSection.remove();
+  }
+
+  return node;
+}
+
+function buildPdfSectionNode(sectionTitle, ganttChildren) {
+  const temp = document.createElement('div');
+  temp.style.position = 'fixed';
+  temp.style.left = '-20000px';
+  temp.style.top = '0';
+  temp.style.width = `${PDF_PAGE.renderWidthPx}px`;
+  temp.style.background = '#ffffff';
+  temp.style.color = '#162033';
+  temp.style.padding = `${PDF_PAGE.outerPaddingPx}px`;
+  temp.style.zIndex = '-1';
+
+  temp.appendChild(buildPdfHeader(sectionTitle));
+
+  const panel = document.createElement('div');
+  panel.id = 'ganttPanelBody';
+  panel.className = 'panel';
+  panel.style.background = '#ffffff';
+  panel.style.border = '1px solid #d7dde8';
+  panel.style.borderRadius = '12px';
+  panel.style.padding = `${PDF_PAGE.panelPaddingPx}px`;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'gantt-wrap';
+  wrap.style.overflow = 'hidden';
+  wrap.style.maxHeight = 'none';
+  wrap.style.height = 'auto';
+  wrap.style.border = 'none';
+  wrap.style.borderRadius = '10px';
+  wrap.style.background = '#ffffff';
+
+  const scaleHost = document.createElement('div');
+  scaleHost.className = 'pdf-scale-host';
+  scaleHost.style.position = 'relative';
+  scaleHost.style.width = '100%';
+  scaleHost.style.overflow = 'hidden';
+  scaleHost.style.background = '#ffffff';
+
+  const gantt = document.createElement('div');
+  gantt.className = 'gantt pdf-scaled-gantt';
+  gantt.id = 'gantt';
+  gantt.style.transformOrigin = 'top left';
+  gantt.style.position = 'relative';
+
+  ganttChildren.forEach(child => gantt.appendChild(child.cloneNode(true)));
+  prunePdfGantt(gantt);
+
+  const contentWidth = PDF_PAGE.renderWidthPx - (PDF_PAGE.outerPaddingPx * 2) - (PDF_PAGE.panelPaddingPx * 2);
+  const sourceWidth = Math.max(
+    gantt.scrollWidth || 0,
+    NAME_COL_WIDTH + (getSlotCount() * getSlotWidth())
+  );
+  // Si el contenido entra holgado, agrandarlo para ocupar mejor el ancho útil del A4.
+  // Esto hace que el Gantt salga más grande cuando hay pocas filas visibles en el PDF.
+  const scale = sourceWidth > 0 ? Math.max(0.1, contentWidth / sourceWidth) : 1;
+
+  gantt.style.width = `${sourceWidth}px`;
+  gantt.style.minWidth = `${sourceWidth}px`;
+  gantt.style.transform = `scale(${scale})`;
+
+  scaleHost.appendChild(gantt);
+  wrap.appendChild(scaleHost);
+  panel.appendChild(wrap);
+  temp.appendChild(panel);
+
+  const renderPageHeightPx = Math.round(PDF_PAGE.renderWidthPx * (297 / 210));
+  const targetHeightPx = Math.round(renderPageHeightPx * 0.998);
+
+  let heightBoost = 1;
+  stylePdfNode(temp, scale, heightBoost);
+
+  if (!temp.isConnected) document.body.appendChild(temp);
+  finalizePdfNodeLayout(temp);
+
+  const measuredHeight = Math.max(temp.scrollHeight || 0, temp.offsetHeight || 0);
+  if (measuredHeight > 0 && measuredHeight < targetHeightPx) {
+    const extraFactor = targetHeightPx / measuredHeight;
+    heightBoost = Math.max(1, Math.min(2.18, extraFactor));
+    stylePdfNode(temp, scale, heightBoost);
+    finalizePdfNodeLayout(temp);
+  }
+
+  scaleHost.dataset.scale = String(scale);
+  scaleHost.dataset.heightBoost = String(heightBoost);
+
+  return temp;
+}
+
+function finalizePdfNodeLayout(node) {
+  node.querySelectorAll('.pdf-scale-host').forEach(host => {
+    const scaled = host.querySelector('.pdf-scaled-gantt');
+    if (!scaled) return;
+    const scale = Number(host.dataset.scale || '1') || 1;
+    const baseHeight = Math.max(scaled.scrollHeight || 0, scaled.offsetHeight || 0);
+    host.style.height = `${Math.max(1, Math.ceil(baseHeight * scale))}px`;
+  });
+}
+
+function buildPdfNodes() {
+  const ganttRoot = document.getElementById('gantt');
+  if (!ganttRoot) return [];
+
+  const children = Array.from(ganttRoot.children || []);
+  if (!children.length) return [];
+
+  return [buildPdfSectionNode('GANTT', children)];
+}
+
+async function appendCanvasToPdf(pdf, canvas, isFirstPage) {
+  const imgData = canvas.toDataURL('image/png');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = PDF_PAGE.pdfMarginMm;
+  const usableWidth = pageWidth - (margin * 2);
+  const usableHeight = pageHeight - (margin * 2);
+
+  const widthScale = usableWidth / canvas.width;
+  const heightScale = usableHeight / canvas.height;
+  const fitScale = Math.min(widthScale, heightScale);
+
+  const imgWidth = canvas.width * fitScale;
+  const imgHeight = canvas.height * fitScale;
+  const x = margin + ((usableWidth - imgWidth) / 2);
+  const y = margin;
+
+  if (!isFirstPage) pdf.addPage();
+  pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight, undefined, 'FAST');
+}
+
+async function generarPdfBlobDesdeVista() {
+  if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) throw new Error('Faltan las librerías para generar el PDF.');
+
+  const nodes = buildPdfNodes();
+  if (!nodes.length) throw new Error('No se pudo preparar el Gantt para el PDF.');
+  nodes.forEach(node => document.body.appendChild(node));
+
+  try {
+    await new Promise(r => setTimeout(r, 300));
+    nodes.forEach(node => finalizePdfNodeLayout(node));
+    await new Promise(r => setTimeout(r, 50));
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF(PDF_PAGE.orientation, 'mm', PDF_PAGE.format);
+
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const canvas = await html2canvas(node, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: node.scrollWidth,
+        windowHeight: node.scrollHeight
+      });
+      await appendCanvasToPdf(pdf, canvas, i === 0);
+    }
+
+    return pdf.output('blob');
+  } finally {
+    nodes.forEach(node => node.remove());
+  }
+}
+
+async function enviarPdfArea(){
+  clearMsg();
+  const btn = $('btnEnviarPdf');
+  const originalText = btn.textContent;
+
+  try {
+    btn.disabled = true;
+    btn.textContent = 'ENVIANDO...';
+    showMsg('Generando PDF del Gantt...', false);
+
+    const pdfBlob = await generarPdfBlobDesdeVista();
+    const pdfBase64 = await blobToBase64(pdfBlob);
+
+    showMsg('Enviando mail...', false);
+
+    const payload = {
+      area: AREA,
+      fecha: state.fecha,
+      to: PDF_MAIL_TO,
+      fileName: `${AREA}_${state.fecha || 'sin_fecha'}.pdf`,
+      pdfBase64
+    };
+
+    const resp = await fetch(PDF_MAIL_WEBAPP, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+
+    const json = await resp.json();
+    if (!json.ok) throw new Error(json.error || 'No se pudo enviar el mail');
+    showMsg(`✅ PDF enviado a ${PDF_MAIL_TO}`, false);
+  } catch (err) {
+    showMsg(`❌ Error al enviar PDF: ${err && err.message ? err.message : err}`, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
+
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function escapeHtmlAttr(s){ return escapeHtml(s); }
+
+// ========== FIREBASE SAVE/DELETE ==========
+async function guardarTurnoFirebase(data, docId = null){
+  const payload = {
+    fecha: data.fecha,
+    area: AREA,
+    subarea: data.subarea,
+    operador: data.nombre,
+    programa: data.programa,
+    estudio: data.sala,
+    control: data.control || '',
+    hora_ini: data.ini,
+    hora_fin: data.fin,
+    empresa_entrada: data.empresa_entrada || '',
+    empresa_salida: data.empresa_salida || '',
+    estado: data.estado || 'pendiente',
+    ausencia: data.ausencia || '',
+    notas: data.notas || '',
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+    updated_by: currentUser?.email || 'unknown'
+  };
+  
+  if(docId){
+    await db.collection('turnos').doc(docId).update(payload);
+  } else {
+    payload.created_at = firebase.firestore.FieldValue.serverTimestamp();
+    payload.created_by = currentUser?.email || 'unknown';
+    await db.collection('turnos').add(payload);
+  }
+}
+
+async function eliminarTurnoFirebase(docId){
+  await db.collection('turnos').doc(docId).delete();
+}
+
+function formPayload(accion){
+  return {
+    accion,
+    tipo_registro:'tarea',
+    area: AREA,
+    fecha:$('fFecha').value,
+    legajo:$('fLegajo').value,
+    nombre:$('fOperador').value,
+    subarea:normSubarea($('fSubarea').value),
+    programa:$('fPrograma').value.trim(),
+    sala:$('fSalaControl').value.trim(),
+    ini:$('fIni').value,
+    fin:$('fFin').value,
+    empresa_entrada:$('fIngreso').value,
+    empresa_salida:$('fEgreso').value,
+    estado:$('fEstado').value,
+    ausencia:$('fAusencia') ? $('fAusencia').value.trim() : '',
+    notas:$('fNotas').value.trim()
+  };
+}
+
+async function guardar(verGantt=false){
+  clearMsg();
+  
+  const payload = formPayload('guardar');
+  const esAusente = payload.estado === 'ausente';
+  if(esAusente){
+    if(!payload.fecha||!payload.nombre||!payload.subarea||!payload.ausencia){
+      showMsg('Completá fecha, operador, subárea y tipo de ausencia.', true);
+      return;
+    }
+    // Para ausentes: programa y sala opcionales
+    if(!payload.programa) payload.programa = payload.ausencia;
+    if(!payload.sala) payload.sala = '-';
+    if(!payload.ini) payload.ini = '00:00';
+    if(!payload.fin) payload.fin = '23:59';
+  } else {
+    if(!payload.fecha||!payload.nombre||!payload.subarea||!payload.programa||!payload.sala||!payload.ini||!payload.fin){ 
+      showMsg('Completá fecha, operador, subárea, programa, sala/control e inicio/fin.', true); 
+      return; 
+    }
+  }
+  
+  try {
+    if(editingTask && editingTask.id){
+      // Actualizar documento existente
+      await guardarTurnoFirebase(payload, editingTask.id);
+      showMsg('Tarea actualizada. Actualizando...');
+    } else {
+      // Crear nuevo
+      await guardarTurnoFirebase(payload);
+      showMsg('Turno guardado. Actualizando...');
+    }
+    
+    editingTask = null;
+    $('editBanner').classList.remove('visible');
+    
+    setTimeout(async()=>{ 
+      await loadData(); 
+      if(verGantt) switchTab('gantt'); 
+    }, 800);
+  } catch(err){
+    showMsg('Error al guardar: '+(err.message||err), true);
+  }
+}
+
+async function eliminarTurno(){
+  clearMsg();
+  
+  if(!editingTask || !editingTask.id){
+    showMsg('Primero seleccioná una tarea del Gantt para eliminar', true);
+    return;
+  }
+  
+  if (!confirm(`¿Eliminar la tarea "${editingTask.programa}" de ${editingTask.nombre}?`)) return;
+  
+  try {
+    await eliminarTurnoFirebase(editingTask.id);
+    showMsg('Tarea eliminada. Actualizando...');
+    
+    editingTask = null;
+    $('editBanner').classList.remove('visible');
+    limpiarForm();
+    
+    setTimeout(async () => {
+      await loadData();
+      switchTab('gantt');
+    }, 800);
+  } catch(err){
+    showMsg('Error al eliminar: '+(err.message||err), true);
+  }
+}
+
+function limpiarForm(){ 
+  editingTask = null;
+  $('editBanner').classList.remove('visible');
+  $('fFecha').value=state.fecha; 
+  $('fSubarea').value='Play Out'; 
+  fillOperadoresForm(); 
+  $('fPrograma').value=''; 
+  $('fIngreso').value=''; 
+  $('fEgreso').value=''; 
+  $('fIni').value=''; 
+  $('fFin').value=''; 
+  $('fEstado').value='pendiente'; 
+  if($('fAusencia')) $('fAusencia').value='';
+  $('fNotas').value=''; 
+  updateQuickStatusButtons();
+  clearMsg(); 
+}
+
+// ========== TABLAS DE LISTADO DEL DÍA ==========
+function statusBadgeHtml(estado){
+  const cls = estado==='listo' ? 'st-listo' : estado==='en_curso' ? 'st-curso' : estado==='cancelado' ? 'st-cancel' : 'st-pend';
+  const txt = estado==='listo' ? 'Listo' : estado==='en_curso' ? 'En curso' : estado==='cancelado' ? 'Cancelado' : 'Pendiente';
+  return `<span class="status-badge ${cls}">${txt}</span>`;
+}
+
+function renderTurnosDelDia(){
+  const tbody = $('tbodyTurnos');
+  if(!tbody) return;
+  const tareas = (state.data.tareas||[]).filter(t => t.area===AREA && t.fecha===state.fecha);
+  $('countTurnos').textContent = tareas.length;
+  $('chkAllTurnos').checked = false;
+  
+  if(tareas.length === 0){
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No hay turnos cargados para este día</td></tr>';
+    return;
+  }
+  
+  // Ordenar por subarea y nombre
+  tareas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+  
+  let html = '';
+  tareas.forEach((t, idx) => {
+    html += `<tr>
+      <td><strong>${t.nombre||'-'}</strong></td>
+      <td>${t.subarea||'-'}</td>
+      <td>${t.programa||'-'}</td>
+      <td>${normSalaLabel(t.sala)||'-'}</td>
+      <td>${t.ini||'?'} - ${t.fin||'?'}</td>
+      <td>${statusBadgeHtml(t.estado)}</td>
+      <td class="actions-cell">
+        <button class="btn-sm btn-edit" onclick="editarTurnoDesdeTabla(${idx})">✏️</button>
+        <button class="btn-sm btn-del" onclick="eliminarTurnoDesdeTabla(${idx})">🗑️</button>
+      </td>
+      <td><input type="checkbox" class="chk-turno" data-idx="${idx}"></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function toggleAllTurnos(checked){
+  document.querySelectorAll('.chk-turno').forEach(chk => chk.checked = checked);
+}
+
+function editarTurnoDesdeTabla(idx){
+  const tareas = (state.data.tareas||[]).filter(t => t.area===AREA);
+  tareas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+  const t = tareas[idx];
+  if(!t) return;
+  
+  // Guardar para edición con el ID de Firebase
+  editingTask = t;
+  
+  // Cargar en el formulario
+  $('fFecha').value = t.fecha || state.fecha;
+  $('fSubarea').value = t.subarea || 'Play Out';
+  fillOperadoresForm();
+  setTimeout(() => {
+    $('fOperador').value = t.nombre || '';
+    syncOperadorFields();
+    $('fPrograma').value = t.programa || '';
+    $('fSalaControl').value = t.sala || '';
+    $('fIni').value = t.ini || '';
+    $('fFin').value = t.fin || '';
+    $('fIngreso').value = t.empresa_entrada || '';
+    $('fEgreso').value = t.empresa_salida || '';
+    $('fEstado').value = t.estado || 'pendiente';
+    $('fNotas').value = t.notas || '';
+    updateQuickStatusButtons();
+    $('editBanner').classList.add('visible');
+    $('editSubtext').textContent = `Editando: ${t.nombre} - ${t.programa}`;
+  }, 100);
+}
+
+async function eliminarTurnoDesdeTabla(idx){
+  const tareas = (state.data.tareas||[]).filter(t => t.area===AREA);
+  tareas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+  const t = tareas[idx];
+  if(!t || !t.id) return;
+  
+  if(!confirm(`¿Eliminar turno de ${t.nombre} - ${t.programa}?`)) return;
+  
+  try {
+    await eliminarTurnoFirebase(t.id);
+    showMsg('🗑️ Turno eliminado', false);
+    setTimeout(loadData, 500);
+  } catch(err){
+    showMsg('Error: ' + err.message, true);
+  }
+}
+
+function renderTareasSalasDelDia(){
+  const tbody = $('tbodyTareasSalas');
+  if(!tbody) return;
+  const tareas = state.data.tareas_salas || [];
+  $('countTareasSalas').textContent = tareas.length;
+  $('chkAllTareas').checked = false;
+  
+  if(tareas.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No hay tareas de sala cargadas para este día</td></tr>';
+    return;
+  }
+  
+  // Ordenar por sala
+  tareas.sort((a,b) => (a.sala||'').localeCompare(b.sala||''));
+  
+  let html = '';
+  tareas.forEach((t, idx) => {
+    html += `<tr>
+      <td><strong>${t.sala||'-'}</strong></td>
+      <td>${t.programa||'-'}</td>
+      <td>${t.hora_ini||'?'} - ${t.hora_fin||'?'}</td>
+      <td>${t.notas||'-'}</td>
+      <td class="actions-cell">
+        <button class="btn-sm btn-edit" onclick="editarTareaSalaDesdeTabla(${idx})">✏️</button>
+        <button class="btn-sm btn-del" onclick="eliminarTareaSalaDesdeTabla(${idx})">🗑️</button>
+      </td>
+      <td><input type="checkbox" class="chk-tarea-sala" data-idx="${idx}"></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+function toggleAllTareas(checked){
+  document.querySelectorAll('.chk-tarea-sala').forEach(chk => chk.checked = checked);
+}
+
+function editarTareaSalaDesdeTabla(idx){
+  const tareas = state.data.tareas_salas || [];
+  tareas.sort((a,b) => (a.sala||'').localeCompare(b.sala||''));
+  const t = tareas[idx];
+  if(!t) return;
+  
+  // Cargar en el formulario
+  $('tFecha').value = t.fecha || state.fecha;
+  if (tSalaField()) tSalaField().value = t.sala || '';
+  $('tPrograma').value = t.programa || '';
+  $('tIni').value = t.hora_ini || '';
+  $('tFin').value = t.hora_fin || '';
+  if (tNotasField()) tNotasField().value = t.notas || '';
+  
+  // Guardar para edición con ID
+  editingTareaSala = t;
+  $('editBannerTarea').classList.add('visible');
+  $('editSubtextTarea').textContent = `Editando: ${t.sala} - ${t.programa}`;
+}
+
+async function eliminarTareaSalaDesdeTabla(idx){
+  const tareas = state.data.tareas_salas || [];
+  tareas.sort((a,b) => (a.sala||'').localeCompare(b.sala||''));
+  const t = tareas[idx];
+  if(!t || !t.id) return;
+  
+  if(!confirm(`¿Eliminar tarea ${t.sala} - ${t.programa}?`)) return;
+  
+  try {
+    await db.collection('tareas_salas').doc(t.id).delete();
+    showMsgTarea('🗑️ Tarea eliminada');
+    setTimeout(loadData, 500);
+  } catch(err){
+    showMsgTarea('Error: ' + err.message, true);
+  }
+}
+
+async function eliminarTareasSalasSeleccionadas(){
+  const tareas = state.data.tareas_salas || [];
+  tareas.sort((a,b) => (a.sala||'').localeCompare(b.sala||''));
+
+  const checksSeleccionados = Array.from(document.querySelectorAll('.chk-tarea-sala:checked'));
+  if(!checksSeleccionados.length){
+    showMsgTarea('Seleccioná al menos una tarea para eliminar', true);
+    return;
+  }
+
+  const tareasAEliminar = checksSeleccionados
+    .map(chk => tareas[parseInt(chk.dataset.idx, 10)])
+    .filter(t => t && t.id);
+
+  if(!tareasAEliminar.length){
+    showMsgTarea('No se encontraron tareas válidas para eliminar', true);
+    return;
+  }
+
+  const confirmar = confirm(`¿Eliminar ${tareasAEliminar.length} tarea(s) seleccionada(s)?\n\nEsta acción no se puede deshacer.`);
+  if(!confirmar) return;
+
+  try {
+    showMsgTarea(`Eliminando ${tareasAEliminar.length} tarea(s)...`);
+    const batch = db.batch();
+    tareasAEliminar.forEach(t => {
+      batch.delete(db.collection('tareas_salas').doc(t.id));
+    });
+    await batch.commit();
+
+    if(editingTareaSala && tareasAEliminar.some(t => t.id === editingTareaSala.id)){
+      editingTareaSala = null;
+      $('editBannerTarea').classList.remove('visible');
+      limpiarFormTarea();
+    }
+
+    $('chkAllTareas').checked = false;
+    showMsgTarea(`✅ Eliminadas ${tareasAEliminar.length} tarea(s)`);
+    setTimeout(loadData, 500);
+  } catch(err){
+    console.error('Error eliminando tareas seleccionadas:', err);
+    showMsgTarea('Error: ' + (err.message || err), true);
+  }
+}
+
+// ========== COPIAR / PEGAR DÍA ==========
+let clipboardDia = null;
+
+function copiarDia(){
+  const tareasDia = (state.data.tareas||[]).filter(t => t.area===AREA && t.fecha === state.fecha);
+  tareasDia.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+  
+  // Obtener índices seleccionados
+  const checksSeleccionados = document.querySelectorAll('.chk-turno:checked');
+  let tareasACopiar = [];
+  
+  if(checksSeleccionados.length > 0){
+    // Copiar solo los seleccionados
+    checksSeleccionados.forEach(chk => {
+      const idx = parseInt(chk.dataset.idx);
+      if(tareasDia[idx]) tareasACopiar.push(tareasDia[idx]);
+    });
+  } else {
+    // Si no hay seleccionados, copiar todos
+    tareasACopiar = tareasDia;
+  }
+  
+  if(tareasACopiar.length === 0){
+    alert('No hay turnos para copiar. Seleccioná al menos uno o asegurate de tener turnos cargados.');
+    return;
+  }
+  
+  clipboardDia = {
+    fechaOrigen: state.fecha,
+    tareas: tareasACopiar.map(t => ({
+      nombre: t.nombre,
+      subarea: t.subarea,
+      programa: t.programa,
+      sala: t.sala,
+      ini: t.ini,
+      fin: t.fin,
+      empresa_entrada: t.empresa_entrada,
+      empresa_salida: t.empresa_salida,
+      estado: t.estado,
+      notas: t.notas
+    }))
+  };
+  $('btnPegarDia').disabled = false;
+  alert(`✅ Copiados ${clipboardDia.tareas.length} turno(s) del ${state.fecha}`);
+}
+
+async function pegarDia(){
+  if(!clipboardDia || !clipboardDia.tareas.length){
+    alert('No hay tareas copiadas.');
+    return;
+  }
+  
+  if(clipboardDia.fechaOrigen === state.fecha){
+    alert('No podés pegar en el mismo día de origen.');
+    return;
+  }
+  
+  const confirmar = confirm(`¿Pegar ${clipboardDia.tareas.length} tarea(s) del ${clipboardDia.fechaOrigen} en ${state.fecha}?\n\nEsto agregará las tareas al día actual.`);
+  if(!confirmar) return;
+  
+  showMsg(`Pegando ${clipboardDia.tareas.length} tareas...`);
+  
+  let ok = 0;
+  let errors = 0;
+  
+  for(const t of clipboardDia.tareas){
+    try {
+      await db.collection('turnos').add({
+        fecha: state.fecha,
+        area: AREA,
+        operador: t.nombre,
+        subarea: t.subarea,
+        programa: t.programa,
+        estudio: t.sala,
+        control: t.control || '',
+        hora_ini: t.ini,
+        hora_fin: t.fin,
+        empresa_entrada: t.empresa_entrada || '',
+        empresa_salida: t.empresa_salida || '',
+        estado: t.estado || 'pendiente',
+        notas: t.notas || '',
+        created_at: firebase.firestore.FieldValue.serverTimestamp(),
+        created_by: currentUser?.email || 'unknown'
+      });
+      ok++;
+    } catch(err) {
+      errors++;
+      console.error('Error pegando tarea:', err);
+    }
+  }
+  
+  showMsg(`✅ Pegadas ${ok} tarea(s)${errors ? ` (${errors} errores)` : ''}`, errors > 0);
+  
+  setTimeout(async () => {
+    await loadData();
+  }, 800);
+}
+
+// ========== COPIAR / PEGAR DÍA - TAREAS SALAS ==========
+let clipboardDiaTareas = null;
+
+function copiarDiaTareasSalas(){
+  const tareasDia = state.data.tareas_salas || [];
+  tareasDia.sort((a,b) => (a.sala||'').localeCompare(b.sala||''));
+  
+  // Obtener índices seleccionados
+  const checksSeleccionados = document.querySelectorAll('.chk-tarea-sala:checked');
+  let tareasACopiar = [];
+  
+  if(checksSeleccionados.length > 0){
+    // Copiar solo los seleccionados
+    checksSeleccionados.forEach(chk => {
+      const idx = parseInt(chk.dataset.idx);
+      if(tareasDia[idx]) tareasACopiar.push(tareasDia[idx]);
+    });
+  } else {
+    // Si no hay seleccionados, copiar todos
+    tareasACopiar = tareasDia;
+  }
+  
+  if(tareasACopiar.length === 0){
+    alert('No hay tareas de sala para copiar. Seleccioná al menos una o asegurate de tener tareas cargadas.');
+    return;
+  }
+  
+  clipboardDiaTareas = {
+    fechaOrigen: state.fecha,
+    tareas: tareasACopiar.map(t => ({
+      sala: t.sala,
+      programa: t.programa,
+      hora_ini: t.hora_ini,
+      hora_fin: t.hora_fin,
+      notas: t.notas
+    }))
+  };
+  $('btnPegarDiaTarea').disabled = false;
+  alert(`✅ Copiadas ${clipboardDiaTareas.tareas.length} tarea(s) de sala del ${state.fecha}`);
+}
+
+async function pegarDiaTareasSalas(){
+  if(!clipboardDiaTareas || !clipboardDiaTareas.tareas.length){
+    alert('No hay tareas de sala copiadas.');
+    return;
+  }
+  
+  if(clipboardDiaTareas.fechaOrigen === state.fecha){
+    alert('No podés pegar en el mismo día de origen.');
+    return;
+  }
+  
+  const confirmar = confirm(`¿Pegar ${clipboardDiaTareas.tareas.length} tarea(s) de sala del ${clipboardDiaTareas.fechaOrigen} en ${state.fecha}?\n\nEsto agregará las tareas al día actual.`);
+  if(!confirmar) return;
+  
+  showMsgTarea(`Pegando ${clipboardDiaTareas.tareas.length} tareas...`);
+  
+  let ok = 0;
+  let errors = 0;
+  
+  for(const t of clipboardDiaTareas.tareas){
+    try {
+      await db.collection('tareas_salas').add({
+        fecha: state.fecha,
+        sala: t.sala,
+        programa: t.programa,
+        hora_ini: t.hora_ini,
+        hora_fin: t.hora_fin,
+        notas: t.notas || '',
+        created_at: firebase.firestore.FieldValue.serverTimestamp(),
+        created_by: currentUser?.email || 'unknown'
+      });
+      ok++;
+    } catch(err) {
+      errors++;
+      console.error('Error pegando tarea de sala:', err);
+    }
+  }
+  
+  showMsgTarea(`✅ Pegadas ${ok} tarea(s) de sala${errors ? ` (${errors} errores)` : ''}`, errors > 0);
+  
+  setTimeout(async () => {
+    await loadData();
+  }, 800);
+}
+
+function switchTab(tab){ 
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab)); 
+  $('panel-gantt').style.display = tab==='gantt' ? 'block' : 'none'; 
+  $('ganttPanelBody').style.display = tab==='gantt' ? 'block' : 'none'; 
+  $('panel-cargar').style.display = tab==='cargar' ? 'block' : 'none'; 
+  $('panel-cargarTarea').style.display = tab==='cargarTarea' ? 'block' : 'none';
+  $('panel-licencias').style.display = tab==='licencias' ? 'block' : 'none';
+  if(tab==='licencias') vacInit();
+  
+  // Rellenar selects cuando se abre CARGAR TAREA
+  if(tab === 'cargarTarea'){
+    fillSalasSelect();
+    fillProgramasSelect();
+    $('tFecha').value = state.fecha;
+  }
+}
+
+// ========== FUNCIONES TAREAS SALAS ==========
+let editingTareaSala = null;
+
+function getAllSalaOptions(){
+  const vals = [];
+  const pushVal = (v) => {
+    const s = String(v || '').trim();
+    if(!s) return;
+    vals.push(s);
+  };
+
+  (state.data.salas || []).forEach(s => {
+    pushVal(s.label || s.nombre || s.sala || '');
+    pushVal(s.control || '');
+  });
+  (state.data.tareas || []).forEach(t => pushVal(t.sala || ''));
+  (state.data.tareas_salas || []).forEach(t => pushVal(t.sala || ''));
+  (state.data.estudios || []).forEach(e => {
+    pushVal(e.control || '');
+    pushVal(e.sala || '');
+    pushVal(e.estudio || '');
+  });
+  (state.data.programas || []).forEach(p => pushVal(p.control_base || p.sala_base || p.estudio_base || ''));
+
+  ['CONTROL 4','CONTROL 8','CONTROL IP','AR-12','(Avid 2) Ofic. 723','(Avid 4) Ofic. 704','(Avid 6) Ofic. 703','(Avid 9) Ofic. 721','(AVID 10) Ofic. 713','(Multif.1) Ofic. 716','Post Graph Ofic. 714'].forEach(pushVal);
+
+  const norm = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+  const map = new Map();
+  vals.forEach(v => {
+    const key = norm(v).toUpperCase();
+    if(!map.has(key)) map.set(key, norm(v));
+  });
+
+  const ordered = Array.from(map.values());
+  const order = ['CONTROL 4','CONTROL 8','CONTROL IP','AR-12','(Avid 2) Ofic. 723','(Avid 4) Ofic. 704','(Avid 6) Ofic. 703','(Avid 9) Ofic. 721','(AVID 10) Ofic. 713','(Multif.1) Ofic. 716','Post Graph Ofic. 714'];
+  ordered.sort((a,b) => {
+    const ia = order.findIndex(x => x.toUpperCase() === a.toUpperCase());
+    const ib = order.findIndex(x => x.toUpperCase() === b.toUpperCase());
+    if(ia === -1 && ib === -1) return a.localeCompare(b, 'es', {numeric:true, sensitivity:'base'});
+    if(ia === -1) return 1;
+    if(ib === -1) return -1;
+    return ia - ib;
+  });
+  return ordered;
+}
+
+
+function fillSalasSelect(selectedValue = ''){
+  const salas = getAllSalaOptions();
+  const html = '<option value="">Seleccionar sala/control</option>' + salas.map(v => `<option value="${escapeHtmlAttr(v)}">${escapeHtml(v)}</option>`).join('');
+  const els = Array.from(document.querySelectorAll('[id="tSala"]'));
+  els.forEach(el => {
+    if(!el) return;
+    const prev = selectedValue || el.value || '';
+    el.innerHTML = html;
+    if(prev && Array.from(el.options).some(o => o.value === prev)) {
+      el.value = prev;
+    }
+  });
+}
+
+function fillProgramasSelect(){
+  const progs = [...(state.data.programas || [])].sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''), 'es', {sensitivity:'base'}));
+  console.log('Programas cargados:', progs.length, progs.slice(0,3));
+  $('tPrograma').innerHTML = progs.map(p => 
+    `<option value="${escapeHtmlAttr(p.nombre)}" data-ini="${escapeHtmlAttr(p.hora_ini_base||'')}" data-fin="${escapeHtmlAttr(p.hora_fin_base||'')}">${escapeHtml(p.nombre)}</option>`
+  ).join('');
+  // Sincronizar horarios del primer programa
+  syncProgramaHorarios();
+}
+
+
+function panelCargarTareaVisible(){
+  const panel = document.getElementById('panel-cargarTarea');
+  return !!(panel && panel.style.display !== 'none');
+}
+
+function modalTurnosVisible(){
+  const modal = document.getElementById('modalTurnos');
+  return !!(modal && modal.classList.contains('show'));
+}
+
+function pickDuplicatedField(id){
+  const els = Array.from(document.querySelectorAll(`[id="${id}"]`));
+  const panel = document.getElementById('panel-cargarTarea');
+  const modal = document.getElementById('modalTurnos');
+
+  if(panelCargarTareaVisible() && panel){
+    const inPanel = els.find(el => el && panel.contains(el));
+    if(inPanel) return inPanel;
+  }
+
+  if(modalTurnosVisible() && modal){
+    const inModal = els.find(el => el && modal.contains(el));
+    if(inModal) return inModal;
+  }
+
+  return els.find(el => el && el.offsetParent !== null) || els[0] || null;
+}
+
+function tSalaField(){
+  return pickDuplicatedField('tSala');
+}
+
+function tIniField(){
+  return pickDuplicatedField('tIni');
+}
+
+function tFinField(){
+  return pickDuplicatedField('tFin');
+}
+
+function tEstadoField(){
+  return pickDuplicatedField('tEstado');
+}
+
+function tNotasField(){
+  return pickDuplicatedField('tNotas');
+}
+
+function syncProgramaHorarios(){
+  const sel = $('tPrograma');
+  const iniField = tIniField();
+  const finField = tFinField();
+  if(!sel || !sel.options || !sel.options.length) return;
+  const opt = sel.options[sel.selectedIndex];
+  if(opt){
+    const ini = opt.getAttribute('data-ini') || '';
+    const fin = opt.getAttribute('data-fin') || '';
+    console.log('Sync horarios:', sel.value, 'ini:', ini, 'fin:', fin);
+    if(ini && iniField) iniField.value = ini;
+    if(fin && finField) finField.value = fin;
+  }
+}
+
+function loadTareaSalaForEdit(idx){
+  const t = window.tareasSalasIndex[idx];
+  if(!t) return;
+  
+  editingTareaSala = { ...t };
+  switchTab('cargarTarea');
+  
+  $('editBannerTarea').classList.add('visible');
+  $('editSubtextTarea').textContent = `${t.programa} · ${t.sala} · ${t.hora_ini}-${t.hora_fin}`;
+  
+  $('tFecha').value = state.fecha;
+  if (tSalaField()) tSalaField().value = t.sala;
+  $('tPrograma').value = t.programa;
+  if (tIniField()) tIniField().value = t.hora_ini;
+  if (tFinField()) tFinField().value = t.hora_fin;
+  if (tNotasField()) tNotasField().value = t.notas || '';
+}
+
+function cancelEditTarea(){
+  editingTareaSala = null;
+  $('editBannerTarea').classList.remove('visible');
+  limpiarFormTarea();
+}
+
+function limpiarFormTarea(){
+  editingTareaSala = null;
+  $('editBannerTarea').classList.remove('visible');
+  $('tFecha').value = state.fecha;
+  if(tSalaField() && tSalaField().options.length) tSalaField().selectedIndex = 0;
+  if($('tPrograma').options.length) $('tPrograma').selectedIndex = 0;
+  if (tIniField()) tIniField().value = '';
+  if (tFinField()) tFinField().value = '';
+  if (tNotasField()) tNotasField().value = '';
+  clearMsgTarea();
+}
+
+function showMsgTarea(msg, isErr=false){
+  const el = $('formMsgTarea');
+  el.className = 'msg ' + (isErr ? 'err' : 'ok');
+  el.textContent = msg;
+}
+
+function clearMsgTarea(){
+  const el = $('formMsgTarea');
+  el.className = 'msg';
+  el.textContent = '';
+}
+
+async function guardarTareaSala(verGantt=false){
+  clearMsgTarea();
+  
+  const fecha = $('tFecha').value;
+  const sala = tSalaField() ? tSalaField().value : '';
+  const programa = $('tPrograma').value;
+  const hora_ini = tIniField() ? tIniField().value : '';
+  const hora_fin = tFinField() ? tFinField().value : '';
+  const notas = $('tNotas').value;
+  
+  if(!fecha || !sala || !programa || !hora_ini || !hora_fin){
+    showMsgTarea('Completá todos los campos obligatorios', true);
+    return;
+  }
+  
+  showMsgTarea('Guardando...');
+  
+  const payload = {
+    fecha,
+    sala,
+    programa,
+    hora_ini,
+    hora_fin,
+    notas: notas || '',
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+    updated_by: currentUser?.email || 'unknown'
+  };
+  
+  try {
+    if(editingTareaSala && editingTareaSala.id){
+      // Actualizar existente
+      await db.collection('tareas_salas').doc(editingTareaSala.id).update(payload);
+      showMsgTarea('✅ Tarea actualizada');
+    } else {
+      // Crear nueva
+      payload.created_at = firebase.firestore.FieldValue.serverTimestamp();
+      payload.created_by = currentUser?.email || 'unknown';
+      await db.collection('tareas_salas').add(payload);
+      showMsgTarea('✅ Tarea guardada');
+    }
+    
+    editingTareaSala = null;
+    $('editBannerTarea').classList.remove('visible');
+    
+    setTimeout(async () => {
+      await loadData();
+      if(verGantt) switchTab('gantt');
+    }, 800);
+  } catch(err){
+    console.error('Error guardando:', err);
+    showMsgTarea('Error: ' + (err.message || err), true);
+  }
+}
+
+async function eliminarTareaSala(){
+  if(!editingTareaSala || !editingTareaSala.id){
+    showMsgTarea('Primero seleccioná una tarea del Gantt para eliminar', true);
+    return;
+  }
+  
+  if(!confirm(`¿Eliminar tarea "${editingTareaSala.programa}" de ${editingTareaSala.sala}?`)) return;
+  
+  try {
+    await db.collection('tareas_salas').doc(editingTareaSala.id).delete();
+    
+    showMsgTarea('✅ Tarea eliminada');
+    editingTareaSala = null;
+    $('editBannerTarea').classList.remove('visible');
+    limpiarFormTarea();
+    
+    setTimeout(async () => {
+      await loadData();
+      switchTab('gantt');
+    }, 800);
+  } catch(err){
+    showMsgTarea('Error: ' + (err.message || err), true);
+  }
+}
+
+$('fecha').value=state.fecha; $('fFecha').value=state.fecha; $('tFecha').value=state.fecha; $('fechaCargar').value=state.fecha; $('fechaTarea').value=state.fecha; $('zoomMinutes').value = String(getZoomMinutes()); $('rangoHorario').value = state.rangeMode || 'auto'; updateFloatingDate();
+
+// Función para sincronizar todas las fechas
+function syncAllDates(newFecha){
+  state.fecha = newFecha;
+  $('fecha').value = newFecha;
+  $('fFecha').value = newFecha;
+  $('tFecha').value = newFecha;
+  $('fechaCargar').value = newFecha;
+  $('fechaTarea').value = newFecha;
+  loadData();
+}
+
+// Navegación GANTT
+$('btnPrev').onclick=()=>{ syncAllDates(plusDays(state.fecha,-1)); };
+$('btnToday').onclick=()=>{ syncAllDates(todayIso()); };
+$('btnNext').onclick=()=>{ syncAllDates(plusDays(state.fecha,1)); };
+$('fecha').onchange=()=>{ syncAllDates($('fecha').value); };
+
+// Navegación CARGAR TURNO
+$('btnPrevCargar').onclick=()=>{ syncAllDates(plusDays(state.fecha,-1)); };
+$('btnTodayCargar').onclick=()=>{ syncAllDates(todayIso()); };
+$('btnNextCargar').onclick=()=>{ syncAllDates(plusDays(state.fecha,1)); };
+$('fechaCargar').onchange=()=>{ syncAllDates($('fechaCargar').value); };
+
+// Navegación CARGAR TAREA
+$('btnPrevTarea').onclick=()=>{ syncAllDates(plusDays(state.fecha,-1)); };
+$('btnTodayTarea').onclick=()=>{ syncAllDates(todayIso()); };
+$('btnNextTarea').onclick=()=>{ syncAllDates(plusDays(state.fecha,1)); };
+$('fechaTarea').onchange=()=>{ syncAllDates($('fechaTarea').value); };
+
+$('zoomMinutes').onchange=()=>{
+  const value = Number($('zoomMinutes').value) === 30 ? 30 : 60;
+  state.zoomMinutes = value;
+  localStorage.setItem(ZOOM_STORAGE_KEY, String(value));
+  renderAll();
+};
+$('rangoHorario').onchange = () => {
+  state.rangeMode = $('rangoHorario').value;
+  localStorage.setItem(RANGE_STORAGE_KEY, state.rangeMode);
+  renderAll();
+};
+$('btnActualizar').onclick=loadData;
+$('btnRecargarBase').onclick=async()=>{ staticCache.operadores=null; staticCache.programas=null; staticCache.ausencias=null; staticCache.salas=null; await loadData(); };
+$('btnCopiarDia').onclick=copiarDia;
+$('btnPegarDia').onclick=pegarDia;
+$('btnCopiarDiaTarea').onclick=copiarDiaTareasSalas;
+$('btnEliminarSelTarea').onclick=eliminarTareasSalasSeleccionadas;
+$('btnPegarDiaTarea').onclick=pegarDiaTareasSalas;
+$('btnEnviarPdf').onclick=enviarPdfArea;
+
+
+// ===============================
+// DRAG TO CREATE · OPERADORES DESDE TAREAS YA MARCADAS
+// ===============================
+let dragOperadorState = {
+  active:false,
+  moved:false,
+  row:null,
+  bars:null,
+  preview:null,
+  startX:0,
+  operadorId:'',
+  operadorNombre:'',
+  subarea:''
+};
+let dragOperadorSelection = null;
+
+function closeDragOperadorModal(){
+  const modal = $('modalDragOperador');
+  if(modal) modal.classList.remove('show');
+  dragOperadorSelection = null;
+}
+
+function rangesOverlap(startA, endA, startB, endB){
+  return startA < endB && startB < endA;
+}
+
+function getDragOperadorOptions(horaIni, horaFin){
+  const start = timeToMin(horaIni);
+  const end = timeToMin(horaFin);
+  const tareas = (state.data.tareas_salas || []).slice();
+  const enriched = tareas.map((t, idx) => {
+    let ini = timeToMin(t.hora_ini || t.ini);
+    let fin = timeToMin(t.hora_fin || t.fin);
+    if(ini === null || fin === null) return null;
+    if(fin < ini) fin += 1440;
+    let overlaps = false;
+    if(start !== null && end !== null){
+      let dragEnd = end;
+      if(dragEnd < start) dragEnd += 1440;
+      overlaps = rangesOverlap(start, dragEnd, ini, fin);
+    }
+    return {
+      id: t.id || ('tmp_'+idx),
+      programa: t.programa || '',
+      sala: t.sala || '',
+      hora_ini: t.hora_ini || t.ini || '',
+      hora_fin: t.hora_fin || t.fin || '',
+      notas: t.notas || '',
+      overlaps
+    };
+  }).filter(Boolean);
+  const overlapping = enriched.filter(x => x.overlaps);
+  const list = overlapping.length ? overlapping : enriched;
+  return list.sort((a,b) => (timeToMin(a.hora_ini)||0) - (timeToMin(b.hora_ini)||0));
+}
+
+function openDragOperadorModal(selection){
+  dragOperadorSelection = selection;
+  const resumen = $('dragOpResumen');
+  const select = $('dragOpTareaSelect');
+  const empty = $('dragOpNoData');
+  const notas = $('dragOpNotas');
+  if(resumen) resumen.innerHTML = `<strong>${escapeHtml(selection.operadorNombre)}</strong> · ${escapeHtml(selection.subarea || '')}<br>${escapeHtml(selection.horaIni)} → ${escapeHtml(selection.horaFin)} · ${escapeHtml(formatIsoPretty(state.fecha))}`;
+  const options = getDragOperadorOptions(selection.horaIni, selection.horaFin);
+  if(select){
+    select.innerHTML = options.map((opt, idx) => `<option value="${escapeHtmlAttr(String(idx))}">${escapeHtml(opt.programa)}${opt.sala ? ' · ' + escapeHtml(opt.sala) : ''} · ${escapeHtml(opt.hora_ini)}-${escapeHtml(opt.hora_fin)}</option>`).join('');
+    select.dataset.options = JSON.stringify(options);
+  }
+  if(empty) empty.style.display = options.length ? 'none' : 'block';
+  if(select) select.style.display = options.length ? 'block' : 'none';
+  if(notas) notas.value = '';
+  $('modalDragOperador').classList.add('show');
+}
+
+function fillOperadorFormFromDrag(goToTab=true){
+  if(!dragOperadorSelection) return false;
+  const sel = dragOperadorSelection;
+  const selectedIndex = Number(($('dragOpTareaSelect') && $('dragOpTareaSelect').value) || 0);
+  const options = JSON.parse(($('dragOpTareaSelect') && $('dragOpTareaSelect').dataset.options) || '[]');
+  const tarea = options[selectedIndex] || null;
+  if(goToTab) switchTab('cargar');
+  $('fFecha').value = state.fecha;
+  if($('fechaCargar')) $('fechaCargar').value = state.fecha;
+  $('fSubarea').value = sel.subarea || $('fSubarea').value;
+  fillOperadoresForm();
+  const opSelect = $('fOperador');
+  if(opSelect){
+    for(let i=0;i<opSelect.options.length;i++){
+      if(opSelect.options[i].value === sel.operadorNombre){ opSelect.selectedIndex = i; break; }
+    }
+  }
+  syncOperadorFields();
+  $('fIni').value = sel.horaIni;
+  $('fFin').value = sel.horaFin;
+  $('fPrograma').value = tarea ? (tarea.programa || '') : '';
+  $('fSalaControl').value = tarea ? (tarea.sala || '') : '';
+  const notasExtra = $('dragOpNotas') ? $('dragOpNotas').value.trim() : '';
+  $('fNotas').value = notasExtra || (tarea ? (tarea.notas || '') : '');
+  $('fEstado').value = 'pendiente';
+  updateQuickStatusButtons();
+  return true;
+}
+
+async function guardarDragOperadorDirecto(){
+  if(!fillOperadorFormFromDrag(true)) return;
+  closeDragOperadorModal();
+  await guardar(true);
+}
+
+function iniciarDragOperador(e){
+  if(e.button !== 0) return;
+  if(e.target.closest('.bar')) return;
+  const row = e.target.closest('.g-row.operador-row');
+  if(!row) return;
+  const bars = row.querySelector('.bars');
+  if(!bars) return;
+  const barsRect = bars.getBoundingClientRect();
+  if(e.clientX < barsRect.left || e.clientX > barsRect.right) return;
+  const rawX = e.clientX - barsRect.left;
+  const maxX = COLS * HOUR_WIDTH;
+  const startX = Math.max(0, Math.min(rawX, maxX));
+  const preview = document.createElement('div');
+  preview.className = 'bar';
+  preview.style.background = 'rgba(39,100,255,0.25)';
+  preview.style.border = '2px dashed #2764ff';
+  preview.style.pointerEvents = 'none';
+  preview.style.left = startX + 'px';
+  preview.style.width = '0px';
+  preview.innerHTML = '<span></span>';
+  bars.appendChild(preview);
+  dragOperadorState = {
+    active:true,
+    moved:false,
+    row,
+    bars,
+    preview,
+    startX,
+    operadorId: row.dataset.opId || '',
+    operadorNombre: row.dataset.opNombre || '',
+    subarea: row.dataset.opSubarea || ''
+  };
+  document.body.style.userSelect = 'none';
+}
+
+function moverDragOperador(e){
+  if(!dragOperadorState.active || !dragOperadorState.bars || !dragOperadorState.preview) return;
+  const slot = getSlotWidth();
+  const barsRect = dragOperadorState.bars.getBoundingClientRect();
+  const maxX = COLS * HOUR_WIDTH;
+  let x1 = dragOperadorState.startX;
+  let x2 = Math.max(0, Math.min(e.clientX - barsRect.left, maxX));
+  x1 = Math.round(x1 / slot) * slot;
+  x2 = Math.round(x2 / slot) * slot;
+  const left = Math.max(0, Math.min(x1, x2));
+  const width = Math.max(0, Math.abs(x2 - x1));
+  if(width >= 4) dragOperadorState.moved = true;
+  dragOperadorState.preview.style.left = left + 'px';
+  dragOperadorState.preview.style.width = width + 'px';
+}
+
+function cerrarDragOperador(){
+  if(dragOperadorState.preview) dragOperadorState.preview.remove();
+  dragOperadorState = {active:false,moved:false,row:null,bars:null,preview:null,startX:0,operadorId:'',operadorNombre:'',subarea:''};
+  document.body.style.userSelect = '';
+}
+
+function finalizarDragOperador(e){
+  if(!dragOperadorState.active || !dragOperadorState.bars) return;
+  const barsRect = dragOperadorState.bars.getBoundingClientRect();
+  const maxX = COLS * HOUR_WIDTH;
+  const slot = getSlotWidth();
+  let x1 = Math.round(dragOperadorState.startX / slot) * slot;
+  let x2 = Math.round(Math.max(0, Math.min(e.clientX - barsRect.left, maxX)) / slot) * slot;
+  const left = Math.max(0, Math.min(x1, x2));
+  const right = Math.max(0, Math.max(x1, x2));
+  if(!dragOperadorState.moved || right - left < slot){ cerrarDragOperador(); return; }
+  const horaIni = pxToTime(left);
+  const horaFin = pxToTime(right);
+  const selection = {
+    operadorId: dragOperadorState.operadorId,
+    operadorNombre: dragOperadorState.operadorNombre,
+    subarea: dragOperadorState.subarea,
+    horaIni,
+    horaFin
+  };
+  cerrarDragOperador();
+  openDragOperadorModal(selection);
+}
+
+document.querySelectorAll('#chipsSubarea .chip').forEach(b=>b.onclick=()=>{ 
+
+// ===============================
+// DRAG TO CREATE · OPERADORES DESDE TAREAS YA MARCADAS
+// ===============================
+let dragOperadorState = {
+  active:false,
+  moved:false,
+  row:null,
+  bars:null,
+  preview:null,
+  startX:0,
+  operadorId:'',
+  operadorNombre:'',
+  subarea:''
+};
+let dragOperadorSelection = null;
+
+function closeDragOperadorModal(){
+  const modal = $('modalDragOperador');
+  if(modal) modal.classList.remove('show');
+  dragOperadorSelection = null;
+}
+
+function rangesOverlap(startA, endA, startB, endB){
+  return startA < endB && startB < endA;
+}
+
+function getDragOperadorOptions(horaIni, horaFin){
+  const start = timeToMin(horaIni);
+  const end = timeToMin(horaFin);
+  const tareas = (state.data.tareas_salas || []).slice();
+  const enriched = tareas.map((t, idx) => {
+    let ini = timeToMin(t.hora_ini || t.ini);
+    let fin = timeToMin(t.hora_fin || t.fin);
+    if(ini === null || fin === null) return null;
+    if(fin < ini) fin += 1440;
+    let overlaps = false;
+    if(start !== null && end !== null){
+      let dragEnd = end;
+      if(dragEnd < start) dragEnd += 1440;
+      overlaps = rangesOverlap(start, dragEnd, ini, fin);
+    }
+    return {
+      id: t.id || ('tmp_'+idx),
+      programa: t.programa || '',
+      sala: t.sala || '',
+      hora_ini: t.hora_ini || t.ini || '',
+      hora_fin: t.hora_fin || t.fin || '',
+      notas: t.notas || '',
+      overlaps
+    };
+  }).filter(Boolean);
+  const overlapping = enriched.filter(x => x.overlaps);
+  const list = overlapping.length ? overlapping : enriched;
+  return list.sort((a,b) => (timeToMin(a.hora_ini)||0) - (timeToMin(b.hora_ini)||0));
+}
+
+function openDragOperadorModal(selection){
+  dragOperadorSelection = selection;
+  const resumen = $('dragOpResumen');
+  const select = $('dragOpTareaSelect');
+  const empty = $('dragOpNoData');
+  const notas = $('dragOpNotas');
+  if(resumen) resumen.innerHTML = `<strong>${escapeHtml(selection.operadorNombre)}</strong> · ${escapeHtml(selection.subarea || '')}<br>${escapeHtml(selection.horaIni)} → ${escapeHtml(selection.horaFin)} · ${escapeHtml(formatIsoPretty(state.fecha))}`;
+  const options = getDragOperadorOptions(selection.horaIni, selection.horaFin);
+  if(select){
+    select.innerHTML = options.map((opt, idx) => `<option value="${escapeHtmlAttr(String(idx))}">${escapeHtml(opt.programa)}${opt.sala ? ' · ' + escapeHtml(opt.sala) : ''} · ${escapeHtml(opt.hora_ini)}-${escapeHtml(opt.hora_fin)}</option>`).join('');
+    select.dataset.options = JSON.stringify(options);
+  }
+  if(empty) empty.style.display = options.length ? 'none' : 'block';
+  if(select) select.style.display = options.length ? 'block' : 'none';
+  if(notas) notas.value = '';
+  $('modalDragOperador').classList.add('show');
+}
+
+function fillOperadorFormFromDrag(goToTab=true){
+  if(!dragOperadorSelection) return false;
+  const sel = dragOperadorSelection;
+  const selectedIndex = Number(($('dragOpTareaSelect') && $('dragOpTareaSelect').value) || 0);
+  const options = JSON.parse(($('dragOpTareaSelect') && $('dragOpTareaSelect').dataset.options) || '[]');
+  const tarea = options[selectedIndex] || null;
+  if(goToTab) switchTab('cargar');
+  $('fFecha').value = state.fecha;
+  if($('fechaCargar')) $('fechaCargar').value = state.fecha;
+  $('fSubarea').value = sel.subarea || $('fSubarea').value;
+  fillOperadoresForm();
+  const opSelect = $('fOperador');
+  if(opSelect){
+    for(let i=0;i<opSelect.options.length;i++){
+      if(opSelect.options[i].value === sel.operadorNombre){ opSelect.selectedIndex = i; break; }
+    }
+  }
+  syncOperadorFields();
+  $('fIni').value = sel.horaIni;
+  $('fFin').value = sel.horaFin;
+  $('fPrograma').value = tarea ? (tarea.programa || '') : '';
+  $('fSalaControl').value = tarea ? (tarea.sala || '') : '';
+  const notasExtra = $('dragOpNotas') ? $('dragOpNotas').value.trim() : '';
+  $('fNotas').value = notasExtra || (tarea ? (tarea.notas || '') : '');
+  $('fEstado').value = 'pendiente';
+  updateQuickStatusButtons();
+  return true;
+}
+
+async function guardarDragOperadorDirecto(){
+  if(!fillOperadorFormFromDrag(true)) return;
+  closeDragOperadorModal();
+  await guardar(true);
+}
+
+function iniciarDragOperador(e){
+  if(e.button !== 0) return;
+  if(e.target.closest('.bar')) return;
+  const row = e.target.closest('.g-row.operador-row');
+  if(!row) return;
+  const bars = row.querySelector('.bars');
+  if(!bars) return;
+  const barsRect = bars.getBoundingClientRect();
+  if(e.clientX < barsRect.left || e.clientX > barsRect.right) return;
+  const rawX = e.clientX - barsRect.left;
+  const maxX = COLS * HOUR_WIDTH;
+  const startX = Math.max(0, Math.min(rawX, maxX));
+  const preview = document.createElement('div');
+  preview.className = 'bar';
+  preview.style.background = 'rgba(39,100,255,0.25)';
+  preview.style.border = '2px dashed #2764ff';
+  preview.style.pointerEvents = 'none';
+  preview.style.left = startX + 'px';
+  preview.style.width = '0px';
+  preview.innerHTML = '<span></span>';
+  bars.appendChild(preview);
+  dragOperadorState = {
+    active:true,
+    moved:false,
+    row,
+    bars,
+    preview,
+    startX,
+    operadorId: row.dataset.opId || '',
+    operadorNombre: row.dataset.opNombre || '',
+    subarea: row.dataset.opSubarea || ''
+  };
+  document.body.style.userSelect = 'none';
+}
+
+function moverDragOperador(e){
+  if(!dragOperadorState.active || !dragOperadorState.bars || !dragOperadorState.preview) return;
+  const slot = getSlotWidth();
+  const barsRect = dragOperadorState.bars.getBoundingClientRect();
+  const maxX = COLS * HOUR_WIDTH;
+  let x1 = dragOperadorState.startX;
+  let x2 = Math.max(0, Math.min(e.clientX - barsRect.left, maxX));
+  x1 = Math.round(x1 / slot) * slot;
+  x2 = Math.round(x2 / slot) * slot;
+  const left = Math.max(0, Math.min(x1, x2));
+  const width = Math.max(0, Math.abs(x2 - x1));
+  if(width >= 4) dragOperadorState.moved = true;
+  dragOperadorState.preview.style.left = left + 'px';
+  dragOperadorState.preview.style.width = width + 'px';
+}
+
+function cerrarDragOperador(){
+  if(dragOperadorState.preview) dragOperadorState.preview.remove();
+  dragOperadorState = {active:false,moved:false,row:null,bars:null,preview:null,startX:0,operadorId:'',operadorNombre:'',subarea:''};
+  document.body.style.userSelect = '';
+}
+
+function finalizarDragOperador(e){
+  if(!dragOperadorState.active || !dragOperadorState.bars) return;
+  const barsRect = dragOperadorState.bars.getBoundingClientRect();
+  const maxX = COLS * HOUR_WIDTH;
+  const slot = getSlotWidth();
+  let x1 = Math.round(dragOperadorState.startX / slot) * slot;
+  let x2 = Math.round(Math.max(0, Math.min(e.clientX - barsRect.left, maxX)) / slot) * slot;
+  const left = Math.max(0, Math.min(x1, x2));
+  const right = Math.max(0, Math.max(x1, x2));
+  if(!dragOperadorState.moved || right - left < slot){ cerrarDragOperador(); return; }
+  const horaIni = pxToTime(left);
+  const horaFin = pxToTime(right);
+  const selection = {
+    operadorId: dragOperadorState.operadorId,
+    operadorNombre: dragOperadorState.operadorNombre,
+    subarea: dragOperadorState.subarea,
+    horaIni,
+    horaFin
+  };
+  cerrarDragOperador();
+  openDragOperadorModal(selection);
+}
+
+document.querySelectorAll('#chipsSubarea .chip').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.subarea=b.dataset.subarea; renderSummary(); renderGantt(); });
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('fSubarea').onchange=fillOperadoresForm;
+$('fOperador').onchange=syncOperadorFields;
+$('fEstado').onchange=updateQuickStatusButtons;
+
+
+document.addEventListener('mousedown', iniciarDragOperador);
+document.addEventListener('mousemove', moverDragOperador);
+document.addEventListener('mouseup', finalizarDragOperador);
+if($('modalDragOperador')) $('modalDragOperador').addEventListener('click', function(e){ if(e.target === $('modalDragOperador')) closeDragOperadorModal(); });
+if($('btnDragOpCancelar')) $('btnDragOpCancelar').onclick = closeDragOperadorModal;
+if($('btnDragOpIrFormulario')) $('btnDragOpIrFormulario').onclick = function(){ fillOperadorFormFromDrag(true); closeDragOperadorModal(); };
+if($('btnDragOpGuardar')) $('btnDragOpGuardar').onclick = guardarDragOperadorDirecto;
+
+$('btnGuardar').onclick=()=>guardar(false);
+$('btnGuardarVer').onclick=()=>guardar(true);
+$('btnEliminar').onclick=eliminarTurno;
+$('btnLimpiarForm').onclick=limpiarForm;
+// Tareas salas
+$('tPrograma').onchange=syncProgramaHorarios;
+$('btnGuardarTarea').onclick=()=>guardarTareaSala(false);
+$('btnGuardarTareaVer').onclick=()=>guardarTareaSala(true);
+$('btnEliminarTarea').onclick=eliminarTareaSala;
+$('btnLimpiarTarea').onclick=limpiarFormTarea;
+updateQuickStatusButtons();
+loadData();
+
+// ══════════════════════════════════════════
+//  MÓDULO LICENCIAS
+// ══════════════════════════════════════════
+const VAC_PALETA = ['#2764ff','#d29d15','#ef4444','#66748a','#10b981','#8b5cf6','#f97316','#06b6d4'];
+const vacState = { año: new Date().getFullYear(), inited: false };
+
+function vacGetTipos(){ return staticCache.ausencias || []; }
+function vacTipoColor(nombreTipo){
+  const idx = vacGetTipos().findIndex(a => a.nombre === nombreTipo);
+  return VAC_PALETA[idx >= 0 ? idx % VAC_PALETA.length : VAC_PALETA.length - 1];
+}
+function vacTipoLabel(nombreTipo){ return nombreTipo || '-'; }
+
+function vacFillTipoSelect(){
+  const tipos = vacGetTipos();
+  $('vacTipo').innerHTML = tipos.length
+    ? tipos.map(a => `<option value="${escapeHtml(a.nombre)}">${escapeHtml(a.nombre)}</option>`).join('')
+    : '<option value="">— sin tipos cargados —</option>';
+}
+
+function vacFillLeyenda(){
+  const tipos = vacGetTipos();
+  $('vacLeyenda').innerHTML = tipos.map((a,i) =>
+    `<div class="vac-leyenda-item"><span class="vac-dot" style="background:${VAC_PALETA[i%VAC_PALETA.length]}"></span>${escapeHtml(a.nombre)}</div>`
+  ).join('');
+}
+
+function vacDiasDelAño(año){
+  const days=[]; const d=new Date(año,0,1);
+  while(d.getFullYear()===año){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return days;
+}
+function vacIso(d){ return d.toISOString().slice(0,10); }
+
+async function vacInit(){
+  if(!vacState.inited){
+    vacState.inited = true;
+    $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
+    $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
+    $('vacBtnRecargar').addEventListener('click', async ()=>{
+      staticCache.operadores=null; staticCache.ausencias=null;
+      await loadStaticData();
+      vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); vacScrollAFecha();
+    });
+  }
+  if(!staticCache.operadores) await loadStaticData();
+  const fechaActual = state.fecha || new Date().toISOString().slice(0,10);
+  vacState.año = parseInt(fechaActual.slice(0,4));
+  $('vacAñoLabel').textContent = vacState.año;
+  vacFillTipoSelect();
+  vacFillLeyenda();
+  vacRenderGantt();
+  setTimeout(vacScrollAFecha, 80);
+}
+
+function vacScrollAFecha(){
+  const fechaActual = state.fecha || new Date().toISOString().slice(0,10);
+  const año = parseInt(fechaActual.slice(0,4));
+  const mes  = parseInt(fechaActual.slice(5,7)) - 1;
+  const dia  = parseInt(fechaActual.slice(8,10));
+  const diasHastaHoy = Math.floor((new Date(año,mes,dia) - new Date(año,0,1)) / 86400000);
+  const wrap = document.querySelector('.vac-gantt-wrap');
+  if(wrap) wrap.scrollLeft = Math.max(0, diasHastaHoy * 21 - 100);
+}
+
+function vacRenderGantt(){
+  const año = vacState.año;
+  const dias = vacDiasDelAño(año);
+  const totalDias = dias.length;
+  const COL_NOMBRE = 140, COL_DIA = 21;
+
+  const ops = (staticCache.operadores || [])
+    .filter(o => o.activo !== false)
+    .slice()
+    .sort((a,b)=> (a.subarea||'').localeCompare(b.subarea||'','es') || (a.nombre||'').localeCompare(b.nombre||'','es'));
+
+  if(!ops.length){
+    $('vacGantt').innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)">No hay operadores activos.</div>';
+    return;
+  }
+
+  const MESES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  const meses=[];
+  let mesAct=-1, mesStart=0;
+  dias.forEach((d,i)=>{ if(d.getMonth()!==mesAct){ if(mesAct>=0) meses.push({m:mesAct,desde:mesStart,hasta:i-1}); mesAct=d.getMonth(); mesStart=i; } });
+  meses.push({m:mesAct,desde:mesStart,hasta:totalDias-1});
+
+  const gridCols = `${COL_NOMBRE}px ` + dias.map(()=>`${COL_DIA}px`).join(' ');
+  const totalW = COL_NOMBRE + totalDias * COL_DIA;
+  let html = `<div style="min-width:${totalW}px">`;
+
+  // Cabecera meses
+  html += `<div style="display:grid;grid-template-columns:${gridCols};position:sticky;top:0;z-index:6;background:var(--gantt-head);border-bottom:1px solid var(--line)">`;
+  html += `<div style="border-right:2px solid var(--line)"></div>`;
+  meses.forEach(m=>{
+    html += `<div style="grid-column:span ${m.hasta-m.desde+1};padding:5px 2px;font-size:9px;font-weight:700;color:var(--blue);text-align:center;border-right:1px solid var(--line2);text-transform:uppercase">${MESES[m.m]}</div>`;
+  });
+  html += `</div>`;
+
+  // Cabecera días
+  html += `<div style="display:grid;grid-template-columns:${gridCols};position:sticky;top:27px;z-index:5;background:var(--gantt-head);border-bottom:2px solid var(--line)">`;
+  html += `<div style="border-right:2px solid var(--line)"></div>`;
+  dias.forEach(d=>{
+    const dow=d.getDay();
+    const col=dow===0?'var(--danger)':dow===6?'var(--yellow)':'var(--muted)';
+    const bg=dow===0?'rgba(207,60,60,.06)':dow===6?'rgba(210,157,21,.05)':'';
+    html += `<div style="padding:3px 1px;font-size:8px;font-weight:600;color:${col};text-align:center;border-right:1px solid var(--line2);background:${bg}">${d.getDate()}</div>`;
+  });
+  html += `</div>`;
+
+  // Subáreas
+  const subareas = [...new Set(ops.map(o=>o.subarea||'Sin subárea'))];
+  subareas.forEach(sub=>{
+    const opsDeArea = ops.filter(o=>(o.subarea||'Sin subárea')===sub);
+
+    html += `<div style="display:grid;grid-template-columns:${gridCols};background:var(--blue)">`;
+    html += `<div style="position:sticky;left:0;z-index:3;background:var(--blue);padding:5px 10px;font-size:10px;font-weight:700;color:#fff;letter-spacing:.07em;text-transform:uppercase;min-width:${COL_NOMBRE}px;max-width:${COL_NOMBRE}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(sub)}</div>`;
+    dias.forEach(()=>{ html += `<div style="background:var(--blue);border-right:1px solid rgba(255,255,255,.1)"></div>`; });
+    html += `</div>`;
+
+    opsDeArea.forEach(op=>{
+      const periodos = (op.licencias||[]).filter(p=>{
+        if(!p.desde||!p.hasta) return false;
+        return p.hasta.slice(0,4)>=String(año) && p.desde.slice(0,4)<=String(año);
+      });
+
+      const diaMap={};
+      periodos.forEach((p,pi)=>{
+        const desde=new Date(p.desde+'T12:00:00'), hasta=new Date(p.hasta+'T12:00:00');
+        const cur=new Date(desde);
+        while(cur<=hasta && cur.getFullYear()===año){
+          diaMap[vacIso(cur)]={tipo:p.tipo,pi,desde:p.desde,hasta:p.hasta,notas:p.notas||''};
+          cur.setDate(cur.getDate()+1);
+        }
+      });
+
+      html += `<div style="display:grid;grid-template-columns:${gridCols};border-bottom:1px solid var(--line2);min-height:32px">`;
+      html += `<div onclick="vacAbrirModal('${escapeHtmlAttr(op.id)}')"
+        title="Clic para gestionar períodos"
+        style="position:sticky;left:0;z-index:2;background:var(--panel);font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;padding:0 8px;border-right:2px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:${COL_NOMBRE}px;max-width:${COL_NOMBRE}px;cursor:pointer;transition:background .15s"
+        onmouseover="this.style.background='var(--blue-soft)';this.style.color='var(--blue)'"
+        onmouseout="this.style.background='var(--panel)';this.style.color='var(--text)'"
+      >${escapeHtml(op.nombre||'-')}</div>`;
+
+      let i=0;
+      while(i<dias.length){
+        const isoD=vacIso(dias[i]);
+        const info=diaMap[isoD];
+        if(info){
+          let span=1;
+          while(i+span<dias.length && diaMap[vacIso(dias[i+span])]?.pi===info.pi) span++;
+          const color=vacTipoColor(info.tipo);
+          const lbl=span>4?vacTipoLabel(info.tipo):'';
+          const title=`${vacTipoLabel(info.tipo)}: ${info.desde} → ${info.hasta}${info.notas?' · '+info.notas:''}`;
+          html += `<div style="grid-column:span ${span};position:relative;padding:4px 1px" title="${escapeHtml(title)}" onclick="vacAbrirModal('${escapeHtmlAttr(op.id)}')">
+            <div style="position:absolute;inset:3px 1px;background:${color};border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;cursor:pointer">${escapeHtml(lbl)}</div>
+          </div>`;
+          i+=span;
+        } else {
+          const dow=dias[i].getDay();
+          const bg=dow===0?'rgba(207,60,60,.04)':dow===6?'rgba(210,157,21,.04)':'';
+          html+=`<div style="border-right:1px solid var(--line2);background:${bg}"></div>`;
+          i++;
+        }
+      }
+      html+=`</div>`;
+    });
+  });
+
+  html+=`</div>`;
+  $('vacGantt').innerHTML = html;
+}
+
+// ── Modal ──
+function vacAbrirModal(opId){
+  const op = (staticCache.operadores||[]).find(o=>o.id===opId);
+  if(!op) return;
+  $('vacOpId').value = opId;
+  $('vacModalTitle').innerHTML = `📋 Licencias — <strong>${escapeHtml(op.nombre||'-')}</strong>`;
+  vacCancelEdit();
+  vacRenderPeriodosList(op);
+  $('modalVacaciones').classList.add('show');
+}
+
+function closeVacModal(){ $('modalVacaciones').classList.remove('show'); }
+
+function vacRenderPeriodosList(op){
+  if(typeof op === 'string') op = (staticCache.operadores||[]).find(o=>o.id===op);
+  const periodos = op?.licencias || [];
+  const list = $('vacPeriodosList');
+  if(!periodos.length){
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No hay períodos cargados.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Períodos cargados</div>' +
+    periodos.map((p,i)=>{
+      const color=vacTipoColor(p.tipo);
+      const dias=p.desde&&p.hasta?Math.round((new Date(p.hasta+'T12:00:00')-new Date(p.desde+'T12:00:00'))/86400000)+1:'?';
+      return `<div class="vac-periodo-item">
+        <span class="vac-periodo-badge" style="background:${color}">${escapeHtml(vacTipoLabel(p.tipo))}</span>
+        <span style="font-weight:600">${p.desde} → ${p.hasta}</span>
+        <span class="dias">${dias} día${dias!==1?'s':''}</span>
+        ${p.notas?`<span class="notas">${escapeHtml(p.notas)}</span>`:''}
+        <div class="acciones">
+          <button class="btn" style="padding:4px 10px;font-size:11px" onclick="vacEditarPeriodo(${i})">✏️</button>
+          <button class="btn" style="padding:4px 10px;font-size:11px;background:#fee2e2;color:#b91c1c;border-color:#fca5a5" onclick="vacEliminarPeriodo(${i})">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function vacEditarPeriodo(idx){
+  const opId = $('vacOpId').value;
+  const op = (staticCache.operadores||[]).find(o=>o.id===opId);
+  const p = (op?.licencias||[])[idx];
+  if(!p) return;
+  $('vacEditIdx').value = idx;
+  $('vacTipo').value = p.tipo || (vacGetTipos()[0]?.nombre || '');
+  $('vacDesde').value = p.desde||'';
+  $('vacHasta').value = p.hasta||'';
+  $('vacNotas').value = p.notas||'';
+  $('vacEditBanner').style.display='flex';
+  vacHideMsg();
+}
+
+function vacCancelEdit(){
+  $('vacEditIdx').value='';
+  const primerTipo = vacGetTipos()[0];
+  $('vacTipo').value = primerTipo ? primerTipo.nombre : '';
+  $('vacDesde').value='';
+  $('vacHasta').value='';
+  $('vacNotas').value='';
+  $('vacEditBanner').style.display='none';
+  vacHideMsg();
+}
+
+async function vacGuardarPeriodo(){
+  const opId  = $('vacOpId').value;
+  const tipo  = $('vacTipo').value;
+  const desde = $('vacDesde').value;
+  const hasta = $('vacHasta').value;
+  const notas = $('vacNotas').value.trim();
+  const editIdx = $('vacEditIdx').value !== '' ? parseInt($('vacEditIdx').value) : null;
+
+  if(!desde||!hasta){ vacShowMsg('Completá Desde y Hasta.', true); return; }
+  if(hasta<desde)   { vacShowMsg('Hasta debe ser igual o posterior a Desde.', true); return; }
+
+  const op = (staticCache.operadores||[]).find(o=>o.id===opId);
+  if(!op){ vacShowMsg('Operador no encontrado.', true); return; }
+
+  const periodos = [...(op.licencias||[])];
+  const nuevo = { tipo, desde, hasta, notas };
+
+  for(let i=0;i<periodos.length;i++){
+    if(editIdx!==null && i===editIdx) continue;
+    const p=periodos[i];
+    if(desde<=p.hasta && hasta>=p.desde){
+      vacShowMsg(`Superposición con: ${p.desde} → ${p.hasta} (${vacTipoLabel(p.tipo)})`, true); return;
+    }
+  }
+
+  if(editIdx!==null){ periodos[editIdx]=nuevo; } else { periodos.push(nuevo); }
+  periodos.sort((a,b)=>a.desde.localeCompare(b.desde));
+
+  try {
+    vacShowMsg('Guardando...', false);
+    await db.collection('operadores').doc(opId).update({ licencias: periodos });
+    op.licencias = periodos;
+    vacShowMsg('✅ Guardado.', false);
+    vacCancelEdit();
+    vacRenderPeriodosList(op);
+    vacRenderGantt();
+    if(state.fecha >= desde && state.fecha <= hasta) renderAll();
+  } catch(e){ vacShowMsg('Error: '+e.message, true); }
+}
+
+async function vacEliminarPeriodo(idx){
+  const opId = $('vacOpId').value;
+  const op = (staticCache.operadores||[]).find(o=>o.id===opId);
+  const p = (op?.licencias||[])[idx];
+  if(!p) return;
+  if(!confirm(`¿Eliminar período ${vacTipoLabel(p.tipo)} (${p.desde} → ${p.hasta})?`)) return;
+  const periodos = [...(op.licencias||[])];
+  periodos.splice(idx,1);
+  try {
+    await db.collection('operadores').doc(opId).update({ licencias: periodos });
+    op.licencias = periodos;
+    vacRenderPeriodosList(op);
+    vacRenderGantt();
+    vacShowMsg('🗑️ Eliminado.', false);
+    if($('vacEditIdx').value===String(idx)) vacCancelEdit();
+    renderAll();
+  } catch(e){ vacShowMsg('Error: '+e.message, true); }
+}
+
+function vacShowMsg(text, isError){
+  const el=$('vacMsg');
+  el.textContent=text;
+  el.style.display='block';
+  el.style.background=isError?'#fee2e2':'#d1fae5';
+  el.style.color=isError?'#b91c1c':'#065f46';
+}
+function vacHideMsg(){ const el=$('vacMsg'); el.style.display='none'; el.textContent=''; }
+
+$('modalVacaciones').addEventListener('click', e=>{ if(e.target===$('modalVacaciones')) closeVacModal(); });
+
+// === MODAL TURNOS — CARGA DESDE GANTT ===
+const tHistorialProgramas = {};
+let tEditingTask = null;
+let tCurrentProgramCheckbox = null;
+
+async function abrirModalTurnos(opId) {
+  const op = (staticCache.operadores||[]).find(o => o.id === opId);
+  if(!op) {
+    console.warn('No se encontró operador para abrir modal:', opId);
+    return;
+  }
+
+  $('modalTurnos').classList.add('show');
+  $('tOpId').value = opId;
+  $('tEditTaskId').value = '';
+  tEditingTask = null;
+  $('tModalTitle').innerHTML = '📋 Turnos — <strong>' + escapeHtml(op.nombre||'-') + '</strong>';
+  $('tFecha').value = state.fecha;
+  $('tIngreso').value = op.horario_empresa_entrada || '';
+  $('tEgreso').value = op.horario_empresa_salida || '';
+  $('tEditBanner').style.display = 'none';
+  $('tDetalleWrap').style.display = 'none';
+  $('tBtnEliminar').style.display = 'none';
+  tHideMsg();
+
+  const aus = staticCache.ausencias || [];
+  $('tAusencia').innerHTML = '<option value="">-- Sin ausencia --</option>' +
+    aus.map(a => '<option value="' + escapeHtmlAttr(a.nombre) + '">' + escapeHtml(a.nombre) + '</option>').join('');
+
+  try {
+    const licenciaHoy = (op.licencias||[]).find(p => {
+      if(!p.desde || !p.hasta) return false;
+      return state.fecha >= p.desde && state.fecha <= p.hasta;
+    });
+
+    if(licenciaHoy) {
+      $('tLicenciaTitulo').textContent = '🏖️ ' + (op.nombre||'').toUpperCase() + ' ESTÁ EN LICENCIA';
+      $('tLicenciaDetalle').textContent = vacTipoLabel(licenciaHoy.tipo) + ' · Del ' + licenciaHoy.desde + ' al ' + licenciaHoy.hasta + (licenciaHoy.notas ? ' · ' + licenciaHoy.notas : '');
+      $('tLicenciaAlert').style.display = 'block';
+      $('tFormWrap').style.display = 'none';
+    } else {
+      $('tLicenciaAlert').style.display = 'none';
+      $('tFormWrap').style.display = 'block';
+      if($('tProgramSection')) $('tProgramSection').style.display = 'none';
+      if($('tTurnosList')) $('tTurnosList').style.display = 'none';
+    }
+  } catch (err) {
+    console.error('Error abriendo modal de turnos:', err);
+    $('tLicenciaAlert').style.display = 'none';
+    $('tFormWrap').style.display = 'block';
+    if($('tProgramSection')) $('tProgramSection').style.display = 'none';
+    if($('tTurnosList')) $('tTurnosList').style.display = 'none';
+    tShowMsg('Se abrió el modal, pero hubo un error cargando los datos: ' + (err && err.message ? err.message : err), true);
+  }
+}
+
+function closeTurnosModal() {
+  $('modalTurnos').classList.remove('show');
+  tEditingTask = null;
+}
+
+async function tCargarHistorialProgramas() {
+  if(Object.keys(tHistorialProgramas).length > 0) return;
+  try {
+    const snap = await db.collection('turnos').orderBy('fecha', 'desc').limit(400).get();
+    snap.docs.forEach(function(doc) {
+      const d = doc.data() || {};
+      const progKey = String(d.programa || '').trim().toLowerCase();
+      if(!progKey || d.estado === 'ausente') return;
+      if(!tHistorialProgramas[progKey]) {
+        tHistorialProgramas[progKey] = {
+          sala: d.sala || d.estudio || '',
+          ini: d.hora_ini || d.ini || '',
+          fin: d.hora_fin || d.fin || ''
+        };
+      }
+    });
+  } catch(e) { console.warn('Historial:', e.message); }
+}
+
+
+function tSyncCurrentProgramDraft(){
+  const cb = tCurrentProgramCheckbox;
+  if(!cb) return;
+  cb.dataset.sala = ((tSalaField() ? tSalaField().value : '') || '').trim();
+  cb.dataset.ini = ((tIniField() ? tIniField().value : '') || '').trim();
+  cb.dataset.fin = ((tFinField() ? tFinField().value : '') || '').trim();
+  cb.dataset.estado = (((tEstadoField() ? tEstadoField().value : '') || 'pendiente')).trim();
+  cb.dataset.notas = ((tNotasField() ? tNotasField().value : '') || '').trim();
+}
+
+function tActivateProgramCheckbox(cb, prog, yaAsignado, infoHorario){
+  tCurrentProgramCheckbox = cb || null;
+  tPrecargarPrograma(prog, yaAsignado, infoHorario);
+}
+function tBuildBaseProgramInfo(prog) {
+  const estudioBaseRaw = prog.estudio_base ?? prog.estudioBase ?? prog.estudio_base_num ?? prog.estudioNumero ?? '';
+  const controlBaseRaw = prog.control_base ?? prog.controlBase ?? prog.control ?? '';
+  const salaBaseRaw = prog.sala_base ?? prog.salaBase ?? '';
+  const horaIniRaw = prog.hora_ini_base ?? prog.horaIniBase ?? prog.hora_inicio_base ?? prog.horaInicioBase ?? prog.hora_ini ?? prog.ini ?? '';
+  const horaFinRaw = prog.hora_fin_base ?? prog.horaFinBase ?? prog.hora_fin ?? prog.fin ?? '';
+  const horarioBaseRaw = prog.horario_base ?? prog.horarioBase ?? prog.horario ?? '';
+
+  let ini = String(horaIniRaw || '').trim();
+  let fin = String(horaFinRaw || '').trim();
+  if((!ini || !fin) && horarioBaseRaw){
+    const m = String(horarioBaseRaw).trim().match(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/);
+    if(m){
+      ini = ini || m[1];
+      fin = fin || m[2];
+    }
+  }
+
+  const estudio = String(estudioBaseRaw || '').trim();
+  const control = String(controlBaseRaw || '').trim();
+  let sala = String(salaBaseRaw || '').trim();
+  if(!sala){
+    if(control){
+      const ctrl = control.toUpperCase().replace(/\s+/g,'');
+      if(ctrl === 'C4' || ctrl === 'CONTROL4') sala = 'CONTROL 4';
+      else if(ctrl === 'C8' || ctrl === 'CONTROL8') sala = 'CONTROL 8';
+      else if(ctrl === 'CIP' || ctrl === 'CONTROLIP' || ctrl === 'CIP') sala = 'CONTROL IP';
+      else sala = control;
+    } else if(estudio) {
+      sala = estudio;
+    }
+  }
+
+  if(!sala && !ini && !fin) return null;
+  return { sala, ini, fin, estudio, control };
+}
+
+function tRenderProgramasChecklist(op) {
+  const programas = (staticCache.programas || [])
+    .slice()
+    .sort((a,b) => String(a.nombre||'').localeCompare(String(b.nombre||''), 'es', {sensitivity:'base'}));
+  const fecha = $('tFecha').value || state.fecha;
+  const turnosDelDia = (state.data.tareas || []).filter(t =>
+    t.nombre === op.nombre && t.fecha === fecha && t.estado !== 'ausente'
+  );
+  const todosLosTurnosDia = (state.data.tareas || []).filter(t =>
+    t.fecha === fecha && t.estado !== 'ausente'
+  );
+  const container = $('tProgramasChecklist');
+  const select = $('tProgramaSelect');
+  if(!programas.length) {
+    container.innerHTML = '<div style="color:var(--muted);font-size:13px">No hay programas cargados.</div>';
+    if(select) select.innerHTML = '<option value="">-- Sin programas --</option>';
+    return;
+  }
+  container.innerHTML = '';
+  const selectOptions = ['<option value="">-- Seleccionar programa --</option>'];
+
+  programas.forEach(function(prog) {
+    const progKey = String(prog.nombre||'').trim().toLowerCase();
+    const turnosProg = todosLosTurnosDia.filter(t =>
+      String(t.programa||'').trim().toLowerCase() === progKey
+    );
+    const historial = tHistorialProgramas[progKey] || null;
+    const color = getColorForProgram(prog.nombre);
+    const yaAsignado = turnosDelDia.find(t =>
+      String(t.programa||'').trim().toLowerCase() === progKey
+    );
+
+    let infoHorario = null;
+    const basePrograma = tBuildBaseProgramInfo(prog);
+    if(basePrograma) infoHorario = basePrograma;
+    else if(turnosProg.length) {
+      const t = turnosProg[0];
+      infoHorario = { sala: t.sala || '', ini: t.ini, fin: t.fin };
+    } else if(historial) infoHorario = historial;
+    else if(prog.hora_ini_base) infoHorario = { sala: '', ini: prog.hora_ini_base, fin: prog.hora_fin_base || '' };
+
+    var resumenOpt = '';
+    if(infoHorario) resumenOpt = ' · ' + (infoHorario.ini || '?') + ' → ' + (infoHorario.fin || '?') + (infoHorario.sala ? ' · ' + infoHorario.sala : '');
+    else resumenOpt = ' · Sin datos';
+    selectOptions.push('<option value="' + escapeHtmlAttr(prog.nombre || '') + '">' + escapeHtml((prog.nombre || '—') + resumenOpt) + '</option>');
+
+    const item = document.createElement('div');
+    item.style.cssText = 'display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:9px;border:2px solid ' +
+      (yaAsignado ? color : 'var(--line)') + ';background:' + (yaAsignado ? color+'15' : 'var(--panel)') + ';cursor:pointer;transition:all .15s';
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.style.cssText = 'width:16px;height:16px;margin-top:3px;cursor:pointer;accent-color:' + color;
+    checkbox.dataset.programa = prog.nombre || '';
+    checkbox.dataset.sala = (yaAsignado && yaAsignado.sala) ? yaAsignado.sala : ((infoHorario && infoHorario.sala) ? infoHorario.sala : '');
+    checkbox.dataset.ini = (yaAsignado && yaAsignado.ini) ? yaAsignado.ini : ((infoHorario && infoHorario.ini) ? infoHorario.ini : (prog.hora_ini_base || ''));
+    checkbox.dataset.fin = (yaAsignado && yaAsignado.fin) ? yaAsignado.fin : ((infoHorario && infoHorario.fin) ? infoHorario.fin : (prog.hora_fin_base || ''));
+    checkbox.dataset.docId = yaAsignado && yaAsignado.id ? yaAsignado.id : '';
+    checkbox.dataset.yaExiste = yaAsignado ? '1' : '';
+    checkbox.dataset.notas = yaAsignado && yaAsignado.notas ? yaAsignado.notas : '';
+    checkbox.dataset.estado = yaAsignado && yaAsignado.estado ? yaAsignado.estado : 'pendiente';
+    if(yaAsignado) checkbox.checked = true;
+
+    const info = document.createElement('div');
+    info.style.flex = '1';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:5px;font-weight:700;font-size:12px;margin-bottom:2px';
+    const sw = document.createElement('span');
+    sw.style.cssText = 'display:inline-block;width:9px;height:9px;border-radius:2px;background:'+color+';flex-shrink:0';
+    const nt = document.createElement('span');
+    nt.textContent = prog.nombre || '—';
+    row.appendChild(sw); row.appendChild(nt);
+    info.appendChild(row);
+    const ht = document.createElement('div');
+    ht.style.cssText = 'font-size:10px;color:var(--muted)';
+    const salaTxt = checkbox.dataset.sala || '';
+    const iniTxt = checkbox.dataset.ini || '';
+    const finTxt = checkbox.dataset.fin || '';
+    if(iniTxt || finTxt || salaTxt) ht.textContent = '⏰ ' + (iniTxt||'?') + ' → ' + (finTxt||'?') + (salaTxt ? ' · ' + salaTxt : '');
+    else { ht.textContent = 'Sin datos — completar al asignar'; ht.style.fontStyle = 'italic'; }
+    info.appendChild(ht);
+    item.appendChild(checkbox); item.appendChild(info);
+    checkbox._infoNode = ht;
+
+    (function(cProg, cColor, cItem, cCb, cYa, cInfo) {
+      cItem.addEventListener('click', function(e) {
+        if(e.target === cCb) return;
+        if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON')) return;
+        if(!cCb.checked) cCb.checked = true;
+        cItem.style.borderColor = cColor;
+        cItem.style.background = cColor + '20';
+        if(select) select.value = cProg.nombre || '';
+        tActivateProgramCheckbox(cCb, cProg, cYa, cInfo);
+      });
+      cCb.addEventListener('change', function() {
+        if(cCb.checked) {
+          cItem.style.borderColor = cColor;
+          cItem.style.background = cColor + '20';
+          if(select) select.value = cProg.nombre || '';
+          tActivateProgramCheckbox(cCb, cProg, cYa, cInfo);
+        } else {
+          cItem.style.borderColor = 'var(--line)';
+          cItem.style.background = 'var(--panel)';
+          if(tCurrentProgramCheckbox === cCb){
+            const otro = container.querySelector('input[type=checkbox]:checked');
+            if(otro){
+              const otroProg = programas.find(p => String(p.nombre||'') === String(otro.dataset.programa||''));
+              const otroYa = turnosDelDia.find(t => String(t.programa||'').trim().toLowerCase() === String(otro.dataset.programa||'').trim().toLowerCase()) || null;
+              const otroInfo = { sala: otro.dataset.sala || '', ini: otro.dataset.ini || '', fin: otro.dataset.fin || '' };
+              if(select) select.value = otro.dataset.programa || '';
+              tActivateProgramCheckbox(otro, otroProg || {nombre: otro.dataset.programa||''}, otroYa, otroInfo);
+            } else {
+              tCurrentProgramCheckbox = null;
+              if(select) select.value = '';
+              $('tDetalleWrap').style.display = 'none';
+              tEditingTask = null;
+              $('tEditBanner').style.display = 'none';
+              $('tBtnEliminar').style.display = 'none';
+            }
+          }
+        }
+      });
+    })(prog, color, item, checkbox, yaAsignado, infoHorario);
+    container.appendChild(item);
+  });
+
+  if(select){
+    select.innerHTML = selectOptions.join('');
+    select.onchange = function(){
+      const value = this.value || '';
+      if(!value) return;
+      const checks = Array.from(container ? container.querySelectorAll('input[type=checkbox]') : []);
+      const target = checks.find(cb => String(cb.dataset.programa||'') === value);
+      if(!target) return;
+      if(!target.checked) target.checked = true;
+      target.dispatchEvent(new Event('change'));
+    };
+  }
+
+  const primeroMarcado = container.querySelector('input[type=checkbox]:checked');
+  if(primeroMarcado){
+    const prog = programas.find(p => String(p.nombre||'') === String(primeroMarcado.dataset.programa||'')) || {nombre: primeroMarcado.dataset.programa||''};
+    const ya = turnosDelDia.find(t => String(t.programa||'').trim().toLowerCase() === String(primeroMarcado.dataset.programa||'').trim().toLowerCase()) || null;
+    const info = { sala: primeroMarcado.dataset.sala || '', ini: primeroMarcado.dataset.ini || '', fin: primeroMarcado.dataset.fin || '' };
+    if(select) select.value = primeroMarcado.dataset.programa || '';
+    tActivateProgramCheckbox(primeroMarcado, prog, ya, info);
+  }
+}
+
+function tPrecargarPrograma(prog, yaAsignado, infoHorario) {
+  const allSalas = getAllSalaOptions();
+  if (tSalaField()) tSalaField().innerHTML = '<option value="">Seleccionar sala/control</option>' +
+    allSalas.map(v => '<option value="'+escapeHtmlAttr(v)+'">'+escapeHtml(v)+'</option>').join('');
+
+  const cb = tCurrentProgramCheckbox;
+  const color = getColorForProgram(prog.nombre);
+  if($('tProgramaSelect')) $('tProgramaSelect').value = prog.nombre || '';
+
+  if(yaAsignado && cb && cb.dataset.docId) {
+    tEditingTask = yaAsignado;
+    $('tEditTaskId').value = yaAsignado.id || '';
+    if (tSalaField()) tSalaField().value = cb.dataset.sala || yaAsignado.sala || '';
+    if (tIniField()) tIniField().value = cb.dataset.ini || yaAsignado.ini || '';
+    if (tFinField()) tFinField().value = cb.dataset.fin || yaAsignado.fin || '';
+    if (tEstadoField()) tEstadoField().value = cb.dataset.estado || yaAsignado.estado || 'pendiente';
+    if (tNotasField()) tNotasField().value = cb.dataset.notas || yaAsignado.notas || '';
+    $('tEditBanner').style.display = 'flex';
+    $('tEditBannerText').textContent = '✏️ Editando: ' + prog.nombre;
+    $('tBtnEliminar').style.display = '';
+  } else {
+    tEditingTask = null;
+    $('tEditTaskId').value = '';
+    if (tSalaField()) tSalaField().value = (cb && cb.dataset.sala) ? cb.dataset.sala : (infoHorario ? (infoHorario.sala || '') : '');
+    if (tIniField()) tIniField().value = (cb && cb.dataset.ini) ? cb.dataset.ini : (infoHorario ? (infoHorario.ini || '') : (prog.hora_ini_base || ''));
+    if (tFinField()) tFinField().value = (cb && cb.dataset.fin) ? cb.dataset.fin : (infoHorario ? (infoHorario.fin || '') : (prog.hora_fin_base || ''));
+    $('tEstado').value = (cb && cb.dataset.estado) ? cb.dataset.estado : 'pendiente';
+    $('tNotas').value = (cb && cb.dataset.notas) ? cb.dataset.notas : '';
+    $('tEditBanner').style.display = 'none';
+    $('tBtnEliminar').style.display = 'none';
+  }
+
+  const resumenBase = [];
+  if((tIniField() && tIniField().value) || (tFinField() && tFinField().value)) resumenBase.push(((tIniField() ? tIniField().value : '') || '?') + ' → ' + ((tFinField() ? tFinField().value : '') || '?'));
+  if(tSalaField() && tSalaField().value) resumenBase.push(tSalaField().value);
+  $('tProgSelInfo').innerHTML = '<span style="font-weight:700;color:'+color+'">● '+escapeHtml(prog.nombre)+'</span>' + (resumenBase.length ? ' — ' + escapeHtml(resumenBase.join(' · ')) : ' — completá o ajustá el horario');
+
+  $('tDetalleWrap').style.display = 'block';
+  tHideMsg();
+  setTimeout(function(){ $('tDetalleWrap').scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 50);
+}
+
+function tCancelEdit() {
+  tEditingTask = null; tCurrentProgramCheckbox = null; $('tEditTaskId').value = '';
+  $('tEditBanner').style.display = 'none';
+  $('tDetalleWrap').style.display = 'none';
+  $('tBtnEliminar').style.display = 'none';
+  if($('tProgramaSelect')) $('tProgramaSelect').value = '';
+  const c = $('tProgramasChecklist');
+  if(c) c.querySelectorAll('input[type=checkbox]').forEach(function(cb) {
+    if(cb.checked){ cb.checked=false; cb.parentElement.style.borderColor='var(--line)'; cb.parentElement.style.background='var(--panel)'; }
+  });
+  tHideMsg();
+}
+
+function tGetPrograma() {
+  if($('tProgramaSelect') && $('tProgramaSelect').value) return $('tProgramaSelect').value;
+  const c = $('tProgramasChecklist');
+  if(!c) return '';
+  const ch = c.querySelector('input[type=checkbox]:checked');
+  return ch ? (ch.dataset.programa || '') : '';
+}
+
+async function tGuardarTurno() {
+  tSyncCurrentProgramDraft();
+  const opId = $('tOpId').value;
+  const op = (staticCache.operadores||[]).find(o => o.id === opId);
+  if(!op) { tShowMsg('Operador no encontrado.', true); return; }
+
+  const fecha = $('tFecha').value || state.fecha;
+  const container = $('tProgramasChecklist');
+  const checked = Array.from(container.querySelectorAll('input[type=checkbox]:checked'));
+  if(!checked.length) { tShowMsg('Seleccioná al menos un programa.', true); return; }
+
+  try {
+    tShowMsg('Guardando...', false);
+    let guardados = 0;
+
+    for(const cb of checked) {
+      const programa = (cb.dataset.programa || '').trim();
+      const sala = (cb.dataset.sala || '').trim();
+      const ini = (cb.dataset.ini || '').trim();
+      const fin = (cb.dataset.fin || '').trim();
+      const estado = (cb.dataset.estado || $('tEstado').value || 'pendiente').trim();
+      const notas = (cb.dataset.notas || '').trim();
+      if(!programa) continue;
+      if(!sala) throw new Error('Falta sala/control en: ' + programa);
+      if(!ini || !fin) throw new Error('Falta horario en: ' + programa);
+
+      const data = {
+        fecha, area: AREA, subarea: op.subarea || AREA,
+        operador: op.nombre, nombre: op.nombre, legajo: op.legajo || '',
+        programa, sala, estudio: sala, control: sala,
+        hora_ini: ini, hora_fin: fin, ini, fin,
+        empresa_entrada: $('tIngreso').value || '',
+        empresa_salida: $('tEgreso').value || '',
+        estado, notas,
+        updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+        updated_by: currentUser?.email || 'unknown'
+      };
+
+      const docId = (cb.dataset.docId || '').trim();
+      if(docId){
+        await db.collection('turnos').doc(docId).update(data);
+      } else {
+        data.created_at = firebase.firestore.FieldValue.serverTimestamp();
+        data.created_by = currentUser?.email || 'unknown';
+        const ref = await db.collection('turnos').add(data);
+        cb.dataset.docId = ref.id;
+        cb.dataset.yaExiste = '1';
+      }
+      guardados++;
+      if(cb._infoNode){
+        cb._infoNode.textContent = '⏰ ' + ini + ' → ' + fin + (sala ? ' · ' + sala : '');
+        cb._infoNode.style.fontStyle = '';
+      }
+    }
+
+    tShowMsg('✅ ' + guardados + ' turno(s) guardado(s).', false);
+    await tRecargarDia(opId, fecha);
+  } catch(e) { tShowMsg('Error: ' + e.message, true); }
+}
+
+async function tGuardarEmpresaHorario() {
+  const opId = $('tOpId').value;
+  const op = (staticCache.operadores||[]).find(o => o.id === opId);
+  if(!op) { tShowMsg('Operador no encontrado.', true); return; }
+
+  const ingreso = String($('tIngreso').value || '').trim();
+  const egreso = String($('tEgreso').value || '').trim();
+  if(!ingreso || !egreso) { tShowMsg('Completá ingreso y egreso empresa.', true); return; }
+
+  try {
+    tShowMsg('Guardando horario empresa...', false);
+    await db.collection('operadores').doc(opId).update({
+      horario_empresa_entrada: ingreso,
+      horario_empresa_salida: egreso,
+      updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+      updated_by: currentUser?.email || 'unknown'
+    });
+
+    const idx = (staticCache.operadores||[]).findIndex(o => o.id === opId);
+    if(idx >= 0){
+      staticCache.operadores[idx].horario_empresa_entrada = ingreso;
+      staticCache.operadores[idx].horario_empresa_salida = egreso;
+    }
+    const idx2 = (state.data.operadores||[]).findIndex(o => o.id === opId);
+    if(idx2 >= 0){
+      state.data.operadores[idx2].horario_empresa_entrada = ingreso;
+      state.data.operadores[idx2].horario_empresa_salida = egreso;
+    }
+
+    tShowMsg('✅ Horario empresa guardado.', false);
+    renderGantt();
+  } catch(e) {
+    tShowMsg('Error guardando horario empresa: ' + e.message, true);
+  }
+}
+
+async function tGuardarAusencia() {
+  const opId = $('tOpId').value;
+  const op = (staticCache.operadores||[]).find(o => o.id === opId);
+  if(!op) { tShowMsg('Operador no encontrado.', true); return; }
+  const ausencia = $('tAusencia').value;
+  if(!ausencia) { tShowMsg('Selecioná tipo de ausencia.', true); return; }
+  const fecha = $('tFecha').value || state.fecha;
+  try {
+    tShowMsg('Guardando ausencia...', false);
+    await db.collection('turnos').add({
+      fecha, area: AREA, subarea: op.subarea || AREA,
+      operador: op.nombre, nombre: op.nombre, legajo: op.legajo || '',
+      programa: ausencia, sala: '-', estudio: '-', control: '-',
+      hora_ini: '00:00', hora_fin: '23:59', ini: '00:00', fin: '23:59',
+      empresa_entrada: $('tIngreso').value || '',
+      empresa_salida: $('tEgreso').value || '',
+      estado: 'ausente', ausencia, notas: '',
+      created_at: firebase.firestore.FieldValue.serverTimestamp(),
+      updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    tShowMsg('✅ Ausencia guardada.', false);
+    $('tAusencia').value = '';
+    await tRecargarDia(opId, fecha);
+  } catch(e) { tShowMsg('Error: ' + e.message, true); }
+}
+
+async function tEliminarTurno() {
+  const docId = tEditingTask?.id || $('tEditTaskId').value;
+  if(!docId) { tShowMsg('No se encontró el turno.', true); return; }
+  if(!confirm('¿Eliminar el turno "' + tGetPrograma() + '"?')) return;
+  try {
+    tShowMsg('Eliminando...', false);
+    await db.collection('turnos').doc(docId).delete();
+    tShowMsg('🗑️ Turno eliminado.', false);
+    tCancelEdit();
+    await tRecargarDia($('tOpId').value, $('tFecha').value || state.fecha);
+  } catch(e) { tShowMsg('Error: ' + e.message, true); }
+}
+
+async function tRecargarDia(opId, fecha) {
+  await loadData();
+  tRenderTurnosList(opId);
+  const op = (staticCache.operadores||[]).find(o => o.id === opId);
+  if(op) tRenderProgramasChecklist(op);
+}
+
+function tRenderTurnosList(opId) {
+  const op = (staticCache.operadores||[]).find(o => o.id === opId);
+  if(!op) return;
+  const fecha = $('tFecha').value || state.fecha;
+  const turnos = (state.data.tareas || []).filter(t =>
+    t.nombre === op.nombre && t.fecha === fecha
+  ).sort((a,b) => String(a.ini||'').localeCompare(String(b.ini||'')));
+  const list = $('tTurnosList');
+  if(!turnos.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:6px 0">No hay turnos para este día.</div>'; return;
+  }
+  list.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Turnos del día</div>' +
+    turnos.map(function(t) {
+      const color = getColorForProgram(t.programa);
+      const cls = t.estado==='listo'?'#10B981':t.estado==='en_curso'?'#F59E0B':t.estado==='cancelado'?'#EF4444':t.estado==='ausente'?'#9CA3AF':'#3B82F6';
+      const emp = (t.empresa_entrada&&t.empresa_salida)?t.empresa_entrada+'→'+t.empresa_salida:(t.empresa_entrada||'');
+      return '<div class="vac-periodo-item">' +
+        '<span class="vac-periodo-badge" style="background:'+color+'">'+escapeHtml(t.programa)+'</span>' +
+        '<span style="font-size:11px;font-weight:600">'+escapeHtml(t.ini||'?')+' → '+escapeHtml(t.fin||'?')+'</span>' +
+        (t.sala&&t.sala!=='-'?'<span style="font-size:11px;color:var(--muted)">'+escapeHtml(t.sala)+'</span>':'') +
+        (emp?'<span style="font-size:10px;color:var(--muted)">🏢 '+escapeHtml(emp)+'</span>':'') +
+        '<span style="font-size:10px;padding:2px 7px;border-radius:4px;background:'+cls+'20;color:'+cls+';font-weight:700">'+escapeHtml(t.estado||'')+'</span>' +
+        '</div>';
+    }).join('');
+}
+
+function tOnFechaChange() {
+  const op = (staticCache.operadores||[]).find(o => o.id === $('tOpId').value);
+  if(!op) return;
+  tCancelEdit(); tRenderProgramasChecklist(op); tRenderTurnosList($('tOpId').value);
+}
+
+function tAutoCalcEgreso() {
+  const v = $('tIngreso').value;
+  if(!v || !/^\d{2}:\d{2}$/.test(v)) return;
+  const [hh,mm] = v.split(':').map(Number);
+  if(hh>23||mm>59) return;
+  const tot = hh*60+mm+360;
+  $('tEgreso').value = String(Math.floor(tot/60)%24).padStart(2,'0')+':'+String(tot%60).padStart(2,'0');
+}
+
+function tShowMsg(t,e){ const el=$('tMsg'); el.textContent=t; el.style.display='block'; el.style.background=e?'#fee2e2':'#d1fae5'; el.style.color=e?'#b91c1c':'#065f46'; }
+function tHideMsg(){ const el=$('tMsg'); el.style.display='none'; el.textContent=''; }
+[tSalaField(), tIniField(), tFinField(), tEstadoField(), tNotasField()].forEach(function(el){ if(el){ const isNotes = el.id === 'tNotas'; const ev = isNotes ? 'input' : 'change'; el.addEventListener(ev, tSyncCurrentProgramDraft); if(!isNotes) el.addEventListener('input', tSyncCurrentProgramDraft); } });
+
+$('modalTurnos').addEventListener('click', e => { if(e.target===$('modalTurnos')) closeTurnosModal(); });
+
+
+
+// ===============================
+// DRAG TO CREATE · TAREAS / SALAS
+// ===============================
+const dragSalaState = {
+  active: false,
+  moved: false,
+  row: null,
+  bars: null,
+  preview: null,
+  startX: 0,
+  sala: '',
+  horaIni: '',
+  horaFin: ''
+};
+
+function pxToTimeSala(px){
+  const mins = (HOUR_START * 60) + Math.round((px / HOUR_WIDTH) * 60);
+  let hh = Math.floor(mins / 60);
+  let mm = mins % 60;
+  if(mm === 60){ hh += 1; mm = 0; }
+  hh = Math.max(0, Math.min(23, hh));
+  mm = Math.max(0, Math.min(59, mm));
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+
+function clearDragSalaPreview(){
+  if(dragSalaState.preview && dragSalaState.preview.parentNode){
+    dragSalaState.preview.parentNode.removeChild(dragSalaState.preview);
+  }
+  dragSalaState.active = false;
+  dragSalaState.moved = false;
+  dragSalaState.row = null;
+  dragSalaState.bars = null;
+  dragSalaState.preview = null;
+  dragSalaState.startX = 0;
+  dragSalaState.sala = '';
+  dragSalaState.horaIni = '';
+  dragSalaState.horaFin = '';
+  document.body.style.userSelect = '';
+}
+
+function fillDragProgramaSelect(){
+  const sel = $('dragProgramaSelect');
+  if(!sel) return;
+  const progs = [...(state.data.programas || [])].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||''));
+  sel.innerHTML = '<option value="">Seleccionar programa</option>' + progs.map(p => `<option value="${escapeHtmlAttr(p.nombre)}">${escapeHtml(p.nombre)}</option>`).join('');
+}
+
+function openDragProgramOverlay(clientX, clientY, sala, horaIni, horaFin){
+  const overlay = $('dragProgramOverlay');
+  const info = $('dragProgramInfo');
+  if(!overlay || !info) return;
+  fillDragProgramaSelect();
+  info.textContent = `${sala} · ${horaIni} a ${horaFin}`;
+  overlay.dataset.sala = sala;
+  overlay.dataset.horaIni = horaIni;
+  overlay.dataset.horaFin = horaFin;
+
+  overlay.classList.add('visible');
+  overlay.style.left = '12px';
+  overlay.style.top = '12px';
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const rect = overlay.getBoundingClientRect();
+  const left = Math.max(12, Math.min(clientX + 12, vw - rect.width - 12));
+  const top = Math.max(12, Math.min(clientY + 12, vh - rect.height - 12));
+  overlay.style.left = left + 'px';
+  overlay.style.top = top + 'px';
+  $('dragProgramaSelect').focus();
+}
+
+function closeDragProgramOverlay(){
+  const overlay = $('dragProgramOverlay');
+  if(!overlay) return;
+  overlay.classList.remove('visible');
+  overlay.dataset.sala = '';
+  overlay.dataset.horaIni = '';
+  overlay.dataset.horaFin = '';
+  if($('dragProgramaSelect')) $('dragProgramaSelect').value = '';
+}
+
+function prepararFormularioTareaDrag(sala, horaIni, horaFin, programa){
+  switchTab('cargarTarea');
+  $('tFecha').value = state.fecha;
+  $('fechaTarea').value = state.fecha;
+  fillSalasSelect(sala);
+  if(tSalaField()) tSalaField().value = sala;
+  fillProgramasSelect();
+  if(programa && $('tPrograma')) $('tPrograma').value = programa;
+  if(tIniField()) tIniField().value = horaIni;
+  if(tFinField()) tFinField().value = horaFin;
+  if(tNotasField()) tNotasField().value = '';
+  showMsgTarea(`Arrastre detectado en ${sala}: ${horaIni} a ${horaFin}. Revisá y guardá.`);
+}
+
+async function guardarDragDirecto(){
+  const overlay = $('dragProgramOverlay');
+  if(!overlay) return;
+  const sala = overlay.dataset.sala || '';
+  const hora_ini = overlay.dataset.horaIni || '';
+  const hora_fin = overlay.dataset.horaFin || '';
+  const programa = $('dragProgramaSelect') ? $('dragProgramaSelect').value || '' : '';
+  const fecha = state.fecha;
+
+  if(!sala || !hora_ini || !hora_fin || !programa){
+    alert('Elegí un programa.');
+    return;
+  }
+
+  const payload = {
+    fecha,
+    sala,
+    programa,
+    hora_ini,
+    hora_fin,
+    notas: '',
+    created_at: firebase.firestore.FieldValue.serverTimestamp(),
+    created_by: currentUser?.email || 'unknown',
+    updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+    updated_by: currentUser?.email || 'unknown'
+  };
+
+  try{
+    await db.collection('tareas_salas').add(payload);
+    closeDragProgramOverlay();
+    await loadData();
+    state.subarea = 'TODAS';
+    document.querySelectorAll('#chipsSubarea .chip').forEach(x=>x.classList.toggle('active', x.dataset.subarea==='TODAS'));
+    switchTab('gantt');
+  }catch(err){
+    alert('Error guardando tarea: ' + (err.message || err));
+  }
+}
+
+function iniciarDragSala(e){
+  if(e.button !== 0) return;
+  const overlay = $('dragProgramOverlay');
+  if(overlay && overlay.classList.contains('visible')) return;
+  if(e.target.closest('.bar')) return;
+
+  const row = e.target.closest('.g-row.tarea-row');
+  if(!row) return;
+
+  const bars = row.querySelector('.bars');
+  if(!bars) return;
+
+  const barsRect = bars.getBoundingClientRect();
+  if(e.clientX < barsRect.left || e.clientX > barsRect.right || e.clientY < barsRect.top || e.clientY > barsRect.bottom){
+    return;
+  }
+
+  const maxX = COLS * HOUR_WIDTH;
+  const slot = getSlotWidth();
+  let startX = Math.max(0, Math.min(e.clientX - barsRect.left, maxX));
+  startX = Math.round(startX / slot) * slot;
+
+  const sala = (row.dataset.sala || '').trim() || (row.querySelector('.name') ? row.querySelector('.name').textContent.trim() : '');
+  const preview = document.createElement('div');
+  preview.className = 'bar tarea-bar';
+  preview.style.background = 'rgba(99,102,241,0.28)';
+  preview.style.border = '2px dashed #6366F1';
+  preview.style.pointerEvents = 'none';
+  preview.style.left = startX + 'px';
+  preview.style.width = '0px';
+  preview.innerHTML = '<span class="drag-preview-label"></span>';
+  bars.appendChild(preview);
+
+  dragSalaState.active = true;
+  dragSalaState.moved = false;
+  dragSalaState.row = row;
+  dragSalaState.bars = bars;
+  dragSalaState.preview = preview;
+  dragSalaState.startX = startX;
+  dragSalaState.sala = sala;
+  document.body.style.userSelect = 'none';
+}
+
+function moverDragSala(e){
+  if(!dragSalaState.active || !dragSalaState.bars || !dragSalaState.preview) return;
+  const slot = getSlotWidth();
+  const barsRect = dragSalaState.bars.getBoundingClientRect();
+  const maxX = COLS * HOUR_WIDTH;
+  let x1 = dragSalaState.startX;
+  let x2 = Math.max(0, Math.min(e.clientX - barsRect.left, maxX));
+
+  x1 = Math.round(x1 / slot) * slot;
+  x2 = Math.round(x2 / slot) * slot;
+  const left = Math.max(0, Math.min(x1, x2));
+  const width = Math.max(0, Math.abs(x2 - x1));
+
+  if(width >= Math.max(4, slot/2)) dragSalaState.moved = true;
+  dragSalaState.preview.style.left = left + 'px';
+  dragSalaState.preview.style.width = width + 'px';
+
+  if(width > 0){
+    const ini = pxToTimeSala(left);
+    const fin = pxToTimeSala(Math.min(left + width, maxX));
+    dragSalaState.preview.innerHTML = `<span class="drag-preview-label">${ini} · ${fin}</span>`;
+  }
+}
+
+function terminarDragSala(e){
+  if(!dragSalaState.active || !dragSalaState.bars) return;
+
+  const slot = getSlotWidth();
+  const barsRect = dragSalaState.bars.getBoundingClientRect();
+  const maxX = COLS * HOUR_WIDTH;
+  let x1 = dragSalaState.startX;
+  let x2 = Math.max(0, Math.min(e.clientX - barsRect.left, maxX));
+
+  x1 = Math.round(x1 / slot) * slot;
+  x2 = Math.round(x2 / slot) * slot;
+  const left = Math.max(0, Math.min(x1, x2));
+  const right = Math.max(0, Math.max(x1, x2));
+  const delta = Math.abs(right - left);
+
+  if(!dragSalaState.moved || delta < Math.max(12, slot)){
+    clearDragSalaPreview();
+    return;
+  }
+
+  const horaIni = pxToTimeSala(left);
+  let horaFin = pxToTimeSala(right);
+  if(horaIni === horaFin){
+    horaFin = pxToTimeSala(Math.min(right + slot, maxX));
+  }
+  const sala = dragSalaState.sala || '';
+  clearDragSalaPreview();
+  openDragProgramOverlay(e.clientX, e.clientY, sala, horaIni, horaFin);
+}
+
+document.addEventListener('mousedown', iniciarDragSala);
+document.addEventListener('mousemove', moverDragSala);
+document.addEventListener('mouseup', terminarDragSala);
+if($('dragCancelarBtn')) $('dragCancelarBtn').onclick = () => { closeDragProgramOverlay(); clearDragSalaPreview(); };
+if($('dragEditarBtn')) $('dragEditarBtn').onclick = () => {
+  const overlay = $('dragProgramOverlay');
+  prepararFormularioTareaDrag((overlay && overlay.dataset.sala) || '', (overlay && overlay.dataset.horaIni) || '', (overlay && overlay.dataset.horaFin) || '', $('dragProgramaSelect') ? $('dragProgramaSelect').value || '' : '');
+  closeDragProgramOverlay();
+};
+if($('dragGuardarBtn')) $('dragGuardarBtn').onclick = guardarDragDirecto;
+
+</script>
+</body>
+</html>

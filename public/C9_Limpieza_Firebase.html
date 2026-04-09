@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C9 · Limpieza Firebase</title>
+  <style>
+    :root {
+      --bg: #f3f5f9; --panel: #ffffff; --line: #d7dde8; --line2: #e8edf5;
+      --text: #162033; --muted: #66748a; --blue: #2764ff; --blue-soft: #ecf2ff;
+      --green: #1fb56a; --yellow: #d29d15; --danger: #cf3c3c;
+      --shadow: 0 8px 18px rgba(17,24,39,.06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Arial, Helvetica, sans-serif; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    .topbar { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 10px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; }
+    .pill { padding: 3px 9px; border-radius: 8px; background: #fff3e0; color: #e65100; font-size: 11px; font-weight: 700; border: 1px solid #ffcc80; }
+    .clock { font-size: 13px; color: var(--blue); font-weight: 700; }
+
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px; }
+    .panel-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+    /* CUOTAS */
+    .quotas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .quota-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .quota-card .label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .quota-card .values { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .quota-card .current { font-size: 22px; font-weight: 800; }
+    .quota-card .limit { font-size: 12px; color: var(--muted); }
+    .quota-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+    .quota-fill { height: 100%; border-radius: 4px; transition: width .6s; background: var(--green); }
+    .quota-fill.warn { background: var(--yellow); }
+    .quota-fill.danger { background: var(--danger); }
+    .quota-note { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+    /* STATS POR COLECCIÓN */
+    .col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+    .col-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .col-card .col-name { font-weight: 700; font-size: 13px; }
+    .col-card .col-count { font-size: 20px; font-weight: 800; color: var(--blue); }
+    .col-card .col-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* LIMPIEZA */
+    .clean-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+    .clean-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .clean-card .cc-title { font-weight: 700; font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .clean-card .cc-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .cc-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cc-row label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .cc-row select, .cc-row input[type=date] { height: 32px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 12px; padding: 0 8px; }
+    .btn { height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s; white-space: nowrap; }
+    .btn:hover { border-color: var(--blue); color: var(--blue); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .btn.danger:hover { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: .55; cursor: wait; }
+    .cc-preview { margin-top: 10px; padding: 8px 10px; background: var(--bg); border-radius: 8px; font-size: 12px; color: var(--muted); min-height: 32px; display: none; }
+    .cc-preview.show { display: block; }
+    .cc-preview strong { color: var(--text); }
+
+    /* LOG */
+    .log-box { margin-top: 12px; max-height: 220px; overflow-y: auto; background: #0d1117; border-radius: 10px; padding: 10px 12px; font-family: monospace; font-size: 12px; color: #c9d1d9; }
+    .log-line { margin: 2px 0; }
+    .log-line.ok { color: #3fb950; }
+    .log-line.err { color: #f85149; }
+    .log-line.info { color: #79c0ff; }
+    .log-line.warn { color: #e3b341; }
+
+    /* LOGIN */
+    .login-overlay { position: fixed; inset: 0; background: linear-gradient(135deg,#0c0f17,#1a2035); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+    .login-box { background: #121726; border: 1px solid #29324b; border-radius: 16px; padding: 36px; width: 90%; max-width: 360px; text-align: center; }
+    .login-box .login-logo { font-size: 22px; font-weight: 800; color: #4f8eff; margin-bottom: 4px; }
+    .login-box .login-area { font-size: 12px; color: #6c7aa8; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 2px; }
+    .login-box input { width: 100%; padding: 12px 14px; border: 1px solid #29324b; border-radius: 8px; background: #0c0f17; color: #cfd8f6; font-size: 14px; margin-bottom: 10px; outline: none; }
+    .login-box input:focus { border-color: #4f8eff; }
+    .login-box .btn-login { width: 100%; padding: 13px; background: #4f8eff; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .login-box .login-err { color: #ff6b6b; font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+
+    .separator { height: 1px; background: var(--line); margin: 16px 0; }
+    .refresh-hint { font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 700px) {
+      .quotas-grid { grid-template-columns: 1fr; }
+      .clean-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">C9</div>
+    <div class="login-area">Limpieza · Firebase</div>
+    <input type="email" id="loginEmail" placeholder="Email" onkeydown="if(event.key==='Enter') doLogin()" />
+    <input type="password" id="loginPass" placeholder="Contraseña" onkeydown="if(event.key==='Enter') doLogin()" />
+    <button class="btn-login" onclick="doLogin()">INGRESAR</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      🗄️ C9 · LIMPIEZA FIREBASE
+      <span class="pill">🔥 operaciones-746b5</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span id="userDisplay" style="font-size:12px;color:var(--muted)"></span>
+      <button class="btn primary" onclick="recargarTodo()">🔄 ACTUALIZAR TODO</button>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- CUOTAS DIARIAS -->
+  <div class="panel">
+    <div class="panel-title">📊 Cuotas diarias (plan Spark gratuito)</div>
+    <div class="quotas-grid">
+      <div class="quota-card" id="qcLecturas">
+        <div class="label">Lecturas</div>
+        <div class="values">
+          <div class="current" id="qvLecturas">—</div>
+          <div class="limit">/ 50.000 por día</div>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="qbLecturas" style="width:0%"></div></div>
+        <div class="quota-note" id="qnLecturas">Se resetea a medianoche (hora Pacífico ~4am ARG)</div>
+      </div>
+      <div class="quota-card" id="qcEscrituras">
+        <div class="label">Escrituras</div>
+        <div class="values">
+          <div class="current" id="qvEscrituras">—</div>
+          <div class="limit">/ 20.000 por día</div>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="qbEscrituras" style="width:0%"></div></div>
+        <div class="quota-note">Se resetea a medianoche (hora Pacífico ~4am ARG)</div>
+      </div>
+      <div class="quota-card" id="qcStorage">
+        <div class="label">Almacenamiento total</div>
+        <div class="values">
+          <div class="current" id="qvStorage">—</div>
+          <div class="limit">/ 1 GB</div>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="qbStorage" style="width:0%"></div></div>
+        <div class="quota-note">No se resetea — se libera borrando docs</div>
+      </div>
+    </div>
+    <div class="separator"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--muted)">⚠️ Firestore no expone las lecturas/escrituras via SDK. Para el conteo exacto del día usá:</span>
+      <a href="https://console.firebase.google.com/project/operaciones-746b5/firestore/usage" target="_blank" class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;height:32px">🔗 Ver en Firebase Console</a>
+    </div>
+  </div>
+
+  <!-- DOCUMENTOS POR COLECCIÓN -->
+  <div class="panel">
+    <div class="panel-title">📁 Documentos por colección <span class="refresh-hint" id="statsTs"></span></div>
+    <div class="col-grid" id="colGrid">
+      <div style="color:var(--muted);font-size:13px;grid-column:1/-1">Cargando...</div>
+    </div>
+    <div class="separator"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div style="font-size:12px;color:var(--muted)">Total documentos: <strong id="totalDocs">—</strong></div>
+      <div style="font-size:12px;color:var(--muted)">Estimado de storage: <strong id="estimStorage">—</strong> <span style="font-weight:400">(aprox. 1KB/doc)</span></div>
+    </div>
+  </div>
+
+  <!-- HERRAMIENTAS DE LIMPIEZA -->
+  <div class="panel">
+    <div class="panel-title">🗑️ Limpieza de datos viejos</div>
+    <div class="clean-grid">
+
+      <!-- turnos -->
+      <div class="clean-card">
+        <div class="cc-title">📝 Turnos <span class="badge badge-blue" id="badgeTurnos">…</span></div>
+        <div class="cc-desc">Turnos de operadores guardados por día. Son los que más se acumulan. Podés borrar los anteriores a una fecha.</div>
+        <div class="cc-row">
+          <label>Borrar anteriores a</label>
+          <input type="date" id="fechaTurnos" />
+        </div>
+        <div class="cc-preview" id="prevTurnos"></div>
+        <div class="cc-row" style="margin-top:10px;gap:6px">
+          <button class="btn" onclick="previewLimpiar('turnos','fechaTurnos','prevTurnos','badgeTurnos')">🔍 PREVISUALIZAR</button>
+          <button class="btn danger" id="btnLimpTurnos" onclick="limpiar('turnos','fechaTurnos','badgeTurnos','prevTurnos')" disabled>🗑️ BORRAR</button>
+        </div>
+      </div>
+
+      <!-- tareas_salas -->
+      <div class="clean-card">
+        <div class="cc-title">📋 Tareas Salas <span class="badge badge-blue" id="badgeTareasSalas">…</span></div>
+        <div class="cc-desc">Asignaciones de programas a salas/controles por día. Se acumula junto con los turnos.</div>
+        <div class="cc-row">
+          <label>Borrar anteriores a</label>
+          <input type="date" id="fechaTareasSalas" />
+        </div>
+        <div class="cc-preview" id="prevTareasSalas"></div>
+        <div class="cc-row" style="margin-top:10px;gap:6px">
+          <button class="btn" onclick="previewLimpiar('tareas_salas','fechaTareasSalas','prevTareasSalas','badgeTareasSalas')">🔍 PREVISUALIZAR</button>
+          <button class="btn danger" id="btnLimpTareasSalas" onclick="limpiar('tareas_salas','fechaTareasSalas','badgeTareasSalas','prevTareasSalas')" disabled>🗑️ BORRAR</button>
+        </div>
+      </div>
+
+      <!-- estudios_diario -->
+      <div class="clean-card">
+        <div class="cc-title">🏢 Estudios Diario <span class="badge badge-blue" id="badgeEstudios">…</span></div>
+        <div class="cc-desc">Registro diario enviado desde el panel de Estudios. Se puede limpiar sin problema.</div>
+        <div class="cc-row">
+          <label>Borrar anteriores a</label>
+          <input type="date" id="fechaEstudios" />
+        </div>
+        <div class="cc-preview" id="prevEstudios"></div>
+        <div class="cc-row" style="margin-top:10px;gap:6px">
+          <button class="btn" onclick="previewLimpiar('estudios_diario','fechaEstudios','prevEstudios','badgeEstudios')">🔍 PREVISUALIZAR</button>
+          <button class="btn danger" id="btnLimpEstudios" onclick="limpiar('estudios_diario','fechaEstudios','badgeEstudios','prevEstudios')" disabled>🗑️ BORRAR</button>
+        </div>
+      </div>
+
+      <!-- logs -->
+      <div class="clean-card">
+        <div class="cc-title">📜 Logs <span class="badge badge-blue" id="badgeLogs">…</span></div>
+        <div class="cc-desc">Registro de auditoría de acciones del sistema. Podés conservar los últimos 30 días y borrar el resto.</div>
+        <div class="cc-row">
+          <label>Borrar anteriores a</label>
+          <input type="date" id="fechaLogs" />
+        </div>
+        <div class="cc-preview" id="prevLogs"></div>
+        <div class="cc-row" style="margin-top:10px;gap:6px">
+          <button class="btn" onclick="previewLimpiar('logs','fechaLogs','prevLogs','badgeLogs')">🔍 PREVISUALIZAR</button>
+          <button class="btn danger" id="btnLimpLogs" onclick="limpiar('logs','fechaLogs','badgeLogs','prevLogs')" disabled>🗑️ BORRAR</button>
+        </div>
+      </div>
+
+      <!-- ausencias (no borrar) -->
+      <div class="clean-card" style="border-color:#bde7cc;background:#f0fdf4">
+        <div class="cc-title">✅ Colecciones permanentes</div>
+        <div class="cc-desc" style="color:#137246">
+          <strong>operadores</strong>, <strong>programas</strong>, <strong>salas</strong> y <strong>ausencias</strong> son colecciones de configuración. <br><br>
+          No se deben limpiar — tienen pocos documentos y raramente cambian.
+        </div>
+      </div>
+
+      <!-- limpieza masiva -->
+      <div class="clean-card" style="border-color:#fca5a5;background:#fff5f5">
+        <div class="cc-title" style="color:#b91c1c">⚡ Limpieza rápida — 30 días</div>
+        <div class="cc-desc">Borra <strong>turnos</strong>, <strong>tareas_salas</strong> y <strong>estudios_diario</strong> anteriores a 30 días de hoy en una sola operación.</div>
+        <div class="cc-preview" id="prevMasiva"></div>
+        <div class="cc-row" style="margin-top:10px">
+          <button class="btn" onclick="previewMasiva()">🔍 PREVISUALIZAR</button>
+          <button class="btn danger" id="btnMasiva" onclick="limpiezaMasiva()" disabled>⚡ BORRAR TODO (–30d)</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LOG DE OPERACIONES -->
+  <div class="panel">
+    <div class="panel-title">🖥️ Log de operaciones de esta sesión</div>
+    <div class="log-box" id="logBox">
+      <div class="log-line info">Panel listo. Esperando login...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain: "operaciones-746b5.firebaseapp.com",
+  projectId: "operaciones-746b5",
+  storageBucket: "operaciones-746b5.firebasestorage.app",
+  messagingSenderId: "259817619945",
+  appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// ── CONTADORES DE SESIÓN ──
+let statsSessionActual = {
+  lecturas: 0,
+  escrituras: 0,
+  borrados: 0
+};
+
+function actualizarStatsUI() {
+  document.getElementById('qvLecturas').textContent = 
+    fmtNum(statsSessionActual.lecturas) + ' (esta sesión)';
+  document.getElementById('qvEscrituras').textContent = 
+    fmtNum(statsSessionActual.escrituras) + ' (esta sesión)';
+  fillBar('qbLecturas', 'qcLecturas', statsSessionActual.lecturas, 50000);
+  fillBar('qbEscrituras', 'qcEscrituras', statsSessionActual.escrituras, 20000);
+}
+
+const ALLOWED_EMAILS = ['admin.jt@canal9.com'];
+
+// ── RELOJ ──
+function setClock(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-AR',{hour12:false}); }
+setInterval(setClock, 1000); setClock();
+
+// ── LOGIN ──
+auth.onAuthStateChanged(user => {
+  if (user && ALLOWED_EMAILS.includes(user.email)) {
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('userDisplay').textContent = '👤 ' + user.email;
+    log('Login OK: ' + user.email, 'ok');
+    // Poner fechas por defecto (hace 30 días)
+    const hace30 = diasAtras(30);
+    ['fechaTurnos','fechaTareasSalas','fechaEstudios','fechaLogs'].forEach(id => {
+      document.getElementById(id).value = hace30;
+    });
+    recargarTodo();
+  } else if (user) {
+    auth.signOut();
+    document.getElementById('loginErr').textContent = 'Sin acceso. Solo admin.jt@canal9.com';
+  } else {
+    document.getElementById('loginOverlay').style.display = 'flex';
+  }
+});
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const err   = document.getElementById('loginErr');
+  if (!email || !pass) { err.textContent = 'Completá email y contraseña.'; return; }
+  err.textContent = 'Ingresando...';
+  auth.signInWithEmailAndPassword(email, pass).catch(() => { err.textContent = 'Email o contraseña incorrectos.'; });
+}
+
+// ── HELPERS ──
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function diasAtras(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function log(msg, tipo='info') {
+  const box = document.getElementById('logBox');
+  const ts = new Date().toLocaleTimeString('es-AR',{hour12:false});
+  const div = document.createElement('div');
+  div.className = 'log-line ' + tipo;
+  div.textContent = `[${ts}] ${msg}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function fmtNum(n) { return n.toLocaleString('es-AR'); }
+function pct(v, max) { return Math.min(100, Math.round(v / max * 100)); }
+function fillBar(barId, cardId, value, max) {
+  const p = pct(value, max);
+  const fill = document.getElementById(barId);
+  fill.style.width = p + '%';
+  fill.className = 'quota-fill' + (p >= 90 ? ' danger' : p >= 70 ? ' warn' : '');
+}
+
+// ── COLECCIONES A MONITOREAR ──
+const COLECCIONES = [
+  { id: 'turnos',          label: 'Turnos',          icon: '📝', tieneFecha: true  },
+  { id: 'tareas_salas',    label: 'Tareas Salas',    icon: '📋', tieneFecha: true  },
+  { id: 'estudios_diario', label: 'Estudios Diario', icon: '🏢', tieneFecha: true  },
+  { id: 'logs',            label: 'Logs',            icon: '📜', tieneFecha: true  },
+  { id: 'operadores',      label: 'Operadores',      icon: '👤', tieneFecha: false },
+  { id: 'programas',       label: 'Programas',       icon: '📺', tieneFecha: false },
+  { id: 'salas',           label: 'Salas',           icon: '🏠', tieneFecha: false },
+  { id: 'ausencias',       label: 'Ausencias',       icon: '🏖️', tieneFecha: false },
+];
+
+const conteos = {};
+
+async function recargarTodo() {
+  log('Contando documentos en todas las colecciones...', 'info');
+  document.getElementById('colGrid').innerHTML = '<div style="color:var(--muted);font-size:13px;grid-column:1/-1">Contando...</div>';
+  let total = 0;
+
+  const results = await Promise.allSettled(
+    COLECCIONES.map(async col => {
+      const snap = await db.collection(col.id).get();
+      statsSessionActual.lecturas += 1; // Contar cada query
+      conteos[col.id] = snap.size;
+      total += snap.size;
+      return { ...col, count: snap.size };
+    })
+  );
+
+  const cols = results
+    .filter(r => r.status === 'fulfilled')
+    .map(r => r.value);
+
+  // Actualizar badges de limpieza
+  ['turnos','tareas_salas','estudios_diario','logs'].forEach(id => {
+    const badge = document.getElementById('badge' + id.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(''));
+    // mapeo manual de IDs a badge IDs
+  });
+  const badgeMap = {
+    'turnos': 'badgeTurnos',
+    'tareas_salas': 'badgeTareasSalas',
+    'estudios_diario': 'badgeEstudios',
+    'logs': 'badgeLogs',
+  };
+  Object.entries(badgeMap).forEach(([colId, badgeId]) => {
+    const el = document.getElementById(badgeId);
+    if (el && conteos[colId] !== undefined) el.textContent = fmtNum(conteos[colId]);
+  });
+
+  // Render tarjetas
+  document.getElementById('colGrid').innerHTML = cols.map(col => `
+    <div class="col-card">
+      <div>
+        <div class="col-name">${col.icon} ${col.label}</div>
+        <div class="col-sub">${col.tieneFecha ? 'Acumula por fecha' : 'Config. permanente'}</div>
+      </div>
+      <div>
+        <div class="col-count">${fmtNum(col.count)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('totalDocs').textContent = fmtNum(total);
+  document.getElementById('estimStorage').textContent = total >= 1000
+    ? (total / 1000).toFixed(1) + ' MB'
+    : total + ' KB';
+
+  const ts = new Date().toLocaleTimeString('es-AR',{hour12:false});
+  document.getElementById('statsTs').textContent = '· actualizado ' + ts;
+
+  // Actualizar UI de stats con contadores de sesión
+  actualizarStatsUI();
+  
+  document.getElementById('qvStorage').textContent = total >= 1000 ? (total/1000).toFixed(1)+' MB est.' : total+' KB est.';
+  fillBar('qbStorage', 'qcStorage', total / 1000, 1000); // 1MB por cada 1000 docs aprox
+
+  log(`Conteo completo: ${fmtNum(total)} documentos totales.`, 'ok');
+}
+
+// ── PREVISUALIZAR LIMPIEZA ──
+async function previewLimpiar(colId, fechaInputId, prevId, badgeId) {
+  const fecha = document.getElementById(fechaInputId).value;
+  if (!fecha) { alert('Seleccioná una fecha.'); return; }
+  log(`Previsualizando: ${colId} anteriores a ${fecha}...`, 'info');
+  const prevEl = document.getElementById(prevId);
+  prevEl.className = 'cc-preview show';
+  prevEl.innerHTML = 'Contando...';
+
+  try {
+    const snap = await db.collection(colId).where('fecha', '<', fecha).get();
+    statsSessionActual.lecturas += 1; // Contar lectura
+    const n = snap.size;
+    document.getElementById(badgeId).textContent = fmtNum(conteos[colId] || '?');
+    prevEl.innerHTML = n > 0
+      ? `<strong>${fmtNum(n)} documentos</strong> anteriores a <strong>${fecha}</strong> encontrados. ¿Confirmar eliminación?`
+      : `<strong>Sin documentos</strong> anteriores a <strong>${fecha}</strong>. Nada para borrar.`;
+    // Habilitar botón solo si hay docs
+    const btnId = 'btnLimp' + colId.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join('');
+    const btn = document.getElementById(btnId);
+    if (btn) btn.disabled = (n === 0);
+    log(`Previsualización: ${fmtNum(n)} docs encontrados en ${colId}.`, n > 0 ? 'warn' : 'ok');
+  } catch(e) {
+    prevEl.innerHTML = 'Error: ' + e.message;
+    log('Error en previsualización: ' + e.message, 'err');
+  }
+}
+
+// IDs de botones por colección
+const btnIds = {
+  'turnos':          'btnLimpTurnos',
+  'tareas_salas':    'btnLimpTareasSalas',
+  'estudios_diario': 'btnLimpEstudios',
+  'logs':            'btnLimpLogs',
+};
+
+// ── EJECUTAR LIMPIEZA ──
+async function limpiar(colId, fechaInputId, badgeId, prevId) {
+  const fecha = document.getElementById(fechaInputId).value;
+  if (!fecha) { alert('Seleccioná una fecha.'); return; }
+  if (!confirm(`¿Borrar DEFINITIVAMENTE los documentos de "${colId}" anteriores a ${fecha}?\n\nEsta acción no se puede deshacer.`)) return;
+
+  const btnId = btnIds[colId];
+  const btn = document.getElementById(btnId);
+  if (btn) btn.disabled = true;
+  log(`Iniciando borrado: ${colId} < ${fecha}...`, 'warn');
+
+  try {
+    const snap = await db.collection(colId).where('fecha', '<', fecha).get();
+    statsSessionActual.lecturas += 1; // Contar lectura del query
+    if (snap.empty) { log('Nada que borrar.', 'ok'); return; }
+
+    let borrados = 0;
+    // Borrar en lotes de 400
+    const docs = snap.docs;
+    for (let i = 0; i < docs.length; i += 400) {
+      const batch = db.batch();
+      const lote = docs.slice(i, i + 400);
+      lote.forEach(d => { batch.delete(d.ref); borrados++; });
+      await batch.commit();
+      statsSessionActual.escrituras += lote.length; // Contar escrituras (deletes)
+      statsSessionActual.borrados += lote.length;
+      actualizarStatsUI(); // Actualizar UI en tiempo real
+      log(`  Lote ${Math.floor(i/400)+1}: ${Math.min(i+400, docs.length)} / ${docs.length} borrados...`, 'info');
+    }
+
+    log(`✅ ${fmtNum(borrados)} documentos eliminados de ${colId}.`, 'ok');
+    document.getElementById(prevId).innerHTML = `<strong style="color:#065f46">✅ ${fmtNum(borrados)} documentos eliminados.</strong>`;
+    await recargarTodo();
+  } catch(e) {
+    log('Error en borrado: ' + e.message, 'err');
+    alert('Error: ' + e.message);
+  }
+}
+
+// ── PREVISUALIZAR MASIVA ──
+async function previewMasiva() {
+  const fecha = diasAtras(30);
+  log(`Previsualizando limpieza masiva: docs anteriores a ${fecha}...`, 'info');
+  const prevEl = document.getElementById('prevMasiva');
+  prevEl.className = 'cc-preview show';
+  prevEl.innerHTML = 'Contando...';
+
+  try {
+    const [t, ts, e] = await Promise.all([
+      db.collection('turnos').where('fecha', '<', fecha).get(),
+      db.collection('tareas_salas').where('fecha', '<', fecha).get(),
+      db.collection('estudios_diario').where('fecha', '<', fecha).get(),
+    ]);
+    statsSessionActual.lecturas += 3; // Contar 3 queries
+    const total = t.size + ts.size + e.size;
+    prevEl.innerHTML = `Encontré <strong>${fmtNum(total)} documentos</strong> anteriores a <strong>${fecha}</strong>:
+      turnos (${fmtNum(t.size)}), tareas_salas (${fmtNum(ts.size)}), estudios_diario (${fmtNum(e.size)}).`;
+    document.getElementById('btnMasiva').disabled = (total === 0);
+    log(`Masiva preview: ${fmtNum(total)} docs totales.`, total > 0 ? 'warn' : 'ok');
+  } catch(e) {
+    prevEl.innerHTML = 'Error: ' + e.message;
+    log('Error: ' + e.message, 'err');
+  }
+}
+
+// ── LIMPIEZA MASIVA ──
+async function limpiezaMasiva() {
+  const fecha = diasAtras(30);
+  if (!confirm(`¿Borrar TODOS los documentos de turnos, tareas_salas y estudios_diario anteriores a ${fecha}?\n\nEsta acción no se puede deshacer.`)) return;
+
+  const btn = document.getElementById('btnMasiva');
+  btn.disabled = true;
+  log(`⚡ Limpieza masiva iniciada. Fecha corte: ${fecha}`, 'warn');
+
+  try {
+    for (const colId of ['turnos', 'tareas_salas', 'estudios_diario']) {
+      const snap = await db.collection(colId).where('fecha', '<', fecha).get();
+      statsSessionActual.lecturas += 1; // Contar cada lectura
+      if (snap.empty) { log(`  ${colId}: sin docs que borrar.`, 'ok'); continue; }
+      const docs = snap.docs;
+      let b = 0;
+      for (let i = 0; i < docs.length; i += 400) {
+        const batch = db.batch();
+        const lote = docs.slice(i, i + 400);
+        lote.forEach(d => { batch.delete(d.ref); b++; });
+        await batch.commit();
+        statsSessionActual.escrituras += lote.length; // Contar escrituras
+        statsSessionActual.borrados += lote.length;
+        actualizarStatsUI(); // Actualizar UI en tiempo real
+      }
+      log(`  ✅ ${colId}: ${fmtNum(b)} docs eliminados.`, 'ok');
+    }
+    log('⚡ Limpieza masiva completada.', 'ok');
+    document.getElementById('prevMasiva').innerHTML = '<strong style="color:#065f46">✅ Limpieza masiva completada.</strong>';
+    await recargarTodo();
+  } catch(e) {
+    log('Error en limpieza masiva: ' + e.message, 'err');
+    alert('Error: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>

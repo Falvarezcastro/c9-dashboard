@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C9 · Admin Firebase</title>
+  <style>
+    :root { --bg:#f5f7fa; --panel:#ffffff; --blue:#2764ff; --blue-soft:#ecf2ff; --green:#10b981; --red:#ef4444; --text:#1e293b; --muted:#64748b; --line:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .header { background:linear-gradient(135deg,#1e3a8a,#3b82f6); color:white; padding:20px; }
+    .header h1 { margin:0 0 5px; font-size:24px; display:flex; align-items:center; gap:12px; }
+    .header p { margin:0; opacity:.8; font-size:14px; }
+    .badge { background:#fff3e0; color:#e65100; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+    .container { max-width:1400px; margin:0 auto; padding:20px; }
+    .user-bar { background:var(--panel); border-radius:12px; padding:12px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    .user-bar .user { font-weight:600; color:var(--blue); }
+    .user-bar button { background:var(--red); color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+    .tab { padding:12px 20px; background:var(--panel); border:2px solid var(--line); border-radius:10px; cursor:pointer; font-weight:600; }
+    .tab.active { background:var(--blue); color:white; border-color:var(--blue); }
+    .tab .count { background:rgba(0,0,0,.1); padding:2px 8px; border-radius:10px; font-size:12px; margin-left:8px; }
+    .tab.active .count { background:rgba(255,255,255,.3); }
+    .panel { background:var(--panel); border-radius:16px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,.06); margin-bottom:20px; }
+    .panel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:16px; border-bottom:2px solid var(--line); flex-wrap:wrap; gap:10px; }
+    .panel-header h2 { margin:0; font-size:18px; }
+    .panel-header .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn { padding:10px 18px; border-radius:10px; border:none; font-weight:600; cursor:pointer; font-size:14px; }
+    .btn-primary { background:var(--blue); color:white; }
+    .btn-danger { background:var(--red); color:white; }
+    .btn-outline { background:white; border:2px solid var(--line); color:var(--text); }
+    .search-box { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+    .search-box input,.search-box select { padding:12px 16px; border:2px solid var(--line); border-radius:10px; font-size:14px; }
+    .search-box input { flex:1; min-width:200px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:500px; }
+    th { text-align:left; padding:14px 12px; background:var(--bg); font-size:12px; text-transform:uppercase; color:var(--muted); font-weight:700; border-bottom:2px solid var(--line); }
+    td { padding:14px 12px; border-bottom:1px solid var(--line); font-size:14px; }
+    tr:hover { background:var(--blue-soft); }
+    .tag { display:inline-block; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; }
+    .tag-tape { background:#dbeafe; color:#1e40af; }
+    .tag-camaras { background:#fce7f3; color:#be185d; }
+    .tag-sonido { background:#d1fae5; color:#065f46; }
+    .tag-iluminacion { background:#fef3c7; color:#92400e; }
+    .tag-video { background:#e0e7ff; color:#3730a3; }
+    .tag-panol { background:#ffedd5; color:#9a3412; }
+    .tag-exteriores { background:#dcfce7; color:#14532d; }
+    .tag-active { background:#d1fae5; color:#065f46; }
+    .tag-inactive { background:#fee2e2; color:#991b1b; }
+    .tag-ausencia { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+    /* ── VACACIONES ── */
+    .vac-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+    .vac-año-label { font-size:20px; font-weight:700; color:var(--blue); min-width:55px; text-align:center; }
+    .vac-leyenda { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-left:auto; }
+    .vac-leyenda-item { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); font-weight:600; }
+    .vac-dot { width:12px; height:12px; border-radius:3px; display:inline-block; flex-shrink:0; }
+    .vac-gantt-wrap { overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .vac-area-btn { background:#fff; border:2px solid var(--line); color:var(--text); font-weight:700; transition:all .15s; }
+    .vac-area-btn:hover { border-color:var(--blue); color:var(--blue); background:#eff6ff; }
+    .vac-area-btn.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+    .vac-gantt { font-size:12px; }
+    .vac-head-mes { display:grid; position:sticky; top:0; z-index:6; background:#f8fafc; border-bottom:1px solid var(--line); }
+    .vac-head-mes > div { padding:5px 3px; font-size:9px; font-weight:700; color:var(--blue); text-align:center; border-right:1px solid #e2e8f0; text-transform:uppercase; }
+    .vac-head-dias { display:grid; position:sticky; top:27px; z-index:5; background:#f8fafc; border-bottom:2px solid var(--line); }
+    .vac-head-dias > div { padding:3px 1px; font-size:8px; font-weight:600; color:var(--muted); text-align:center; border-right:1px solid #e2e8f0; }
+    .vac-subarea-hdr { background:var(--blue); color:#fff; font-size:10px; font-weight:700; padding:4px 10px; letter-spacing:.07em; text-transform:uppercase; }
+    .vac-row { display:grid; border-bottom:1px solid #f1f5f9; min-height:32px; }
+    .vac-row:hover { background:#f8fafc; }
+    .vac-nombre { position:sticky; left:0; z-index:2; background:#fff; font-size:12px; font-weight:600; color:var(--text); display:flex; align-items:center; padding:0 8px; border-right:2px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; transition:background .15s; }
+    .vac-nombre:hover { background:#eff6ff; color:var(--blue); }
+    .vac-cell { border-right:1px solid #f1f5f9; min-height:32px; }
+    .vac-cell.dom { background:rgba(239,68,68,.04); }
+    .vac-cell.sab { background:rgba(234,179,8,.04); }
+    .vac-bar-wrap { position:relative; padding:4px 2px; }
+    .vac-bar { position:absolute; inset:3px 1px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff; overflow:hidden; white-space:nowrap; cursor:pointer; }
+    /* Modal vacaciones */
+    .vac-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; }
+    .vac-modal-overlay.show { display:flex; }
+    .vac-modal { background:#fff; border-radius:16px; padding:24px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .vac-modal h3 { margin:0 0 16px; font-size:18px; }
+    .vac-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+    .vac-form-grid .full { grid-column:span 2; }
+    .vac-form-grid label { display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:5px; }
+    .vac-form-grid input, .vac-form-grid select { width:100%; padding:10px 12px; border:2px solid var(--line); border-radius:8px; font-size:14px; }
+    .vac-periodos-list { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
+    .vac-periodo-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; background:#f8fafc; margin-bottom:6px; font-size:13px; }
+    .vac-periodo-badge { padding:3px 8px; border-radius:5px; font-size:11px; font-weight:700; color:#fff; white-space:nowrap; }
+    .vac-periodo-item .dias { color:var(--muted); font-size:11px; }
+    .vac-periodo-item .notas { color:var(--muted); font-size:11px; font-style:italic; }
+    .vac-periodo-item .acciones { margin-left:auto; display:flex; gap:5px; }
+    .actions-cell { display:flex; gap:6px; }
+    .btn-sm { padding:6px 12px; font-size:12px; border-radius:6px; }
+    .empty { text-align:center; padding:40px; color:var(--muted); }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; margin-bottom:20px; }
+    .stat-card { background:var(--panel); border-radius:12px; padding:20px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+    .stat-card .value { font-size:32px; font-weight:700; color:var(--blue); }
+    .stat-card .label { font-size:12px; color:var(--muted); margin-top:4px; text-transform:uppercase; }
+    .modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:1000; }
+    .modal-overlay.show { display:flex; }
+    .modal { background:white; border-radius:16px; padding:24px; width:90%; max-width:500px; max-height:90vh; overflow-y:auto; }
+    .modal h3 { margin:0 0 20px; }
+    .modal .form-group { margin-bottom:16px; }
+    .modal label { display:block; margin-bottom:6px; font-weight:600; font-size:14px; }
+    .modal input,.modal select,.modal textarea { width:100%; padding:12px; border:2px solid var(--line); border-radius:10px; font-size:14px; }
+    .modal textarea { height:80px; resize:vertical; }
+    .modal-actions { display:flex; gap:10px; margin-top:24px; }
+    .modal-actions .btn { flex:1; }
+    .login-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:linear-gradient(135deg,#1e3a8a,#3b82f6); display:flex; align-items:center; justify-content:center; z-index:2000; }
+    .login-box { background:white; border-radius:20px; padding:40px; width:90%; max-width:400px; text-align:center; }
+    .login-box h2 { margin:0 0 8px; }
+    .login-box p { color:var(--muted); margin:0 0 24px; }
+    .login-box input { width:100%; padding:14px; border:2px solid var(--line); border-radius:10px; margin-bottom:12px; font-size:16px; }
+    .login-box .btn { width:100%; padding:14px; font-size:16px; }
+    .login-error { color:var(--red); font-size:14px; margin-top:12px; }
+    .hidden { display:none !important; }
+    .aus-chip { display:inline-flex; align-items:center; gap:6px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; color:#334155; }
+    .aus-order { color:#94a3b8; font-size:11px; font-weight:700; min-width:24px; }
+  </style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>🔐 Admin Firebase</h2>
+    <p>Canal 9 · Operaciones</p>
+    <input type="email" id="loginEmail" placeholder="Email">
+    <input type="password" id="loginPass" placeholder="Contraseña" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn btn-primary" onclick="doLogin()">INGRESAR</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<div class="header">
+  <h1><span>C9</span> · <span>Admin Firebase</span> <span class="badge">🔥 FIREBASE</span></h1>
+  <p>Gestión de datos · Operaciones Canal 9</p>
+</div>
+
+<div class="container">
+  <div class="user-bar">
+    <div>Conectado como: <span class="user" id="userEmail">-</span></div>
+    <button onclick="doLogout()">Cerrar sesión</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="value" id="statOps">-</div><div class="label">Operadores</div></div>
+    <div class="stat-card"><div class="value" id="statProgs">-</div><div class="label">Programas</div></div>
+    <div class="stat-card"><div class="value" id="statSalas">-</div><div class="label">Salas</div></div>
+    <div class="stat-card"><div class="value" id="statAus">-</div><div class="label">Tipos ausencia</div></div>
+    <div class="stat-card"><div class="value" id="statTurnos">-</div><div class="label">Turnos hoy</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="operadores">👤 Operadores <span class="count" id="countOps">0</span></button>
+    <button class="tab" data-tab="programas">📺 Programas <span class="count" id="countProgs">0</span></button>
+    <button class="tab" data-tab="salas">🚪 Salas <span class="count" id="countSalas">0</span></button>
+    <button class="tab" data-tab="ausencias">🏥 Tipos de ausencia <span class="count" id="countAus">0</span></button>
+    <button class="tab" data-tab="turnos">📋 Turnos <span class="count" id="countTurnos">0</span></button>
+    <button class="tab" data-tab="vacaciones">📋 Licencias</button>
+  </div>
+
+  <!-- OPERADORES -->
+  <div class="panel" id="panel-operadores">
+    <div class="panel-header">
+      <h2>👤 Operadores</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="showAddOperador()">+ Agregar</button>
+        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchOps" placeholder="Buscar por nombre..." oninput="renderOperadores()">
+      <select id="filterArea" onchange="renderOperadores()">
+        <option value="">Todas las áreas</option>
+        <option value="TAPE">TAPE</option>
+        <option value="CAMARAS">CAMARAS</option>
+        <option value="SONIDO">SONIDO</option>
+        <option value="ILUMINACION">ILUMINACIÓN</option>
+        <option value="VIDEO">VIDEO</option>
+        <option value="PAÑOL">PAÑOL</option>
+        <option value="EXTERIORES">EXTERIORES</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Legajo</th><th>Nombre (alias)</th><th>Nombre y apellido</th><th>Área</th><th>Subárea</th><th>Teléfono</th><th>Email</th><th>Activo</th><th>Acciones</th></tr></thead>
+      <tbody id="tbodyOps"></tbody></table>
+    </div>
+  </div>
+
+  <!-- PROGRAMAS -->
+  <div class="panel hidden" id="panel-programas">
+    <div class="panel-header">
+      <h2>📺 Programas</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="showAddPrograma()">+ Agregar</button>
+        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchProgs" placeholder="Buscar programa..." oninput="renderProgramas()">
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Nombre</th><th>Estudio base</th><th>Control base</th><th>Horario base</th><th>Acciones</th></tr></thead>
+      <tbody id="tbodyProgs"></tbody></table>
+    </div>
+  </div>
+
+  <!-- SALAS -->
+  <div class="panel hidden" id="panel-salas">
+    <div class="panel-header">
+      <h2>🚪 Salas / Controles</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="showAddSala()">+ Agregar</button>
+        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Nombre</th><th>Área</th><th>Acciones</th></tr></thead>
+      <tbody id="tbodySalas"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TIPOS DE AUSENCIA -->
+  <div class="panel hidden" id="panel-ausencias">
+    <div class="panel-header">
+      <h2>🏥 Tipos de ausencia</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="showAddAusencia()">+ Agregar</button>
+        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 16px">
+      Estos tipos se usan en todos los Gantt de área al cargar un turno como "Ausente". El orden determina cómo aparecen en el selector.
+    </p>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>Nombre</th><th>Activo</th><th>Acciones</th></tr></thead>
+      <tbody id="tbodyAus"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TURNOS -->
+  <div class="panel hidden" id="panel-turnos">
+    <div class="panel-header">
+      <h2>📋 Turnos</h2>
+      <div class="actions">
+        <input type="date" id="fechaTurnos" onchange="loadTurnos()">
+        <button class="btn btn-outline" onclick="loadTurnos()">🔄 Refrescar</button>
+        <button class="btn btn-danger" onclick="borrarTurnosDelDia()">🗑️ Borrar todos</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <select id="filterAreaTurnos" onchange="renderTurnos()">
+        <option value="">Todas las áreas</option>
+        <option value="TAPE">TAPE</option>
+        <option value="CAMARAS">CAMARAS</option>
+        <option value="SONIDO">SONIDO</option>
+        <option value="ILUMINACION">ILUMINACIÓN</option>
+        <option value="VIDEO">VIDEO</option>
+        <option value="PAÑOL">PAÑOL</option>
+        <option value="EXTERIORES">EXTERIORES</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Operador</th><th>Área</th><th>Programa / Ausencia</th><th>Estudio</th><th>Horario</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="tbodyTurnos"></tbody></table>
+    </div>
+  </div>
+</div>
+
+  <!-- VACACIONES -->
+  <div class="panel hidden" id="panel-vacaciones">
+    <div class="panel-header">
+      <h2>📋 Licencias</h2>
+    </div>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 16px">
+      Los períodos se guardan en el documento de cada operador. Los tipos de licencia son los mismos que están en <strong>Tipos de ausencia</strong>. Hacé clic en el nombre de un operador para gestionar sus períodos.
+    </p>
+
+    <!-- Botones de área -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn vac-area-btn" data-area="TAPE"        onclick="vacSeleccionarArea(this)">📼 TAPE</button>
+      <button class="btn vac-area-btn" data-area="CAMARAS"     onclick="vacSeleccionarArea(this)">🎥 CAMARAS</button>
+      <button class="btn vac-area-btn" data-area="SONIDO"      onclick="vacSeleccionarArea(this)">🎙️ SONIDO</button>
+      <button class="btn vac-area-btn" data-area="ILUMINACION" onclick="vacSeleccionarArea(this)">💡 ILUMINACION</button>
+      <button class="btn vac-area-btn" data-area="VIDEO"       onclick="vacSeleccionarArea(this)">🖥️ VIDEO</button>
+    </div>
+
+    <!-- Toolbar año — se muestra solo cuando hay área seleccionada -->
+    <div id="vacToolbarAño" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn btn-outline" id="vacBtnPrev">← AÑO</button>
+      <span class="vac-año-label" id="vacAñoLabel">2026</span>
+      <button class="btn btn-outline" id="vacBtnNext">AÑO →</button>
+      <button class="btn btn-outline" id="vacBtnRecargar">↺ Recargar</button>
+      <div class="vac-leyenda" id="vacLeyenda">
+        <!-- se llena dinámicamente desde allAusencias -->
+      </div>
+    </div>
+
+    <!-- Gantt anual -->
+    <div class="vac-gantt-wrap" id="vacGanttWrap" style="display:none">
+      <div class="vac-gantt" id="vacGantt"></div>
+    </div>
+  </div>
+
+  <!-- MODAL VACACIONES -->
+  <div class="vac-modal-overlay" id="modalVacaciones">
+    <div class="vac-modal">
+      <h3 id="vacModalTitle">📋 Licencias — <span id="vacModalNombre"></span></h3>
+      <input type="hidden" id="vacOpId" />
+
+      <!-- Formulario nuevo período -->
+      <div id="vacEditBanner" style="display:none;background:linear-gradient(90deg,#3b82f6,#6366f1);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;align-items:center;justify-content:space-between;font-weight:700;font-size:13px">
+        <span>✏️ Editando período</span>
+        <button onclick="vacCancelEdit()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer">✕ Cancelar</button>
+      </div>
+      <input type="hidden" id="vacEditIdx" value="" />
+
+      <div class="vac-form-grid">
+        <div class="full">
+          <label>Tipo</label>
+          <select id="vacTipo">
+            <!-- opciones cargadas dinámicamente desde allAusencias -->
+          </select>
+        </div>
+        <div>
+          <label>Desde</label>
+          <input type="date" id="vacDesde" />
+        </div>
+        <div>
+          <label>Hasta</label>
+          <input type="date" id="vacHasta" />
+        </div>
+        <div class="full">
+          <label>Notas</label>
+          <input type="text" id="vacNotas" placeholder="Opcional" />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn btn-primary" style="flex:1" onclick="vacGuardarPeriodo()">💾 Guardar período</button>
+        <button class="btn btn-outline" onclick="vacCancelEdit()">✕</button>
+      </div>
+      <div id="vacMsg" style="padding:10px 14px;border-radius:8px;font-weight:700;display:none;margin-bottom:10px"></div>
+
+      <!-- Lista de períodos del operador -->
+      <div class="vac-periodos-list" id="vacPeriodosList"></div>
+
+      <div style="margin-top:16px;text-align:right">
+        <button class="btn btn-outline" onclick="closeVacModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+<div class="modal-overlay" id="modalOperador">
+  <div class="modal">
+    <h3 id="modalOpTitle">Agregar Operador</h3>
+    <input type="hidden" id="opId">
+    <div class="form-group"><label>Legajo</label><input type="text" id="opLegajo" placeholder="Ej: 1234"></div>
+    <div class="form-group"><label>Nombre (alias) <span style="font-weight:400;color:var(--muted);font-size:12px">— usado en los Gantt</span></label><input type="text" id="opNombre" placeholder="Ej: Juan P."></div>
+    <div class="form-group"><label>Nombre y apellido</label><input type="text" id="opNombreCompleto" placeholder="Ej: Juan Pérez"></div>
+    <div class="form-group"><label>Área</label>
+      <select id="opArea">
+        <option value="TAPE">TAPE</option><option value="CAMARAS">CAMARAS</option>
+        <option value="SONIDO">SONIDO</option><option value="ILUMINACION">ILUMINACIÓN</option>
+        <option value="VIDEO">VIDEO</option>
+        <option value="PAÑOL">PAÑOL</option><option value="EXTERIORES">EXTERIORES</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Subárea</label><input type="text" id="opSubarea" placeholder="Ej: Play Out, Cámara..."></div>
+    <div class="form-group"><label>Teléfono</label><input type="text" id="opTelefono" placeholder="Ej: 11 1234-5678"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="opEmail" placeholder="Ej: juan@canal9.com"></div>
+    <div class="form-group"><label>Activo</label>
+      <select id="opActivo"><option value="true">Sí</option><option value="false">No</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalOperador')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveOperador()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROGRAMA -->
+<div class="modal-overlay" id="modalPrograma">
+  <div class="modal">
+    <h3 id="modalProgTitle">Agregar Programa</h3>
+    <input type="hidden" id="progId">
+    <div class="form-group"><label>Nombre</label><input type="text" id="progNombre"></div>
+    <div class="form-group"><label>Estudio base</label><input type="text" id="progEstudio" placeholder="Ej: Est. 7"></div>
+    <div class="form-group"><label>Control base</label><input type="text" id="progControl" placeholder="Ej: C8"></div>
+    <div class="form-group"><label>Hora inicio</label><input type="time" id="progIni"></div>
+    <div class="form-group"><label>Hora fin</label><input type="time" id="progFin"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalPrograma')">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePrograma()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SALA -->
+<div class="modal-overlay" id="modalSala">
+  <div class="modal">
+    <h3>Agregar Sala / Control</h3>
+    <div class="form-group"><label>Nombre</label><input type="text" id="salaNombre"></div>
+    <div class="form-group"><label>Área</label>
+      <select id="salaArea">
+        <option value="TAPE">TAPE</option><option value="CAMARAS">CAMARAS</option>
+        <option value="SONIDO">SONIDO</option><option value="ILUMINACION">ILUMINACIÓN</option>
+        <option value="VIDEO">VIDEO</option>
+        <option value="PAÑOL">PAÑOL</option><option value="EXTERIORES">EXTERIORES</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalSala')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSala()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AUSENCIA -->
+<div class="modal-overlay" id="modalAusencia">
+  <div class="modal">
+    <h3 id="modalAusTitle">Agregar tipo de ausencia</h3>
+    <input type="hidden" id="ausId">
+    <div class="form-group"><label>Nombre</label><input type="text" id="ausNombre" placeholder="Ej: Licencia médica"></div>
+    <div class="form-group"><label>Orden (número)</label><input type="number" id="ausOrden" min="1" value="99"></div>
+    <div class="form-group"><label>Activo</label>
+      <select id="ausActivo"><option value="true">Sí</option><option value="false">No</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalAusencia')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveAusencia()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain: "operaciones-746b5.firebaseapp.com",
+  projectId: "operaciones-746b5",
+  storageBucket: "operaciones-746b5.firebasestorage.app",
+  messagingSenderId: "259817619945",
+  appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+const $ = id => document.getElementById(id);
+
+let allOperadores = [], allProgramas = [], allSalas = [], allTurnos = [], allAusencias = [];
+
+// ===== AUTH =====
+auth.onAuthStateChanged(user => {
+  if(user){
+    $('loginOverlay').style.display = 'none';
+    $('userEmail').textContent = user.email;
+    $('fechaTurnos').value = todayIso();
+    loadData();
+  } else {
+    $('loginOverlay').style.display = 'flex';
+  }
+});
+function doLogin(){ auth.signInWithEmailAndPassword($('loginEmail').value, $('loginPass').value).catch(err => $('loginError').textContent = err.message); }
+function doLogout(){ auth.signOut(); }
+function todayIso(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+// ===== TABS =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+    $('panel-' + tab.dataset.tab).classList.remove('hidden');
+    if(tab.dataset.tab === 'turnos') loadTurnos();
+    if(tab.dataset.tab === 'vacaciones') vacInit();
+  };
+});
+
+// ===== LOAD DATA =====
+async function loadData(){
+  try {
+    const [opsSnap, progsSnap, salasSnap, ausSnap] = await Promise.all([
+      db.collection('operadores').orderBy('nombre').get(),
+      db.collection('programas').orderBy('nombre').get(),
+      db.collection('salas').get(),
+      db.collection('ausencias').orderBy('orden').get()
+    ]);
+    allOperadores = opsSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    allProgramas  = progsSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    allSalas      = salasSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    allAusencias  = ausSnap.docs.map(d => ({id: d.id, ...d.data()}));
+
+    $('statOps').textContent  = $('countOps').textContent  = allOperadores.length;
+    $('statProgs').textContent = $('countProgs').textContent = allProgramas.length;
+    $('statSalas').textContent = $('countSalas').textContent = allSalas.length;
+    $('statAus').textContent  = $('countAus').textContent  = allAusencias.length;
+
+    renderOperadores(); renderProgramas(); renderSalas(); renderAusencias();
+    loadTurnos();
+  } catch(err){ alert('Error: ' + err.message); }
+}
+
+async function loadTurnos(){
+  const fecha = $('fechaTurnos').value || todayIso();
+  const snap = await db.collection('turnos').where('fecha','==',fecha).get();
+  allTurnos = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  $('statTurnos').textContent = $('countTurnos').textContent = allTurnos.length;
+  renderTurnos();
+}
+
+// ===== HELPERS =====
+function areaTag(area){
+  const cls = {'TAPE':'tag-tape','CAMARAS':'tag-camaras','SONIDO':'tag-sonido','ILUMINACION':'tag-iluminacion','VIDEO':'tag-video','PAÑOL':'tag-panol','EXTERIORES':'tag-exteriores'}[area] || '';
+  return `<span class="tag ${cls}">${area||'-'}</span>`;
+}
+function closeModal(id){ $(id).classList.remove('show'); }
+
+// ===== RENDER OPERADORES =====
+function renderOperadores(){
+  const search = ($('searchOps').value||'').toLowerCase();
+  const areaF = $('filterArea').value;
+  const list = allOperadores.filter(o => (!search||(o.nombre||'').toLowerCase().includes(search)||(o.nombre_completo||'').toLowerCase().includes(search)||(o.legajo||'').toLowerCase().includes(search)) && (!areaF||o.area===areaF));
+  $('tbodyOps').innerHTML = list.length ? list.map(o => `
+    <tr>
+      <td><strong>${o.legajo||'-'}</strong></td>
+      <td><strong>${o.nombre||'-'}</strong></td>
+      <td>${o.nombre_completo||'-'}</td>
+      <td>${areaTag(o.area)}</td>
+      <td>${o.subarea||'-'}</td>
+      <td>${o.telefono||'-'}</td>
+      <td>${o.email||'-'}</td>
+      <td><span class="tag ${o.activo!==false?'tag-active':'tag-inactive'}">${o.activo!==false?'✓ Activo':'✗ Inactivo'}</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-outline" onclick="editOperador('${o.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteOperador('${o.id}','${(o.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">No hay operadores</td></tr>';
+}
+
+function showAddOperador(){ $('modalOpTitle').textContent='Agregar Operador'; $('opId').value=''; $('opLegajo').value=''; $('opNombre').value=''; $('opNombreCompleto').value=''; $('opArea').value='TAPE'; $('opSubarea').value=''; $('opTelefono').value=''; $('opEmail').value=''; $('opActivo').value='true'; $('modalOperador').classList.add('show'); }
+function editOperador(id){ const o=allOperadores.find(x=>x.id===id); if(!o) return; $('modalOpTitle').textContent='Editar Operador'; $('opId').value=id; $('opLegajo').value=o.legajo||''; $('opNombre').value=o.nombre||''; $('opNombreCompleto').value=o.nombre_completo||''; $('opArea').value=o.area||'TAPE'; $('opSubarea').value=o.subarea||''; $('opTelefono').value=o.telefono||''; $('opEmail').value=o.email||''; $('opActivo').value=o.activo!==false?'true':'false'; $('modalOperador').classList.add('show'); }
+async function saveOperador(){
+  const id = $('opId').value;
+  const data = { legajo:$('opLegajo').value.trim(), nombre:$('opNombre').value.trim(), nombre_completo:$('opNombreCompleto').value.trim(), area:$('opArea').value, subarea:$('opSubarea').value.trim(), telefono:$('opTelefono').value.trim(), email:$('opEmail').value.trim(), activo:$('opActivo').value==='true' };
+  if(!data.nombre){ alert('Nombre (alias) requerido'); return; }
+  try {
+    if(id){ await db.collection('operadores').doc(id).update(data); }
+    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('operadores').add(data); }
+    closeModal('modalOperador'); loadData();
+  } catch(e){ alert(e.message); }
+}
+async function deleteOperador(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('operadores').doc(id).delete(); loadData(); }
+
+// ===== RENDER PROGRAMAS =====
+function renderProgramas(){
+  const search = ($('searchProgs').value||'').toLowerCase();
+  const list = allProgramas.filter(p => !search||(p.nombre||'').toLowerCase().includes(search));
+  $('tbodyProgs').innerHTML = list.length ? list.map(p => `
+    <tr>
+      <td><strong>${p.nombre||'-'}</strong></td>
+      <td>${p.estudio_base||p.estudio||'-'}</td>
+      <td>${p.control_base||'-'}</td>
+      <td>${p.hora_ini_base||p.hora_ini||'-'} – ${p.hora_fin_base||p.hora_fin||'-'}</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-outline" onclick="editPrograma('${p.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePrograma('${p.id}','${(p.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">No hay programas</td></tr>';
+}
+
+function showAddPrograma(){ $('modalProgTitle').textContent='Agregar Programa'; $('progId').value=''; $('progNombre').value=''; $('progEstudio').value=''; $('progControl').value=''; $('progIni').value=''; $('progFin').value=''; $('modalPrograma').classList.add('show'); }
+function editPrograma(id){ const p=allProgramas.find(x=>x.id===id); if(!p) return; $('modalProgTitle').textContent='Editar Programa'; $('progId').value=id; $('progNombre').value=p.nombre||''; $('progEstudio').value=p.estudio_base||p.estudio||''; $('progControl').value=p.control_base||''; $('progIni').value=p.hora_ini_base||p.hora_ini||''; $('progFin').value=p.hora_fin_base||p.hora_fin||''; $('modalPrograma').classList.add('show'); }
+async function savePrograma(){
+  const id = $('progId').value;
+  const data = { nombre:$('progNombre').value.trim(), estudio_base:$('progEstudio').value.trim(), control_base:$('progControl').value.trim(), hora_ini_base:$('progIni').value, hora_fin_base:$('progFin').value };
+  if(!data.nombre){ alert('Nombre requerido'); return; }
+  try {
+    if(id){ await db.collection('programas').doc(id).update(data); }
+    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('programas').add(data); }
+    closeModal('modalPrograma'); loadData();
+  } catch(e){ alert(e.message); }
+}
+async function deletePrograma(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('programas').doc(id).delete(); loadData(); }
+
+// ===== RENDER SALAS =====
+function renderSalas(){
+  $('tbodySalas').innerHTML = allSalas.length ? allSalas.map(s => `
+    <tr>
+      <td><strong>${s.nombre||'-'}</strong></td>
+      <td>${areaTag(s.area)}</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-danger" onclick="deleteSala('${s.id}','${(s.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="3" class="empty">No hay salas</td></tr>';
+}
+
+function showAddSala(){ $('salaNombre').value=''; $('salaArea').value='TAPE'; $('modalSala').classList.add('show'); }
+async function saveSala(){
+  const data = { nombre:$('salaNombre').value.trim(), area:$('salaArea').value, created_at:firebase.firestore.FieldValue.serverTimestamp() };
+  if(!data.nombre){ alert('Nombre requerido'); return; }
+  await db.collection('salas').add(data); closeModal('modalSala'); loadData();
+}
+async function deleteSala(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('salas').doc(id).delete(); loadData(); }
+
+// ===== RENDER AUSENCIAS =====
+function renderAusencias(){
+  $('tbodyAus').innerHTML = allAusencias.length ? allAusencias.map((a, i) => `
+    <tr>
+      <td><span class="aus-order">${a.orden || i+1}</span></td>
+      <td><span class="aus-chip">🏥 ${a.nombre||'-'}</span></td>
+      <td><span class="tag ${a.activo!==false?'tag-active':'tag-inactive'}">${a.activo!==false?'✓ Activo':'✗ Inactivo'}</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-outline" onclick="editAusencia('${a.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteAusencia('${a.id}','${(a.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty">No hay tipos de ausencia cargados</td></tr>';
+}
+
+function showAddAusencia(){
+  $('modalAusTitle').textContent = 'Agregar tipo de ausencia';
+  $('ausId').value = '';
+  $('ausNombre').value = '';
+  $('ausOrden').value = (allAusencias.length + 1);
+  $('ausActivo').value = 'true';
+  $('modalAusencia').classList.add('show');
+}
+function editAusencia(id){
+  const a = allAusencias.find(x => x.id === id);
+  if(!a) return;
+  $('modalAusTitle').textContent = 'Editar tipo de ausencia';
+  $('ausId').value = id;
+  $('ausNombre').value = a.nombre || '';
+  $('ausOrden').value = a.orden || 99;
+  $('ausActivo').value = a.activo !== false ? 'true' : 'false';
+  $('modalAusencia').classList.add('show');
+}
+async function saveAusencia(){
+  const id = $('ausId').value;
+  const data = {
+    nombre: $('ausNombre').value.trim(),
+    orden: parseInt($('ausOrden').value) || 99,
+    activo: $('ausActivo').value === 'true'
+  };
+  if(!data.nombre){ alert('Nombre requerido'); return; }
+  try {
+    if(id){ await db.collection('ausencias').doc(id).update(data); }
+    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('ausencias').add(data); }
+    closeModal('modalAusencia'); loadData();
+  } catch(e){ alert(e.message); }
+}
+async function deleteAusencia(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('ausencias').doc(id).delete(); loadData(); }
+
+// ===== RENDER TURNOS =====
+function renderTurnos(){
+  const areaF = $('filterAreaTurnos').value;
+  const list = allTurnos.filter(t => !areaF || t.area === areaF);
+  $('tbodyTurnos').innerHTML = list.length ? list.map(t => {
+    const esAusente = t.estado === 'ausente';
+    const progCell = esAusente
+      ? `<span class="tag tag-ausencia">🏥 ${t.ausencia || 'Ausente'}</span>`
+      : (t.programa || '-');
+    return `<tr>
+      <td><strong>${t.operador||t.nombre||'-'}</strong></td>
+      <td>${areaTag(t.area)}</td>
+      <td>${progCell}</td>
+      <td>${t.estudio||t.sala||'-'}</td>
+      <td>${t.hora_ini||t.ini||'-'} – ${t.hora_fin||t.fin||'-'}</td>
+      <td>${t.estado||'-'}</td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-danger" onclick="deleteTurno('${t.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty">No hay turnos</td></tr>';
+}
+
+async function deleteTurno(id){ if(!confirm('¿Eliminar turno?')) return; await db.collection('turnos').doc(id).delete(); loadTurnos(); }
+async function borrarTurnosDelDia(){
+  const f = $('fechaTurnos').value;
+  if(!confirm(`¿BORRAR TODOS los turnos del ${f}?`)) return;
+  const snap = await db.collection('turnos').where('fecha','==',f).get();
+  const batch = db.batch();
+  snap.docs.forEach(d => batch.delete(d.ref));
+  await batch.commit();
+  alert(`Eliminados ${snap.docs.length} turnos`);
+  loadTurnos();
+}
+
+// ══════════════════════════════════════════
+//  MÓDULO VACACIONES
+// ══════════════════════════════════════════
+// Paleta de colores para tipos de ausencia (por índice)
+const VAC_PALETA = ['#2764ff','#d29d15','#ef4444','#64748b','#10b981','#8b5cf6','#f97316','#06b6d4'];
+const vacState = { año: new Date().getFullYear(), area: null, inited: false };
+
+function vacGetTipos(){ return allAusencias.filter(a => a.activo !== false); }
+function vacTipoColor(nombreTipo){
+  const idx = vacGetTipos().findIndex(a => a.nombre === nombreTipo);
+  return VAC_PALETA[idx >= 0 ? idx % VAC_PALETA.length : VAC_PALETA.length - 1];
+}
+function vacTipoLabel(nombreTipo){ return nombreTipo || '-'; }
+
+function vacFillTipoSelect(){
+  const tipos = vacGetTipos();
+  $('vacTipo').innerHTML = tipos.length
+    ? tipos.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('')
+    : '<option value="">— sin tipos cargados —</option>';
+}
+
+function vacFillLeyenda(){
+  const tipos = vacGetTipos();
+  $('vacLeyenda').innerHTML = tipos.map((a, i) =>
+    `<div class="vac-leyenda-item"><span class="vac-dot" style="background:${VAC_PALETA[i % VAC_PALETA.length]}"></span>${a.nombre}</div>`
+  ).join('');
+}
+
+function vacDiasDelAño(año){
+  const days=[]; const d=new Date(año,0,1);
+  while(d.getFullYear()===año){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return days;
+}
+function vacIso(d){ return d.toISOString().slice(0,10); }
+
+function vacInit(){
+  if(!vacState.inited){
+    vacState.inited = true;
+    $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
+    $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
+    $('vacBtnRecargar').addEventListener('click', ()=>{ loadData().then(()=>{ vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); }); });
+  }
+  $('vacAñoLabel').textContent = vacState.año;
+  vacFillTipoSelect();
+  vacFillLeyenda();
+  if(vacState.area) vacRenderGantt();
+}
+
+function vacSeleccionarArea(btn){
+  // Marcar botón activo
+  document.querySelectorAll('.vac-area-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  vacState.area = btn.dataset.area;
+  // Mostrar toolbar y gantt
+  $('vacToolbarAño').style.display = 'flex';
+  $('vacGanttWrap').style.display  = '';
+  vacRenderGantt();
+}
+
+function vacRenderGantt(){
+  const año = vacState.año;
+  const areaFiltro = vacState.area;
+  if(!areaFiltro){ return; }
+
+  const dias = vacDiasDelAño(año);
+  const totalDias = dias.length;
+  const COL_NOMBRE = 140, COL_DIA = 21;
+
+  // Filtrar operadores del área activa
+  let ops = allOperadores.filter(o => o.activo !== false && o.area === areaFiltro);
+  ops.sort((a,b)=> (a.subarea||'').localeCompare(b.subarea||'','es') || (a.nombre||'').localeCompare(b.nombre||'','es'));
+
+  if(!ops.length){
+    $('vacGantt').innerHTML = `<div style="padding:30px;text-align:center;color:var(--muted)">No hay operadores activos en ${areaFiltro}.</div>`;
+    return;
+  }
+
+  // Meses para cabecera
+  const MESES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  const meses=[];
+  let mesAct=-1, mesStart=0;
+  dias.forEach((d,i)=>{ if(d.getMonth()!==mesAct){ if(mesAct>=0) meses.push({m:mesAct,desde:mesStart,hasta:i-1}); mesAct=d.getMonth(); mesStart=i; } });
+  meses.push({m:mesAct,desde:mesStart,hasta:totalDias-1});
+
+  const gridCols = `${COL_NOMBRE}px ` + dias.map(()=>`${COL_DIA}px`).join(' ');
+  const totalW = COL_NOMBRE + totalDias * COL_DIA;
+
+  let html = `<div style="min-width:${totalW}px">`;
+
+  // Cabecera meses
+  html += `<div style="display:grid;grid-template-columns:${gridCols};position:sticky;top:0;z-index:6;background:#f8fafc;border-bottom:1px solid #e2e8f0">`;
+  html += `<div style="border-right:2px solid #e2e8f0"></div>`;
+  meses.forEach(m=>{
+    const cols = m.hasta - m.desde + 1;
+    html += `<div style="grid-column:span ${cols};padding:5px 2px;font-size:9px;font-weight:700;color:#2764ff;text-align:center;border-right:1px solid #e2e8f0;text-transform:uppercase">${MESES[m.m]}</div>`;
+  });
+  html += `</div>`;
+
+  // Cabecera días
+  html += `<div style="display:grid;grid-template-columns:${gridCols};position:sticky;top:27px;z-index:5;background:#f8fafc;border-bottom:2px solid #e2e8f0">`;
+  html += `<div style="border-right:2px solid #e2e8f0"></div>`;
+  dias.forEach(d=>{
+    const dow=d.getDay();
+    const col = dow===0?'#ef4444':dow===6?'#ca8a04':'#94a3b8';
+    const bg  = dow===0?'rgba(239,68,68,.07)':dow===6?'rgba(234,179,8,.06)':'';
+    html += `<div style="padding:3px 1px;font-size:8px;font-weight:600;color:${col};text-align:center;border-right:1px solid #e2e8f0;background:${bg}">${d.getDate()}</div>`;
+  });
+  html += `</div>`;
+
+  // Agrupar por subárea
+  const subareas = [...new Set(ops.map(o=>o.subarea||'Sin subárea'))];
+
+  subareas.forEach(sub=>{
+    const opsDeArea = ops.filter(o=>(o.subarea||'Sin subárea')===sub);
+
+    // Header subárea — nombre sticky en scroll horizontal
+    html += `<div style="display:grid;grid-template-columns:${gridCols};background:#2764ff">`;
+    html += `<div style="position:sticky;left:0;z-index:3;background:#2764ff;padding:5px 10px;font-size:10px;font-weight:700;color:#fff;letter-spacing:.07em;text-transform:uppercase;min-width:${COL_NOMBRE}px;max-width:${COL_NOMBRE}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div>`;
+    // Resto de la fila vacía con color de fondo
+    dias.forEach(()=>{ html += `<div style="background:#2764ff;border-right:1px solid rgba(255,255,255,.1)"></div>`; });
+    html += `</div>`;
+
+    opsDeArea.forEach(op=>{
+      const periodos = (op.licencias||[]).filter(p=>{
+        if(!p.desde||!p.hasta) return false;
+        return p.hasta.slice(0,4)>=String(año) && p.desde.slice(0,4)<=String(año);
+      });
+
+      // Mapa día→periodo
+      const diaMap={};
+      periodos.forEach((p,pi)=>{
+        const desde=new Date(p.desde+'T12:00:00'), hasta=new Date(p.hasta+'T12:00:00');
+        const cur=new Date(desde);
+        while(cur<=hasta && cur.getFullYear()===año){
+          diaMap[vacIso(cur)]={tipo:p.tipo,pi,desde:p.desde,hasta:p.hasta,notas:p.notas||''};
+          cur.setDate(cur.getDate()+1);
+        }
+      });
+
+      html += `<div style="display:grid;grid-template-columns:${gridCols};border-bottom:1px solid #f1f5f9;min-height:32px">`;
+      html += `<div onclick="vacAbrirModal('${op.id}')"
+        title="Clic para gestionar períodos"
+        style="position:sticky;left:0;z-index:2;background:#fff;font-size:12px;font-weight:600;color:#1e293b;display:flex;align-items:center;padding:0 8px;border-right:2px solid #e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:${COL_NOMBRE}px;max-width:${COL_NOMBRE}px;cursor:pointer;transition:background .15s"
+        onmouseover="this.style.background='#eff6ff';this.style.color='#2764ff'"
+        onmouseout="this.style.background='#fff';this.style.color='#1e293b'"
+      >${op.nombre||'-'}</div>`;
+
+      let i=0;
+      while(i<dias.length){
+        const isoD=vacIso(dias[i]);
+        const info=diaMap[isoD];
+        if(info){
+          let span=1;
+          while(i+span<dias.length && diaMap[vacIso(dias[i+span])]?.pi===info.pi) span++;
+          const color=vacTipoColor(info.tipo);
+          const lbl = span>4 ? vacTipoLabel(info.tipo) : '';
+          const title=`${vacTipoLabel(info.tipo)}: ${info.desde} → ${info.hasta}${info.notas?' · '+info.notas:''}`;
+          html += `<div style="grid-column:span ${span};position:relative;padding:4px 1px" title="${title}" onclick="vacAbrirModal('${op.id}')">
+            <div style="position:absolute;inset:3px 1px;background:${color};border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;cursor:pointer">${lbl}</div>
+          </div>`;
+          i+=span;
+        } else {
+          const dow=dias[i].getDay();
+          const bg=dow===0?'rgba(239,68,68,.04)':dow===6?'rgba(234,179,8,.04)':'';
+          html+=`<div style="border-right:1px solid #f1f5f9;background:${bg}"></div>`;
+          i++;
+        }
+      }
+      html+=`</div>`;
+    });
+  });
+
+  html+=`</div>`;
+  $('vacGantt').innerHTML = html;
+}
+
+// ── Modal ────────────────────────────────
+function vacAbrirModal(opId){
+  const op = allOperadores.find(o=>o.id===opId);
+  if(!op) return;
+  $('vacOpId').value = opId;
+  $('vacModalNombre').textContent = op.nombre || '-';
+  $('vacModalTitle').innerHTML = `🏖️ Períodos — <strong>${op.nombre||'-'}</strong>`;
+  vacCancelEdit();
+  vacRenderPeriodosList(op);
+  $('modalVacaciones').classList.add('show');
+}
+
+function closeVacModal(){
+  $('modalVacaciones').classList.remove('show');
+}
+
+function vacRenderPeriodosList(op){
+  if(typeof op === 'string') op = allOperadores.find(o=>o.id===op);
+  const periodos = op?.licencias || [];
+  const list = $('vacPeriodosList');
+  if(!periodos.length){
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">No hay períodos cargados.</div>';
+    return;
+  }
+  list.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Períodos cargados</div>' +
+    periodos.map((p,i)=>{
+      const color=vacTipoColor(p.tipo);
+      const dias=p.desde&&p.hasta ? Math.round((new Date(p.hasta+'T12:00:00')-new Date(p.desde+'T12:00:00'))/86400000)+1 : '?';
+      return `<div class="vac-periodo-item">
+        <span class="vac-periodo-badge" style="background:${color}">${vacTipoLabel(p.tipo)}</span>
+        <span style="font-weight:600">${p.desde} → ${p.hasta}</span>
+        <span class="dias">${dias} día${dias!==1?'s':''}</span>
+        ${p.notas?`<span class="notas">${p.notas}</span>`:''}
+        <div class="acciones">
+          <button class="btn btn-sm btn-outline" onclick="vacEditarPeriodo(${i})">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="vacEliminarPeriodo(${i})">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function vacEditarPeriodo(idx){
+  const opId = $('vacOpId').value;
+  const op = allOperadores.find(o=>o.id===opId);
+  const p = (op?.licencias||[])[idx];
+  if(!p) return;
+  $('vacEditIdx').value = idx;
+  $('vacTipo').value = p.tipo || (allAusencias.find(a=>a.activo!==false)?.nombre || '');
+  $('vacDesde').value = p.desde||'';
+  $('vacHasta').value = p.hasta||'';
+  $('vacNotas').value = p.notas||'';
+  $('vacEditBanner').style.display='flex';
+  vacHideMsg();
+}
+
+function vacCancelEdit(){
+  $('vacEditIdx').value='';
+  const primerTipo = allAusencias.find(a=>a.activo!==false);
+  $('vacTipo').value = primerTipo ? primerTipo.nombre : '';
+  $('vacDesde').value='';
+  $('vacHasta').value='';
+  $('vacNotas').value='';
+  $('vacEditBanner').style.display='none';
+  vacHideMsg();
+}
+
+async function vacGuardarPeriodo(){
+  const opId  = $('vacOpId').value;
+  const tipo  = $('vacTipo').value;
+  const desde = $('vacDesde').value;
+  const hasta = $('vacHasta').value;
+  const notas = $('vacNotas').value.trim();
+  const editIdx = $('vacEditIdx').value !== '' ? parseInt($('vacEditIdx').value) : null;
+
+  if(!desde||!hasta){ vacShowMsg('Completá Desde y Hasta.', true); return; }
+  if(hasta<desde)   { vacShowMsg('Hasta debe ser igual o posterior a Desde.', true); return; }
+
+  const op = allOperadores.find(o=>o.id===opId);
+  if(!op){ vacShowMsg('Operador no encontrado.', true); return; }
+
+  const periodos = [...(op.licencias||[])];
+  const nuevo = { tipo, desde, hasta, notas };
+
+  // Validar superposición
+  for(let i=0;i<periodos.length;i++){
+    if(editIdx!==null && i===editIdx) continue;
+    const p=periodos[i];
+    if(desde<=p.hasta && hasta>=p.desde){
+      vacShowMsg(`Superposición con: ${p.desde} → ${p.hasta} (${vacTipoLabel(p.tipo)})`, true); return;
+    }
+  }
+
+  if(editIdx!==null){ periodos[editIdx]=nuevo; } else { periodos.push(nuevo); }
+  periodos.sort((a,b)=>a.desde.localeCompare(b.desde));
+
+  try {
+    vacShowMsg('Guardando...', false);
+    await db.collection('operadores').doc(opId).update({ licencias: periodos });
+    op.licencias = periodos; // actualizar local
+    vacShowMsg('✅ Guardado.', false);
+    vacCancelEdit();
+    vacRenderPeriodosList(op);
+    vacRenderGantt();
+  } catch(e){ vacShowMsg('Error: '+e.message, true); }
+}
+
+async function vacEliminarPeriodo(idx){
+  const opId = $('vacOpId').value;
+  const op = allOperadores.find(o=>o.id===opId);
+  const p = (op?.licencias||[])[idx];
+  if(!p) return;
+  if(!confirm(`¿Eliminar período ${vacTipoLabel(p.tipo)} (${p.desde} → ${p.hasta})?`)) return;
+  const periodos = [...(op.licencias||[])];
+  periodos.splice(idx,1);
+  try {
+    await db.collection('operadores').doc(opId).update({ licencias: periodos });
+    op.licencias = periodos;
+    vacRenderPeriodosList(op);
+    vacRenderGantt();
+    vacShowMsg('🗑️ Eliminado.', false);
+    if($('vacEditIdx').value===String(idx)) vacCancelEdit();
+  } catch(e){ vacShowMsg('Error: '+e.message, true); }
+}
+
+function vacShowMsg(text, isError){
+  const el=$('vacMsg');
+  el.textContent=text;
+  el.style.display='block';
+  el.style.background=isError?'#fee2e2':'#d1fae5';
+  el.style.color=isError?'#991b1b':'#065f46';
+}
+function vacHideMsg(){ const el=$('vacMsg'); el.style.display='none'; el.textContent=''; }
+
+// Cerrar modal al hacer clic fuera
+$('modalVacaciones').addEventListener('click', e=>{ if(e.target===$('modalVacaciones')) closeVacModal(); });
+</script>
+</body>
+</html>

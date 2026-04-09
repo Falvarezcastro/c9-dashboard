@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>C9 · Consulta por Programa</title>
+<style>
+:root{
+  --bg:#0c0f17;--bg2:#121726;--bg3:#182033;--line:#29324b;--line2:#1e2840;
+  --text:#cfd8f6;--muted:#6c7aa8;--bright:#f1f5ff;
+  --blue:#4f8eff;--green:#43d97b;--red:#ff6b6b;--yellow:#f5c542;--orange:#ff9f43;
+  --shadow:0 8px 24px rgba(0,0,0,.25);
+}
+body.light{
+  --bg:#f3f5f9;--bg2:#ffffff;--bg3:#eef3fb;--line:#d7dde8;--line2:#e8edf5;
+  --text:#162033;--muted:#66748a;--bright:#0f172a;
+  --blue:#2563eb;--green:#16a34a;--red:#dc2626;--yellow:#ca8a04;--orange:#ea580c;
+  --shadow:0 8px 18px rgba(17,24,39,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;min-height:100vh}
+
+/* TOPBAR */
+.topbar{height:54px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px}
+.c9{font-weight:900;font-size:18px;color:var(--blue);letter-spacing:1px}
+.brand-title{font-weight:700;font-size:15px;color:var(--bright)}
+.pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(79,142,255,.15);color:var(--blue);border:1px solid rgba(79,142,255,.25)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.clock{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.theme-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted);cursor:pointer;font-size:13px}
+.theme-btn:hover{background:var(--bg3)}
+
+/* STATUS */
+.status-bar{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.dot.ok{background:var(--green)}
+.dot.err{background:var(--red)}
+.dot.sync{background:var(--yellow);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* WRAP */
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+
+/* SEARCH PANEL */
+.search-panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.search-grid{display:grid;grid-template-columns:180px 1fr auto;gap:12px;align-items:end}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:14px;outline:none}
+.field input:focus{border-color:var(--blue)}
+.btn-search{padding:11px 28px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn-search:hover{background:#3b7aff}
+.btn-search:disabled{opacity:.5;cursor:not-allowed}
+
+/* SUMMARY CARDS */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.card .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.card .v{font-size:20px;font-weight:700;color:var(--bright)}
+
+/* RESULT GRID */
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.panel h3{font-size:14px;font-weight:700;color:var(--bright);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+/* BLOQUE INFO */
+.info-row{display:flex;padding:9px 0;border-bottom:1px solid var(--line2)}
+.info-row:last-child{border-bottom:none}
+.info-row .lab{width:130px;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0}
+.info-row .val{font-size:14px;color:var(--bright);font-weight:600}
+
+/* OPERADORES */
+.area-block{margin-bottom:16px}
+.area-block:last-child{margin-bottom:0}
+.area-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);padding:6px 10px;background:rgba(79,142,255,.1);border-radius:8px;margin-bottom:8px}
+.subarea-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:8px 0 4px 2px}
+.op-list{display:grid;gap:6px}
+.op-item{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--bg3);font-size:13px}
+.op-item strong{color:var(--bright)}
+.op-item .op-detail{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;margin-left:6px}
+.badge-pend{background:rgba(79,142,255,.15);color:var(--blue)}
+.badge-curso{background:rgba(245,197,66,.15);color:var(--yellow)}
+.badge-listo{background:rgba(67,217,123,.15);color:var(--green)}
+.badge-cancel{background:rgba(255,107,107,.15);color:var(--red)}
+.badge-aus{background:rgba(156,163,175,.15);color:var(--muted)}
+
+/* MSG */
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:700;display:none}
+.msg.ok{display:block;background:rgba(67,217,123,.1);color:var(--green);border:1px solid rgba(67,217,123,.25)}
+.msg.err{display:block;background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.25)}
+.empty{text-align:center;color:var(--muted);padding:28px;font-size:13px}
+
+@media(max-width:900px){
+  .search-grid,.summary,.result-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="c9">C9</div>
+    <div class="brand-title">Consulta por Programa</div>
+    <div class="pill">DÍA · ESTUDIO · CONTROL · OPERADORES</div>
+  </div>
+  <div class="topbar-right">
+    <div class="clock" id="clock">--:--:--</div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+  </div>
+</div>
+
+<div class="status-bar">
+  <div class="dot" id="statusDot"></div>
+  <span id="statusMsg">Conectando...</span>
+</div>
+
+<div class="wrap">
+  <div class="search-panel">
+    <div class="search-grid">
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" id="fecha"/>
+      </div>
+      <div class="field">
+        <label>Programa</label>
+        <input type="text" id="programa" list="listaProgramas" placeholder="Ej: Implacables" autocomplete="off"/>
+        <datalist id="listaProgramas"></datalist>
+      </div>
+      <button class="btn-search" id="btnBuscar" onclick="buscarProgramaDia()">BUSCAR</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="summary">
+    <div class="card"><div class="k">Programa</div><div class="v" id="sumPrograma">-</div></div>
+    <div class="card"><div class="k">Fecha</div><div class="v" id="sumFecha">-</div></div>
+    <div class="card"><div class="k">Estudio</div><div class="v" id="sumEstudio">-</div></div>
+    <div class="card"><div class="k">Control</div><div class="v" id="sumControl">-</div></div>
+  </div>
+
+  <div class="result-grid">
+    <div class="panel">
+      <h3>📋 Datos del bloque</h3>
+      <div id="bloqueInfo" class="empty">Esperando búsqueda.</div>
+    </div>
+    <div class="panel">
+      <h3>👥 Operadores asignados</h3>
+      <div id="operadoresInfo" class="empty">Esperando búsqueda.</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain: "operaciones-746b5.firebaseapp.com",
+  projectId: "operaciones-746b5",
+  storageBucket: "operaciones-746b5.firebasestorage.app",
+  messagingSenderId: "259817619945",
+  appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+const $ = id => document.getElementById(id);
+
+const state = { programas: [] };
+
+// ===== HELPERS =====
+function todayIso(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function cleanStr(v){ return String(v??'').trim(); }
+function normalizeText(v){ return cleanStr(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+
+function setStatus(type, msg){
+  $('statusDot').className = 'dot ' + type;
+  $('statusMsg').textContent = msg;
+}
+function showMsg(text, isErr){
+  const el = $('msg');
+  el.textContent = text;
+  el.className = 'msg ' + (isErr ? 'err' : 'ok');
+}
+function hideMsg(){ $('msg').className = 'msg'; }
+
+function badgeClass(estado){
+  if(estado==='listo') return 'badge-listo';
+  if(estado==='en_curso') return 'badge-curso';
+  if(estado==='cancelado') return 'badge-cancel';
+  if(estado==='ausente') return 'badge-aus';
+  return 'badge-pend';
+}
+
+// ===== CLOCK =====
+function tick(){ const d=new Date(); $('clock').textContent=d.toLocaleTimeString('es-AR',{hour12:false}); }
+setInterval(tick,1000); tick();
+
+// ===== THEME =====
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  $('themeBtn').textContent = isLight ? '🌙' : '☀️';
+  localStorage.setItem('c9_consulta_theme', isLight ? 'light' : 'dark');
+}
+if(localStorage.getItem('c9_consulta_theme')==='light'){ document.body.classList.add('light'); $('themeBtn').textContent='🌙'; }
+
+// ===== AUTH ANÓNIMO =====
+auth.signInAnonymously()
+  .then(() => {
+    setStatus('ok', 'Firebase conectado');
+    loadPrograms();
+    setTimeout(() => buscarTodosLosPrograms(), 500);
+  })
+  .catch(err => setStatus('err', 'Error: ' + err.message));
+
+// ===== CARGAR LISTA DE PROGRAMAS =====
+async function loadPrograms(){
+  try {
+    const snap = await db.collection('programas').orderBy('nombre').get();
+    state.programas = snap.docs.map(d => cleanStr(d.data().nombre)).filter(Boolean);
+    $('listaProgramas').innerHTML = state.programas
+      .map(p => `<option value="${escapeHtml(p)}"></option>`)
+      .join('');
+  } catch(err){ console.error('Error cargando programas:', err); }
+}
+
+// ===== BUSCAR =====
+async function buscarProgramaDia(){
+  hideMsg();
+  const fecha = $('fecha').value;
+  const programa = cleanStr($('programa').value);
+  if(!fecha || !programa){ showMsg('Completá fecha y programa.', true); return; }
+
+  $('btnBuscar').disabled = true;
+  showMsg('Buscando...', false);
+  setStatus('sync', 'Consultando...');
+
+  try {
+    const programaNorm = normalizeText(programa);
+
+    // Cargar en paralelo: estudios del día, turnos del día, operadores
+    const [estSnap, turnosSnap, opsSnap] = await Promise.all([
+      db.collection('estudios_diario').where('fecha','==',fecha).get(),
+      db.collection('turnos').where('fecha','==',fecha).get(),
+      db.collection('operadores').get()
+    ]);
+
+    const estudios = estSnap.docs.map(d => ({id:d.id,...d.data()}));
+    const turnos   = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
+    const operadores = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
+
+    // Filtrar por programa
+    const estudiosP = estudios.filter(e => normalizeText(e.programa) === programaNorm);
+    const tareasP   = turnos.filter(t =>
+      normalizeText(t.programa) === programaNorm && t.estado !== 'ausente'
+    );
+
+    renderResultado(fecha, programa, estudiosP, tareasP, operadores);
+    setStatus('ok', `Consulta OK · ${tareasP.length} operador(es)`);
+    showMsg(`Consulta realizada correctamente.`, false);
+
+  } catch(err){
+    renderEmpty();
+    showMsg('Error: ' + (err.message||err), true);
+    setStatus('err', 'Error en consulta');
+    console.error(err);
+  } finally {
+    $('btnBuscar').disabled = false;
+  }
+}
+
+// ===== RENDER =====
+function renderResultado(fecha, programa, estudiosP, tareasP, operadores){
+  let estudio='-', control='-', modalidad='-', horaIni='-', horaFin='-', observaciones='-';
+
+  if(estudiosP.length){
+    estudio      = cleanStr(estudiosP[0].estudio) || '-';
+    control      = cleanStr(estudiosP[0].control) || '-';
+    modalidad    = cleanStr(estudiosP[0].modalidad) || '-';
+    horaIni      = cleanStr(estudiosP[0].hora_ini) || '-';
+    horaFin      = cleanStr(estudiosP[0].hora_fin) || '-';
+    observaciones= cleanStr(estudiosP[0].observaciones) || '-';
+  } else if(tareasP.length){
+    const sala = cleanStr(tareasP[0].sala);
+    const partes = sala.split(/·|-/).map(s=>cleanStr(s)).filter(Boolean);
+    estudio = partes[0] || sala || '-';
+    control = partes[1] || cleanStr(tareasP[0].control) || '-';
+    horaIni = cleanStr(tareasP[0].ini||tareasP[0].hora_ini) || '-';
+    horaFin = cleanStr(tareasP[0].fin||tareasP[0].hora_fin) || '-';
+  }
+
+  $('sumPrograma').textContent = programa;
+  $('sumFecha').textContent    = fecha;
+  $('sumEstudio').textContent  = estudio;
+  $('sumControl').textContent  = control;
+
+  // Bloque info
+  $('bloqueInfo').innerHTML = `
+    <div class="info-row"><div class="lab">Programa</div><div class="val">${escapeHtml(programa)}</div></div>
+    <div class="info-row"><div class="lab">Fecha</div><div class="val">${escapeHtml(fecha)}</div></div>
+    <div class="info-row"><div class="lab">Estudio</div><div class="val">${escapeHtml(estudio)}</div></div>
+    <div class="info-row"><div class="lab">Control</div><div class="val">${escapeHtml(control)}</div></div>
+    <div class="info-row"><div class="lab">Horario</div><div class="val">${escapeHtml(horaIni)}${horaFin!=='-'?' → '+escapeHtml(horaFin):''}</div></div>
+    <div class="info-row"><div class="lab">Modalidad</div><div class="val">${escapeHtml(modalidad)}</div></div>
+    <div class="info-row"><div class="lab">Observaciones</div><div class="val">${escapeHtml(observaciones)}</div></div>
+    <div class="info-row"><div class="lab">Asignaciones</div><div class="val">${tareasP.length}</div></div>
+  `;
+
+  renderOperadores(tareasP, operadores);
+}
+
+function renderOperadores(tareas, operadores){
+  if(!tareas.length){
+    $('operadoresInfo').innerHTML = '<div class="empty">No se encontraron operadores asignados para ese programa en esa fecha.</div>';
+    return;
+  }
+
+  // Mapa de operadores por nombre y legajo
+  const opMap = {};
+  operadores.forEach(op => {
+    opMap['N|' + normalizeText(op.nombre)] = op;
+    if(op.legajo) opMap['L|' + cleanStr(op.legajo)] = op;
+  });
+
+  // Agrupar por área → subárea
+  const agrupado = {};
+  tareas.forEach(t => {
+    const byLeg = opMap['L|' + cleanStr(t.legajo)];
+    const byNom = opMap['N|' + normalizeText(t.nombre||t.operador)];
+    const op = byLeg || byNom || null;
+    const area    = cleanStr(t.area) || (op ? cleanStr(op.area) : 'SIN ÁREA');
+    const subarea = cleanStr(t.subarea) || (op ? cleanStr(op.subarea) : '-');
+    if(!agrupado[area]) agrupado[area] = {};
+    if(!agrupado[area][subarea]) agrupado[area][subarea] = [];
+    agrupado[area][subarea].push({
+      nombre:  cleanStr(t.nombre||t.operador),
+      legajo:  cleanStr(t.legajo),
+      ini:     cleanStr(t.ini||t.hora_ini),
+      fin:     cleanStr(t.fin||t.hora_fin),
+      sala:    cleanStr(t.sala||t.estudio),
+      estado:  cleanStr(t.estado),
+      notas:   cleanStr(t.notas)
+    });
+  });
+
+  let html = '';
+  Object.keys(agrupado).sort((a,b)=>a.localeCompare(b,'es')).forEach(area => {
+    html += `<div class="area-block"><div class="area-title">${escapeHtml(area)}</div>`;
+    Object.keys(agrupado[area]).sort((a,b)=>a.localeCompare(b,'es')).forEach(sub => {
+      if(sub && sub!=='-') html += `<div class="subarea-title">${escapeHtml(sub)}</div>`;
+      html += '<div class="op-list">';
+      agrupado[area][sub].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(op => {
+        const badge = `<span class="badge ${badgeClass(op.estado)}">${escapeHtml(op.estado||'pendiente')}</span>`;
+        html += `<div class="op-item">
+          <strong>${escapeHtml(op.nombre)}</strong>${op.legajo?' · '+escapeHtml(op.legajo):''}${badge}
+          <div class="op-detail">
+            ${op.ini||op.fin ? '🕐 '+escapeHtml(op.ini)+(op.fin?' → '+escapeHtml(op.fin):'') : ''}
+            ${op.sala ? ' · 📍 '+escapeHtml(op.sala) : ''}
+            ${op.notas ? '<br>💬 '+escapeHtml(op.notas) : ''}
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+
+  $('operadoresInfo').innerHTML = html;
+}
+
+function renderEmpty(){
+  ['sumPrograma','sumFecha','sumEstudio','sumControl'].forEach(id => $(id).textContent='-');
+  $('bloqueInfo').innerHTML = '<div class="empty">Sin resultados.</div>';
+  $('operadoresInfo').innerHTML = '<div class="empty">Sin resultados.</div>';
+}
+
+// ===== INIT =====
+$('fecha').value = todayIso();
+$('btnBuscar').addEventListener('click', buscarTodosLosPrograms);
+$('programa').addEventListener('keydown', e => { if(e.key==='Enter') buscarProgramaDia(); });
+$('fecha').addEventListener('keydown', e => { if(e.key==='Enter') buscarTodosLosPrograms(); });
+$('fecha').addEventListener('change', () => buscarTodosLosPrograms());
+
+async function buscarTodosLosPrograms(){
+  const programa = cleanStr($('programa').value);
+  if(programa){ buscarProgramaDia(); return; }
+  // Sin programa: mostrar todos los del día
+  hideMsg();
+  const fecha = $('fecha').value;
+  if(!fecha) return;
+  $('btnBuscar').disabled = true;
+  setStatus('sync', 'Cargando...');
+  try {
+    const [estSnap, turnosSnap, opsSnap] = await Promise.all([
+      db.collection('estudios_diario').where('fecha','==',fecha).get(),
+      db.collection('turnos').where('fecha','==',fecha).get(),
+      db.collection('operadores').get()
+    ]);
+    const estudios = estSnap.docs.map(d => ({id:d.id,...d.data()}));
+    const turnos   = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
+    const operadores = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
+
+    // Obtener lista de programas únicos del día
+    const programasEstudios = estudios.map(e => cleanStr(e.programa)).filter(Boolean);
+    const programasTurnos   = turnos.map(t => cleanStr(t.programa)).filter(p => p && !['ausente','vacaciones','franco compensatorio','franco por examen','licencia familiar','duelo','licencia médica'].includes(p.toLowerCase()));
+    const todosPrograms = [...new Set([...programasEstudios, ...programasTurnos])].sort((a,b)=>a.localeCompare(b,'es'));
+
+    if(!todosPrograms.length){
+      renderEmpty();
+      setStatus('ok', 'Sin programas para este día');
+      return;
+    }
+
+    // Mostrar todos en el panel de resultados
+    renderTodosLosPrograms(fecha, todosPrograms, estudios, turnos, operadores);
+    setStatus('ok', `${todosPrograms.length} programa(s) · ${fecha}`);
+  } catch(err){
+    setStatus('err', 'Error: ' + err.message);
+    console.error(err);
+  } finally {
+    $('btnBuscar').disabled = false;
+  }
+}
+
+function renderTodosLosPrograms(fecha, programas, estudios, turnos, operadores){
+  // Limpiar cards resumen
+  ['sumPrograma','sumFecha','sumEstudio','sumControl'].forEach(id => $(id).textContent='-');
+  $('sumFecha').textContent = fecha;
+  $('sumPrograma').textContent = programas.length + ' programas';
+
+  // Mostrar todos en bloqueInfo como acordeón
+  let htmlBloques = '';
+  let htmlOps = '';
+
+  programas.forEach(programa => {
+    const pNorm = normalizeText(programa);
+    const estudiosP = estudios.filter(e => normalizeText(e.programa) === pNorm);
+    const tareasP   = turnos.filter(t => normalizeText(t.programa) === pNorm && t.estado !== 'ausente');
+
+    let estudio='-', control='-', modalidad='-', horaIni='-', horaFin='-';
+    if(estudiosP.length){
+      estudio   = cleanStr(estudiosP[0].estudio)||'-';
+      control   = cleanStr(estudiosP[0].control)||'-';
+      modalidad = cleanStr(estudiosP[0].modalidad)||'-';
+      horaIni   = cleanStr(estudiosP[0].hora_ini)||'-';
+      horaFin   = cleanStr(estudiosP[0].hora_fin)||'-';
+    } else if(tareasP.length){
+      const sala = cleanStr(tareasP[0].sala);
+      const p = sala.split(/·|-/).map(s=>cleanStr(s)).filter(Boolean);
+      estudio = p[0]||sala||'-';
+      control = p[1]||cleanStr(tareasP[0].control)||'-';
+      horaIni = cleanStr(tareasP[0].ini||tareasP[0].hora_ini)||'-';
+      horaFin = cleanStr(tareasP[0].fin||tareasP[0].hora_fin)||'-';
+    }
+
+    htmlBloques += `
+      <div class="prog-block">
+        <div class="prog-header">
+          <span class="prog-name">${escapeHtml(programa)}</span>
+          <span class="prog-meta">${escapeHtml(estudio)} · ${escapeHtml(control)} · ${escapeHtml(horaIni)}${horaFin!=='-'?' → '+escapeHtml(horaFin):''}</span>
+          <span class="prog-modal">${escapeHtml(modalidad)}</span>
+        </div>
+      </div>`;
+
+    // Operadores por programa
+    if(tareasP.length){
+      const opMap = {};
+      operadores.forEach(op => {
+        opMap['N|'+normalizeText(op.nombre)] = op;
+        if(op.legajo) opMap['L|'+cleanStr(op.legajo)] = op;
+      });
+      const agrupado = {};
+      tareasP.forEach(t => {
+        const op = opMap['L|'+cleanStr(t.legajo)] || opMap['N|'+normalizeText(t.nombre||t.operador)] || null;
+        const area = cleanStr(t.area)||(op?cleanStr(op.area):'SIN ÁREA');
+        const sub  = cleanStr(t.subarea)||(op?cleanStr(op.subarea):'-');
+        if(!agrupado[area]) agrupado[area]={};
+        if(!agrupado[area][sub]) agrupado[area][sub]=[];
+        agrupado[area][sub].push({ nombre:cleanStr(t.nombre||t.operador), legajo:cleanStr(t.legajo), ini:cleanStr(t.ini||t.hora_ini), fin:cleanStr(t.fin||t.hora_fin), sala:cleanStr(t.sala||t.estudio), estado:cleanStr(t.estado), notas:cleanStr(t.notas) });
+      });
+      htmlOps += `<div class="prog-block"><div class="prog-header"><span class="prog-name">${escapeHtml(programa)}</span><span class="prog-meta">${tareasP.length} operador(es)</span></div>`;
+      Object.keys(agrupado).sort((a,b)=>a.localeCompare(b,'es')).forEach(area => {
+        htmlOps += `<div class="area-title">${escapeHtml(area)}</div>`;
+        Object.keys(agrupado[area]).sort((a,b)=>a.localeCompare(b,'es')).forEach(sub => {
+          if(sub&&sub!=='-') htmlOps+=`<div class="subarea-title">${escapeHtml(sub)}</div>`;
+          htmlOps+='<div class="op-list">';
+          agrupado[area][sub].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(op=>{
+            htmlOps+=`<div class="op-item"><strong>${escapeHtml(op.nombre)}</strong>${op.legajo?' · '+escapeHtml(op.legajo):''}<span class="badge ${badgeClass(op.estado)}">${escapeHtml(op.estado||'pendiente')}</span><div class="op-detail">${op.ini||op.fin?'🕐 '+escapeHtml(op.ini)+(op.fin?' → '+escapeHtml(op.fin):''):''}${op.sala?' · 📍 '+escapeHtml(op.sala):''}${op.notas?'<br>💬 '+escapeHtml(op.notas):''}</div></div>`;
+          });
+          htmlOps+='</div>';
+        });
+      });
+      htmlOps+='</div>';
+    }
+  });
+
+  $('bloqueInfo').innerHTML = htmlBloques || '<div class="empty">Sin datos de estudio.</div>';
+  $('operadoresInfo').innerHTML = htmlOps || '<div class="empty">Sin operadores asignados.</div>';
+}
+</script>
+</body>
+</html>
