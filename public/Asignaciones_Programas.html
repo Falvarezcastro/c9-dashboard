@@ -65,6 +65,9 @@ details[open] .flecha{transform:rotate(90deg)}
 .persona.ahora b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22a06b;margin-right:8px}
 .leyenda{color:var(--suave);margin:0 0 14px}
 .leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22a06b;margin-right:7px}
+.etq.pronto{background:var(--info-suave);color:var(--info)}
+:root[data-tema="oscuro"] .etq.pronto{color:var(--info)}
+.proximo button{background:none;border:0;padding:6px 0;font-weight:800;color:var(--marca);text-decoration:underline;text-underline-offset:3px}
 .pasado summary{opacity:.62}
 .mostrar{margin-top:16px}
 .otras{margin-top:16px}
@@ -314,6 +317,9 @@ function minutoActual(){ const d = new Date(); return d.getHours() * 60 + d.getM
 function esHoy(){ return dia.fecha === todayIso(); }
 function enTramo(ini, fin, min){ const t = tramo(ini, fin); return !!t && min >= t.a && min < t.b; }
 function bloqueEnCurso(p, min){ return p.bloques.find(b => enTramo(b.ini, b.fin, min)); }
+// Los programas se muestran arriba desde 15 minutos antes de empezar.
+const ANTICIPO_MIN = 15;
+function bloquePorEmpezar(p, min){ return p.bloques.find(b => { const t = tramo(b.ini, b.fin); return t && t.a > min && t.a - min <= ANTICIPO_MIN; }); }
 function yaTermino(p, min){ return p.bloques.length > 0 && p.bloques.every(b => { const t = tramo(b.ini, b.fin); return t && t.b <= min; }); }
 
 // ===== DIBUJO =====
@@ -333,14 +339,15 @@ function htmlOperadores(tareas, operadores, min){
 function htmlPrograma(p, operadores, abierto, opciones){
   const { arriba = false } = opciones || {}, min = esHoy() ? minutoActual() : null;
   const actual = min === null || !p.conEstudio ? null : bloqueEnCurso(p, min);
-  const b = (arriba && actual) || p.bloques[0] || {}, n = p.tareas.length;
+  const pronto = min === null || !p.conEstudio || actual ? null : bloquePorEmpezar(p, min);
+  const b = (arriba && (actual || pronto)) || p.bloques[0] || {}, n = p.tareas.length;
   const donde = [b.estudio, b.control, b.modalidad].filter(Boolean).map(escapeHtml).join(', ');
   const extra = p.bloques.length > 1 ? ` y ${p.bloques.length - 1} bloque${p.bloques.length > 2 ? 's' : ''} más` : '';
   const conDetalle = p.bloques.length > 1 || p.bloques.some(x => x.obs);
   const bloques = conDetalle ? `<ul class="bloques">${p.bloques.map(x => `<li><b>${rango(x.ini, x.fin) || 'Sin horario'}</b> ${[x.estudio, x.control, x.modalidad].filter(Boolean).map(escapeHtml).join(', ')}${x.obs ? `. ${escapeHtml(x.obs)}` : ''}</li>`).join('')}</ul>` : '';
   return `<details data-programa="${escapeHtml(p.programa)}" class="${!arriba && min !== null && p.conEstudio && yaTermino(p, min) ? 'pasado' : ''}" ${abierto ? 'open' : ''}><summary>
     <div class="hora">${escapeHtml(b.ini || '--:--')}${b.fin ? `<small>a ${escapeHtml(b.fin)}</small>` : ''}</div>
-    <div><div class="nombre">${escapeHtml(p.programa)}${actual && !arriba ? '<span class="etq">En curso</span>' : ''}</div><div class="donde">${donde || 'Sin estudio cargado'}${extra}</div></div>
+    <div><div class="nombre">${escapeHtml(p.programa)}${actual ? '<span class="etq">En curso</span>' : pronto ? `<span class="etq pronto">Empieza en ${aMin(pronto.ini) - min} min</span>` : ''}</div><div class="donde">${donde || 'Sin estudio cargado'}${extra}</div></div>
     <div class="cuantos ${n ? '' : 'cero'}">${n ? n + (n === 1 ? ' asignación' : ' asignaciones') : 'Sin operadores'}</div>
     <svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
   </summary><div class="cuerpo">${bloques}${arriba && min !== null && p.tareas.some(t => enTramo(t.ini||t.hora_ini, t.fin||t.hora_fin, min)) ? '<p class="leyenda"><i></i>En su horario ahora</p>' : ''}${htmlOperadores(p.tareas, operadores, arriba ? min : null)}${arriba ? '' : '<button class="c9-btn mostrar" data-fijar="' + escapeHtml(p.programa) + '">Mostrar arriba</button>'}</div></details>`;
@@ -399,18 +406,23 @@ function dibujarDestacado(){
     const p = programasDia.find(x => x.norm === normalizeText(elegido));
     $('destacado').hidden = false;
     $('tituloDestacado').textContent = p ? p.programa : elegido;
-    ponerHtml($('cuerpoDestacado'), p ? `<div class="lista">${htmlPrograma(p, dia.operadores, true, { arriba:true })}</div>`
-      : '<div class="lista"><div class="empty">Ese programa no tiene bloque ni operadores en esta fecha.</div></div>');
+    let html = p ? `<div class="lista">${htmlPrograma(p, dia.operadores, true, { arriba:true })}</div>`
+      : '<div class="lista"><div class="empty">Ese programa no tiene bloque ni operadores en esta fecha.</div></div>';
+    const otros = min === null ? [] : programasDia.filter(x => x.conEstudio && x !== p && (bloqueEnCurso(x, min) || bloquePorEmpezar(x, min)));
+    if(otros.length) html += `<div class="proximo"><span>Mientras tanto</span>${otros.map(x => `<button data-fijar="${escapeHtml(x.programa)}">${escapeHtml(x.programa)}</button><span>${bloqueEnCurso(x, min) ? 'en curso' : 'por empezar'}</span>`).join('')}</div>`;
+    ponerHtml($('cuerpoDestacado'), html);
     return;
   }
   if(min === null){ $('destacado').hidden = true; $('cuerpoDestacado')._html = null; return; }
   const deEstudio = programasDia.filter(p => p.conEstudio);
   const curso = deEstudio.filter(p => bloqueEnCurso(p, min));
-  const futuros = deEstudio.flatMap(p => p.bloques.map(b => ({ p, b, t: tramo(b.ini, b.fin) }))).filter(x => x.t && x.t.a > min).sort((a,b) => a.t.a - b.t.a);
+  const pronto = deEstudio.filter(p => !bloqueEnCurso(p, min) && bloquePorEmpezar(p, min));
+  const arriba = curso.concat(pronto);
+  const futuros = deEstudio.flatMap(p => p.bloques.map(b => ({ p, b, t: tramo(b.ini, b.fin) }))).filter(x => x.t && x.t.a - min > ANTICIPO_MIN).sort((a,b) => a.t.a - b.t.a);
   const prox = futuros.filter(x => x.t.a === futuros[0].t.a);
   $('destacado').hidden = !deEstudio.length;
-  $('tituloDestacado').innerHTML = `<span class="vivo">${curso.length ? 'En curso ahora' : 'Nada en curso ahora'}</span>`;
-  ponerHtml($('cuerpoDestacado'), (curso.length ? `<div class="lista">${curso.map(p => htmlPrograma(p, dia.operadores, true, { arriba:true })).join('')}</div>` : '')
+  $('tituloDestacado').innerHTML = `<span class="vivo">${curso.length ? 'En curso ahora' : pronto.length ? 'Por empezar' : 'Nada en curso ahora'}</span>`;
+  ponerHtml($('cuerpoDestacado'), (arriba.length ? `<div class="lista">${arriba.map(p => htmlPrograma(p, dia.operadores, true, { arriba:true })).join('')}</div>` : '')
     + prox.map(x => `<div class="proximo"><span>Próximo</span><b>${escapeHtml(x.p.programa)}</b><span>${rango(x.b.ini, x.b.fin)}${[x.b.estudio, x.b.control].filter(Boolean).map(v => ', ' + escapeHtml(v)).join('')}${x.p.tareas.length ? '' : ', sin operadores'}</span></div>`).join(''));
 }
 

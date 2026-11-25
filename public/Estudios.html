@@ -895,9 +895,33 @@ function setStatus(type,text){
   document.getElementById('sheetMsg').textContent = text;
 }
 
+// Mueve la línea roja a la hora actual sin volver a leer ni a dibujar la grilla.
+let minutoLinea = -1;
+let hoyVisto = null;
+function moverLinea(){
+  const d = new Date();
+  const min = d.getHours()*60 + d.getMinutes();
+  const pos = (min - H_START*60) / (H_TOTAL*60) * 100;
+  document.querySelectorAll('.now').forEach(n => {
+    n.style.left = pos + '%';
+    n.style.display = pos >= 0 && pos <= 100 ? '' : 'none';
+  });
+}
+
 function tick(){
   const d = new Date();
   document.getElementById('clk').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  if(d.getMinutes() !== minutoLinea){
+    minutoLinea = d.getMinutes();
+    moverLinea();
+  }
+  // Si estaba mostrando hoy, a medianoche pasa al día nuevo.
+  const hoy = toISODate(d);
+  if(hoyVisto && hoy !== hoyVisto && toISODate(currentDate) === hoyVisto){
+    hoyVisto = hoy;
+    goToday();
+  }
+  hoyVisto = hoy;
 }
 setInterval(tick,1000);
 tick();
@@ -1201,7 +1225,11 @@ function createDayTable(rows, dateRef){
 
     dayRows.forEach(r => {
       const left = t2pct(r.hora_ini);
-      const width = Math.max(0.5, t2pct(r.hora_fin) - left);
+      // Si termina a las 00:00 o después de medianoche, el fin es del día siguiente.
+      const ini = parseTime(r.hora_ini), fin = parseTime(r.hora_fin);
+      const cruza = ini !== null && fin !== null && fin <= ini;
+      const derecha = cruza ? t2pct(`${Math.floor(fin / 60) + 24}:${pad(fin % 60)}`) : t2pct(r.hora_fin);
+      const width = Math.max(0.5, derecha - left);
 
       const b = document.createElement('div');
       const mod = String(r.modalidad||'').trim().toUpperCase();
