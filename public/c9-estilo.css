@@ -1,0 +1,51 @@
+/* Estilo compartido de los módulos C9. Los colores salen del logo. */
+@import url("https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap");
+:root{
+  color-scheme:light;
+  --fondo:#f7f6f9; --sup:#fff; --sup2:#f4f2f7; --texto:#33324a; --suave:#68667e; --linea:#e3e0ea;
+  --marca:#c81e45; --marca-suave:#fbe9ee; --icono:#8a2668; --boton:#33324a; --boton-texto:#fff;
+  --ok:#19724c; --ok-suave:#e5f4ec; --error:#b91c1c; --error-suave:#fdeaea; --info:#2b5fae; --info-suave:#e9f0fb;
+  --hero:linear-gradient(105deg,#d81f3a 0%,#b81d55 48%,#6b267a 100%);
+}
+:root[data-tema="oscuro"]{
+  color-scheme:dark;
+  --fondo:#14141c; --sup:#1c1c26; --sup2:#23232f; --texto:#f2f1f5; --suave:#aba9ba; --linea:#34343f;
+  --marca:#ff6b7c; --marca-suave:#3a1c2a; --icono:#e58ac4; --boton:#f2f1f5; --boton-texto:#1b1b25;
+  --ok:#6fd3a3; --ok-suave:#173327; --error:#ff8b8b; --error-suave:#3b1d22; --info:#8fb8f5; --info-suave:#1b2a42;
+  --hero:linear-gradient(105deg,#7c1426 0%,#651337 48%,#341640 100%);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 "Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+
+.c9-barra{background:var(--hero);color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:12px max(24px,calc((100% - 1352px)/2))}
+.c9-barra img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#fff}
+.c9-barra h1{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:0;line-height:1.2}
+.c9-barra .c9-hora{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.c9-barra :focus-visible{outline-color:#fff}
+.c9-plano{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:99px;text-decoration:none;
+  padding:8px 16px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.c9-plano:hover{background:rgba(0,0,0,.34)}
+
+.c9-btn{min-height:48px;padding:0 24px;border-radius:99px;font-weight:600;border:1.5px solid var(--linea);background:none;white-space:nowrap}
+.c9-btn:hover{border-color:var(--marca)}
+.c9-btn.principal{background:var(--boton);border-color:var(--boton);color:var(--boton-texto)}
+.c9-btn.principal:hover{background:var(--marca);border-color:var(--marca)}
+.c9-campo label{display:block;font-weight:600;margin-bottom:6px}
+.c9-campo{min-width:0}
+.c9-campo input,.c9-campo select{width:100%;min-width:0;min-height:48px;padding:0 15px;border-radius:12px;border:1.5px solid var(--linea);background:var(--sup);color:var(--texto)}
+.c9-campo input:focus,.c9-campo select:focus{border-color:var(--marca);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--marca) 22%,transparent)}
+
+@media(max-width:640px){
+  .c9-barra{padding:10px 16px}
+  .c9-barra h1{font-size:18px}
+  .c9-plano .txt{display:none}
+  .c9-plano{padding:8px 13px}
+  .c9-barra{flex-wrap:nowrap;gap:10px}
+  .c9-barra h1{flex:1;min-width:0}
+  .c9-barra .c9-hora{display:none}
+}
+@media print{.c9-barra{background:none;color:#000}.c9-plano{display:none}}

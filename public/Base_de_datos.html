@@ -964,7 +964,7 @@ async function startApp(user) {
   // Inits que originalmente estaban al final del archivo
   syncEstudios();
   syncControles();
-  loadColeccionesExplorer(false);
+  // El Explorador se carga recién al abrir su pestaña: lee hasta 100 documentos por colección.
   loadGruposUsuarios(false);
 }
 
@@ -1079,7 +1079,7 @@ async function loadData(forceRefresh = false){
     $('statAus').textContent  = $('countAus').textContent  = allAusencias.length;
 
     renderOperadores(); renderProgramas(); renderSalas(); renderAusencias();
-    await Promise.all([loadTurnos(), loadTareasSalas(), loadEstudiosDiario(), syncEstudios(), syncControles(), loadColeccionesExplorer(false), loadGruposUsuarios(false)]);
+    await Promise.all([loadTurnos(), loadTareasSalas(), loadEstudiosDiario(), syncEstudios(), syncControles(), loadGruposUsuarios(false)]);
   } catch(err){ alert('Error: ' + err.message); }
 }
 
@@ -1822,7 +1822,7 @@ function renderExplorer(){
     </tr>`).join('') : '<tr><td colspan="2" class="empty">Sin documentos para mostrar</td></tr>';
 }
 
-async function deleteTareaSala(id){ if(!confirm('¿Eliminar tarea de sala?')) return; try { await auditLog.wrappedDelete('tareas_salas', id, 'tarea sala '+id); } catch(e){ alert('Error: '+e.message); return; } loadTareasSalas(); loadColeccionesExplorer(true); }
+async function deleteTareaSala(id){ if(!confirm('¿Eliminar tarea de sala?')) return; try { await auditLog.wrappedDelete('tareas_salas', id, 'tarea sala '+id); } catch(e){ alert('Error: '+e.message); return; } loadTareasSalas(); allColecciones = []; }
 
 function copiarColeccionActual(){
   const collectionName = ($('explorerCollection')||{}).value || COLECCIONES_EXPLORER[0];
@@ -1831,7 +1831,7 @@ function copiarColeccionActual(){
   navigator.clipboard.writeText(texto).then(()=>alert('JSON copiado al portapapeles')).catch(()=>alert('No se pudo copiar'));
 }
 
-async function deleteTurno(id){ if(!confirm('¿Eliminar turno?')) return; try { await auditLog.wrappedDelete('turnos', id, 'turno '+id); } catch(e){ alert('Error: '+e.message); return; } loadTurnos(); loadColeccionesExplorer(true); }
+async function deleteTurno(id){ if(!confirm('¿Eliminar turno?')) return; try { await auditLog.wrappedDelete('turnos', id, 'turno '+id); } catch(e){ alert('Error: '+e.message); return; } loadTurnos(); allColecciones = []; }
 async function borrarTurnosDelDia(){
   const f = $('fechaTurnos').value;
   if(!confirm(`¿BORRAR TODOS los turnos del ${f}?`)) return;
@@ -1840,7 +1840,7 @@ async function borrarTurnosDelDia(){
     const eliminados = await auditLog.wrappedBatchDelete('turnos', queryRef, `turnos del ${f}`);
     alert(`Eliminados ${eliminados} turnos`);
     loadTurnos();
-    loadColeccionesExplorer(true);
+    allColecciones = [];  // El Explorador se vuelve a leer la próxima vez que se abra
   } catch(e){ alert('Error: '+e.message); }
 }
 

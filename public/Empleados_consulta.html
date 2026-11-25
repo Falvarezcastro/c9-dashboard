@@ -1,77 +1,109 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>C9 · Consulta de Empleado</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C9 · Consulta de empleado</title>
+<link rel="icon" href="C9.jpeg">
+<script src="c9-tema.js"></script>
+<link rel="stylesheet" href="c9-estilo.css">
 <style>
-:root{
-  --bg:#07111f; --head:#06101d; --panel:#ffffff; --panel2:#f7fbff; --line:#d7e2f1;
-  --text:#07142b; --muted:#65738a; --blue:#005bd8; --blue2:#0b78ff;
-  --green:#079b35; --red:#df1515; --orange:#f47c12; --shadow:0 10px 28px rgba(0,0,0,.18);
+main{max-width:1400px;margin:0 auto;padding:24px 24px 48px}
+.filtros{background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:22px;display:grid;
+  grid-template-columns:minmax(220px,1.6fr) minmax(150px,1fr) minmax(150px,1fr) auto auto;gap:16px;align-items:end}
+.filtros.loading{opacity:.65;pointer-events:none}
+.pie{grid-column:1/-1;display:flex;gap:10px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.detalle{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}
+.detalle input{width:20px;height:20px;accent-color:var(--marca);margin:0}
+.status{display:flex;align-items:center;gap:8px;color:var(--suave)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--suave)}
+.dot.ok{background:#22a06b}.dot.err{background:#d92d3a}.dot.sync{background:#d99a12}
+.msg{display:none;grid-column:1/-1;padding:11px 15px;border-radius:12px;font-weight:600}
+.msg.ok{display:block;background:var(--ok-suave);color:var(--ok)}
+.msg.err{display:block;background:var(--error-suave);color:var(--error)}
+.msg.info{display:block;background:var(--info-suave);color:var(--info)}
+.opciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.opciones:empty{display:none}
+.opcion{text-align:left;padding:9px 16px;min-height:48px;border-radius:12px;border:1.5px solid var(--linea);background:var(--sup);line-height:1.3}
+.opcion:hover{border-color:var(--marca)}.opcion b{font-weight:600}.opcion span{display:block;color:var(--suave);font-size:15px}
+.titulo{font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.25;margin:34px 0 16px;color:var(--suave)}
+.titulo span{color:var(--texto)}
+.resumen{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linea);border-radius:18px;background:var(--sup);margin:0 0 20px}
+.resumen div{padding:18px 22px;min-width:0}.resumen div+div{border-left:1px solid var(--linea)}
+.resumen dt{color:var(--suave)}.resumen dd{margin:2px 0 0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.resumen .chico{font-size:21px;line-height:1.6}
+.tabla{background:var(--sup);border:1px solid var(--linea);border-radius:18px;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--suave);padding:13px 16px;border-bottom:1px solid var(--linea);white-space:nowrap;background:var(--sup2)}
+td{padding:14px 16px;border-bottom:1px solid var(--linea);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.today td{background:var(--marca-suave)}
+tr.no-work td{color:var(--suave)}
+.fecha{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dia small{display:block;font-size:14px;font-weight:600;color:var(--marca)}
+.time-big{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.time-empty{white-space:nowrap}
+.hours{font-weight:800;font-variant-numeric:tabular-nums}
+.acts{font-variant-numeric:tabular-nums}
+.main-text{font-weight:600}.sub-text{display:block;color:var(--suave);font-size:15px}
+.multi div+div{margin-top:5px}
+.hide-extra .extra{display:none}
+.empty{padding:34px;text-align:center;color:var(--suave)}
+.rango{color:var(--suave);margin:14px 2px 0}
+@media(max-width:1000px){.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros .emp{grid-column:1/-1}.resumen{grid-template-columns:1fr 1fr}.resumen div:nth-child(3){border-left:0}.resumen div:nth-child(n+3){border-top:1px solid var(--linea)}}
+@media(max-width:760px){
+  main{padding:16px 16px 40px}.filtros{padding:16px}
+  .resumen div{padding:14px 16px}.resumen dd{font-size:23px}.resumen .chico{font-size:17px}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  table,tbody,tr,td{display:block}
+  tr{padding:14px 16px;border-bottom:1px solid var(--linea)}tr:last-child{border-bottom:0}tr.today{background:var(--marca-suave)}
+  td{padding:3px 0;border:0}td:empty{display:none}
+  .fecha{display:inline-block;margin-right:10px}.dia{display:inline-block}.dia small{display:inline;margin-left:8px}tr.today td{background:none}
+  td[data-l]{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px}td[data-l]::before{content:attr(data-l);color:var(--suave)}
+  .hide-extra td.extra{display:none}
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#061326,#07111f);color:var(--text);font-size:15px}
-.topbar{height:58px;background:linear-gradient(90deg,#061326,#08275b);color:white;display:flex;align-items:center;gap:16px;padding:0 26px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.logo{font-size:25px;font-weight:900;color:#0b8dff;letter-spacing:.5px}.title{font-size:20px;font-weight:900;letter-spacing:.3px}.top-spacer{flex:1}.clock{font-weight:700}.theme-btn{background:transparent;color:#ffd44f;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 10px;font-size:18px;cursor:pointer}
-.wrap{max-width:1500px;margin:0 auto;padding:20px 24px 26px}.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:14px}.filters{padding:18px;display:grid;grid-template-columns:1.25fr 1fr 1fr auto auto;gap:18px;align-items:end}.field label{display:block;color:#17376c;font-size:13px;font-weight:900;text-transform:uppercase;margin-bottom:8px}.field input{width:100%;height:52px;border:1px solid #c7d5e8;border-radius:8px;padding:0 16px;font-size:18px;font-weight:800;background:#fff;color:#07142b}.btn{height:52px;border:0;border-radius:8px;padding:0 28px;font-size:16px;font-weight:900;cursor:pointer}.btn-primary{background:linear-gradient(180deg,#0b7dff,#005bd8);color:white}.btn-secondary{background:white;border:1px solid #c7d5e8;color:#15213a}.msg{display:none;margin:0 18px 16px;padding:12px 14px;border-radius:8px;font-weight:800}.msg.ok{display:block;background:#e8fff0;color:#08752a}.msg.err{display:block;background:#ffecec;color:#c31616}.msg.info{display:block;background:#eef6ff;color:#005bd8}
-.status{color:#b8c8de;font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:#8ba0bd}.dot.ok{background:#0fbe43}.dot.err{background:#e02d2d}.dot.sync{background:#f5be25;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}
-.options{padding:14px 18px;background:#eef6ff;display:flex;align-items:center;gap:14px}.options input{width:22px;height:22px;accent-color:var(--blue)}.options strong{font-size:17px}.options span{color:#22334f;margin-left:16px}
-.table-box{padding:16px 18px 8px;overflow:auto}.range-title{font-size:18px;font-weight:900;color:#0b63dd;margin-bottom:12px;text-align:center}.range-title span{color:#0b1b34}table{width:100%;border-collapse:collapse;min-width:1020px}th{background:linear-gradient(180deg,#065ee2,#0046b8);color:white;text-align:left;padding:13px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.2px}td{padding:13px 12px;border-bottom:1px solid #dbe5f2;vertical-align:middle;color:#07142b}tr.today{background:#eaf4ff}tr.no-work{background:#fff}tr:hover{background:#f2f7ff}.row-check{width:22px;height:22px;accent-color:var(--blue)}.fecha{font-size:16px;font-weight:900}.dia{font-size:17px;font-weight:900}.dia.work{color:var(--green)}.dia.today{color:var(--blue)}.dia.off{color:var(--red)}.small-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;background:currentColor}.time-big{font-size:34px;font-weight:950;letter-spacing:.5px;color:#07142b;white-space:nowrap}.time-empty{font-size:30px;color:#818ca1;font-weight:900;letter-spacing:2px}.hours{font-size:27px;font-weight:950;color:var(--green);white-space:nowrap}.hours.zero{color:var(--red)}.acts{font-size:19px;font-weight:900;text-align:center}.main-text{font-weight:900}.sub-text{display:block;font-size:13px;color:#40506a;margin-top:3px}.multi div{margin-bottom:5px}.obs{font-weight:700}.arrow{font-size:28px;color:#1d3150;text-align:right}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 18px}.sum-card{background:linear-gradient(180deg,#ffffff,#f1f7ff);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;align-items:center;gap:14px}.ico{font-size:34px}.sum-label{font-size:13px;color:#004fc0;font-weight:900;text-transform:uppercase}.sum-value{font-size:29px;font-weight:950;margin-top:4px;color:#07142b}.footer{height:42px;color:#d9e8ff;display:flex;align-items:center;justify-content:space-between;font-size:14px}.muted{color:#7a879b}.hide-extra .extra{display:none}.hide-extra table{min-width:620px}.hide-extra .time-big{font-size:38px}.empty{padding:28px;text-align:center;color:#697890;font-weight:800}.loading{opacity:.65;pointer-events:none}
-@media(max-width:900px){.filters{grid-template-columns:1fr}.btn{width:100%}.summary{grid-template-columns:1fr}.time-big{font-size:28px}.wrap{padding:14px}.title{font-size:17px}}
+@media print{.filtros{display:none}.tabla,.resumen{border-radius:0}}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="logo">C9</div><div class="title">CONSULTA DE EMPLEADO</div>
-  <div class="top-spacer"></div><div class="clock" id="clock">--:--:--</div><button class="theme-btn" title="Tema">☀️</button>
-</div>
-<div class="wrap">
-  <div class="status"><span class="dot sync" id="statusDot"></span><span id="statusMsg">Verificando sesión...</span></div>
-  <div class="box filters" id="filterBox">
-    <div class="field"><label>Empleado</label><input id="busquedaEmpleado" list="listaEmpleados" placeholder="Nombre o legajo" autocomplete="off"><datalist id="listaEmpleados"></datalist></div>
-    <div class="field"><label>Fecha desde</label><input type="date" id="fechaDesde"></div>
-    <div class="field"><label>Fecha hasta</label><input type="date" id="fechaHasta"></div>
-    <button class="btn btn-primary" id="btnFiltrar">🔎 BUSCAR</button>
-    <button class="btn btn-secondary" id="btnLimpiar">🧹 LIMPIAR</button>
-    <div class="msg" id="msg" style="grid-column:1/-1"></div>
+<header class="c9-barra">
+  <img src="C9.jpeg" alt="elnueve">
+  <h1>Consulta de empleado</h1>
+  <div class="c9-hora" id="clock">--:--:--</div>
+  <button class="c9-plano" data-c9-tema></button>
+  <a class="c9-plano" href="index.html">Panel</a>
+</header>
+<main>
+  <div class="filtros" id="filterBox">
+    <div class="c9-campo emp"><label for="busquedaEmpleado">Empleado</label><input id="busquedaEmpleado" list="listaEmpleados" placeholder="Nombre o legajo" autocomplete="off"><datalist id="listaEmpleados"></datalist></div>
+    <div class="c9-campo"><label for="fechaDesde">Desde</label><input type="date" id="fechaDesde"></div>
+    <div class="c9-campo"><label for="fechaHasta">Hasta</label><input type="date" id="fechaHasta"></div>
+    <button class="c9-btn principal" id="btnFiltrar">Buscar</button>
+    <button class="c9-btn" id="btnLimpiar">Limpiar</button>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="opciones" id="opciones"></div>
+    <div class="pie">
+      <label class="detalle"><input type="checkbox" id="chkExtra" checked> Mostrar horas, actividades, programas, controles y observaciones</label>
+      <div class="status"><span class="dot sync" id="statusDot"></span><span id="statusMsg">Verificando sesión...</span></div>
+    </div>
   </div>
-  <div class="box options">
-    <input type="checkbox" id="chkExtra" checked>
-    <strong>INFORMACIÓN ADICIONAL</strong>
-    <span>Mostrar horas de trabajo, actividades, programas, controles y observaciones</span>
-  </div>
-  <div class="box" id="resultadoBox">
-    <div class="table-box">
-      <div class="range-title" id="tituloResultado">Mostrando días del período</div>
+  <div id="resultadoBox">
+    <h2 class="titulo" id="tituloResultado">Elegí un empleado y un período</h2>
+    <dl class="resumen">
+      <div><dt>Días trabajados</dt><dd id="totalDias">0</dd></div>
+      <div><dt>Horas trabajadas</dt><dd id="totalHoras">0.0</dd></div>
+      <div><dt>Actividades</dt><dd id="totalActividades">0</dd></div>
+      <div><dt>Primer ingreso</dt><dd class="chico" id="primerIngreso">-</dd></div>
+    </dl>
+    <div class="tabla">
       <table>
-        <thead>
-          <tr>
-            <th></th>
-            <th>Fecha</th>
-            <th>Día</th>
-            <th>Ingreso - Egreso</th>
-            <th class="extra">Horas trabajadas</th>
-            <th class="extra">Actividades</th>
-            <th class="extra">Programas / Estudios</th>
-            <th class="extra">Controles</th>
-            <th class="extra">Observaciones</th>
-            <th></th>
-          </tr>
-        </thead>
+        <thead><tr><th>Fecha</th><th>Día</th><th>Ingreso - Egreso</th><th class="extra">Horas</th><th class="extra">Actividades</th><th class="extra">Programas y estudios</th><th class="extra">Controles</th><th class="extra">Observaciones</th></tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
-      <div id="sinResultados" class="empty" style="display:none">No hay datos para mostrar.</div>
+      <div id="sinResultados" class="empty">Los días del período aparecen acá.</div>
     </div>
-    <div class="summary">
-      <div class="sum-card"><div class="ico">🗓️</div><div><div class="sum-label">Total días trabajados</div><div class="sum-value" id="totalDias">0</div></div></div>
-      <div class="sum-card"><div class="ico">🕘</div><div><div class="sum-label">Horas trabajadas totales</div><div class="sum-value" id="totalHoras">0.0</div></div></div>
-      <div class="sum-card"><div class="ico">☑️</div><div><div class="sum-label">Total actividades</div><div class="sum-value" id="totalActividades">0</div></div></div>
-      <div class="sum-card"><div class="ico">🚪</div><div><div class="sum-label">Primer ingreso</div><div class="sum-value" id="primerIngreso" style="font-size:24px">-</div></div></div>
-    </div>
+    <p class="rango" id="rangeFooter"></p>
   </div>
-  <div class="footer"><span>C9 - Sistema de Operaciones</span><span id="rangeFooter">-</span><span>Sesión activa 🟢</span></div>
-</div>
+</main>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -93,8 +125,8 @@ function minutesBetween(a,b){if(!a||!b)return 0;const m1=String(a).match(/^(\d{1
 function timeRange(a,b){return a&&b?`${a} - ${b}`:'--:-- - --:--';}
 function setStatus(type,msg){$('statusDot').className='dot '+(type==='ok'?'ok':type==='error'?'err':'sync');$('statusMsg').textContent=msg;}
 function showMsg(text,type='ok'){const el=$('msg');el.textContent=text;el.className='msg '+(type==='error'?'err':type==='info'?'info':'ok');}
-function hideMsg(){$('msg').className='msg';}
-function setLoading(on){$('filterBox').classList.toggle('loading',on);$('btnFiltrar').textContent=on?'BUSCANDO...':'🔎 BUSCAR';}
+function hideMsg(){$('msg').className='msg';$('opciones').innerHTML='';}
+function setLoading(on){$('filterBox').classList.toggle('loading',on);$('btnFiltrar').textContent=on?'Buscando...':'Buscar';}
 function tick(){ $('clock').textContent=new Date().toLocaleTimeString('es-AR',{hour12:false}); } setInterval(tick,1000); tick();
 function getFirst(t,keys){for(const k of keys){const v=cleanStr(t[k]);if(v)return v;}return '';}
 function pickProgram(t){return getFirst(t,['programa','actividad','titulo','nombre_programa'])||'Actividad';}
@@ -106,16 +138,63 @@ function toggleExtra(){ $('resultadoBox').classList.toggle('hide-extra', !$('chk
 $('chkExtra').addEventListener('change',toggleExtra); toggleExtra();
 
 auth.onAuthStateChanged(user=>{currentUser=user||null;if(!currentUser){setStatus('error','Sin sesión');showMsg('No hay sesión iniciada. Entrá primero desde el Panel Principal con tu usuario.','error');return;}setStatus('ok','Firebase conectado');cargarOperadores();});
-async function cargarOperadores(){try{const snap=await db.collection('operadores').orderBy('nombre').get();const ops=snap.docs.map(d=>d.data()).filter(o=>o.nombre);$('listaEmpleados').innerHTML=ops.map(o=>{const n=escapeHtml(o.nombre||'');const l=escapeHtml(o.legajo||'');return (l?`<option value="${l}">${l} - ${n}</option>`:'')+`<option value="${n}">${n}</option>`;}).join('');}catch(e){console.error(e);}}
-async function aplicarFiltro(){hideMsg();limpiarPantalla();const texto=cleanStr($('busquedaEmpleado').value);const desde=$('fechaDesde').value;const hasta=$('fechaHasta').value;if(!texto){showMsg('Ingresá legajo o nombre.','error');return;}if(!desde||!hasta){showMsg('Elegí fecha desde y fecha hasta.','error');return;}if(desde>hasta){showMsg('La fecha desde no puede ser mayor que hasta.','error');return;}setLoading(true);setStatus('sync','Consultando...');try{const textoNorm=normalizeText(texto);const opsSnap=await db.collection('operadores').get();const todosOps=opsSnap.docs.map(d=>({id:d.id,...d.data()}));const opsMatch=todosOps.filter(o=>normalizeText(o.nombre||'').includes(textoNorm)||cleanStr(o.legajo||'')===texto);if(!opsMatch.length){showMsg('No se encontró ningún operador con ese nombre o legajo.','error');setStatus('ok','Sin resultados');return;}let q=db.collection('turnos');q=q.where('fecha','>=',desde).where('fecha','<=',hasta);const turnosSnap=await q.get();const todosTurnos=turnosSnap.docs.map(d=>({id:d.id,...d.data()}));const nombresMatch=new Set(opsMatch.map(o=>normalizeText(o.nombre||'')));const legajosMatch=new Set(opsMatch.map(o=>cleanStr(o.legajo||'')).filter(Boolean));const turnosFiltrados=todosTurnos.filter(t=>{const n=normalizeText(t.operador||t.nombre||'');const l=cleanStr(t.legajo||'');return nombresMatch.has(n)||(l&&legajosMatch.has(l));});const empleado=opsMatch[0]||{};renderLista({empleado,turnos:turnosFiltrados,desde,hasta});setStatus('ok',`${turnosFiltrados.length} actividad(es)`);showMsg('Consulta correcta.','ok');}catch(e){showMsg('Error: '+(e.message||e),'error');setStatus('error','Error en consulta');console.error(e);}finally{setLoading(false);}}
+// Los operadores se leen una vez y se reutilizan; se releen si no aparece la persona buscada.
+let operadoresCache=null,operadoresTs=0;
+function operadoresRecientes(){return Date.now()-operadoresTs<60000;}
+async function leerOperadores(forzar=false){
+  if(!operadoresCache||forzar){
+    const snap=await db.collection('operadores').orderBy('nombre').get();
+    operadoresCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+    operadoresTs=Date.now();
+  }
+  return operadoresCache;
+}
+// ===== TURNOS DE UNA PERSONA, SIN LEER LOS DE TODOS =====
+// En turnos viejos el nombre puede estar con otras mayúsculas o acentos. Por eso se pide:
+// los turnos de su área (se filtran después, como siempre) y, en cualquier área, los que
+// coinciden por legajo o por alguna forma escrita del nombre.
+function variantesNombre(nombre){
+  const base=String(nombre||''),limpio=base.trim().replace(/\s+/g,' '),sin=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,''),titulo=t=>t.toLowerCase().replace(/(^|[\s'.-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  return [...new Set([base,limpio,limpio.toUpperCase(),titulo(limpio),sin(limpio),sin(limpio).toUpperCase(),titulo(sin(limpio))].filter(Boolean))];
+}
+async function turnosDePersona(ops,desde,hasta){
+  const fechas=datesBetween(desde,hasta),filtros=[];
+  unique(ops.map(o=>o.area)).forEach(a=>filtros.push(['area',a]));
+  unique(ops.map(o=>o.legajo)).forEach(l=>filtros.push(['legajo',l]));
+  [...new Set(ops.flatMap(o=>variantesNombre(o.nombre)))].forEach(v=>filtros.push(['operador',v],['nombre',v]));
+  const consultas=[];
+  for(let i=0;i<fechas.length;i+=30) filtros.forEach(([campo,valor])=>consultas.push(db.collection('turnos').where(campo,'==',valor).where('fecha','in',fechas.slice(i,i+30)).get()));
+  const turnos=new Map();
+  (await Promise.all(consultas)).forEach(s=>s.docs.forEach(d=>turnos.set(d.id,{id:d.id,...d.data()})));
+  // Mismo orden que la consulta anterior: por fecha y después por id.
+  return [...turnos.values()].sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.id<b.id?-1:a.id>b.id?1:0);
+}
+async function cargarOperadores(){try{const ops=(await leerOperadores()).filter(o=>o.nombre);$('listaEmpleados').innerHTML=ops.map(o=>{const n=escapeHtml(o.nombre||'');const l=escapeHtml(o.legajo||'');return (l?`<option value="${l}">${l} - ${n}</option>`:'')+`<option value="${n}">${n}</option>`;}).join('');}catch(e){console.error(e);}}
+// Devuelve grupos de operadores, uno por persona (mismo nombre). Si el legajo o el nombre
+// coinciden exactos, solo ese; si no, todas las personas cuyo nombre contiene el texto.
+function buscarPersonas(ops,texto,textoNorm){
+  const nombre=o=>normalizeText(o.nombre||'');
+  let match=ops.filter(o=>cleanStr(o.legajo||'')===texto);
+  if(!match.length) match=ops.filter(o=>nombre(o)===textoNorm);
+  if(!match.length) match=ops.filter(o=>nombre(o).includes(textoNorm));
+  const grupos=new Map();
+  match.forEach(o=>{const k=nombre(o);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(o);});
+  return [...grupos.values()].sort((a,b)=>(a[0].nombre||'').localeCompare(b[0].nombre||'','es'));
+}
+function mostrarOpciones(personas){
+  const max=24;
+  showMsg(personas.length>max?`Coinciden ${personas.length} personas. Elegí una o escribí más letras.`:`Coinciden ${personas.length} personas. Elegí una:`,'info');
+  $('opciones').innerHTML=personas.slice(0,max).map(p=>{const o=p[0],extra=[o.area,o.legajo?'legajo '+o.legajo:''].map(cleanStr).filter(Boolean).join(', ');return `<button type="button" class="opcion" data-nombre="${escapeHtml(o.nombre)}"><b>${escapeHtml(o.nombre)}</b>${extra?`<span>${escapeHtml(extra)}</span>`:''}</button>`;}).join('');
+}
+async function aplicarFiltro(){hideMsg();limpiarPantalla();const texto=cleanStr($('busquedaEmpleado').value);const desde=$('fechaDesde').value;const hasta=$('fechaHasta').value;if(!texto){showMsg('Ingresá legajo o nombre.','error');return;}if(!desde||!hasta){showMsg('Elegí fecha desde y fecha hasta.','error');return;}if(desde>hasta){showMsg('La fecha desde no puede ser mayor que hasta.','error');return;}setLoading(true);setStatus('sync','Consultando...');try{const textoNorm=normalizeText(texto);let todosOps=await leerOperadores();let personas=buscarPersonas(todosOps,texto,textoNorm);if(!personas.length&&!operadoresRecientes()){todosOps=await leerOperadores(true);personas=buscarPersonas(todosOps,texto,textoNorm);}if(personas.length>1){mostrarOpciones(personas);setStatus('ok',`${personas.length} coincidencias`);return;}const opsMatch=personas[0]||[];if(!opsMatch.length){showMsg('No se encontró ningún operador con ese nombre o legajo.','error');setStatus('ok','Sin resultados');return;}const todosTurnos=await turnosDePersona(opsMatch,desde,hasta);const nombresMatch=new Set(opsMatch.map(o=>normalizeText(o.nombre||'')));const legajosMatch=new Set(opsMatch.map(o=>cleanStr(o.legajo||'')).filter(Boolean));const turnosFiltrados=todosTurnos.filter(t=>{const n=normalizeText(t.operador||t.nombre||'');const l=cleanStr(t.legajo||'');return nombresMatch.has(n)||(l&&legajosMatch.has(l));});const empleado=opsMatch[0]||{};renderLista({empleado,turnos:turnosFiltrados,desde,hasta});setStatus('ok',`${turnosFiltrados.length} actividad(es)`);showMsg('Consulta correcta.','ok');}catch(e){showMsg('Error: '+(e.message||e),'error');setStatus('error','Error en consulta');console.error(e);}finally{setLoading(false);}}
 function renderLista({empleado,turnos,desde,hasta}){const porFecha={};turnos.forEach(t=>{const f=cleanStr(t.fecha);if(!porFecha[f])porFecha[f]=[];porFecha[f].push(t);});let totalDias=0,totalMin=0,totalActs=0,primer=null;const filas=datesBetween(desde,hasta).reverse().map(fecha=>{const ts=porFecha[fecha]||[];const ingreso=getBest(ts,['empresa_entrada','ingreso_empresa','ingreso','entrada_empresa','ini','hora_ini'],true);const egreso=getBest(ts,['empresa_salida','egreso_empresa','egreso','salida_empresa','fin','hora_fin'],false);const min=minutesBetween(ingreso,egreso);const horas=(min/60).toFixed(1);const has=ts.length>0;if(has){totalDias++;totalActs+=ts.length;totalMin+=min;if(ingreso&&(!primer||fecha<primer.fecha))primer={fecha,hora:ingreso};}
 const progs=unique(ts.map(t=>pickProgram(t))).map(p=>{const t=ts.find(x=>pickProgram(x)===p)||{};const est=pickStudio(t);return `<div><span class="main-text">${escapeHtml(p)}</span>${est?`<span class="sub-text">${escapeHtml(est)}</span>`:''}</div>`;}).join('')||'-';
-const controls=unique(ts.map(pickControl)).map(c=>`<div>${escapeHtml(c)}</div>`).join('')||'-';const obs=unique(ts.map(t=>getFirst(t,['notas','observaciones','obs']))).join('<br>')||(has?'Horario empresa':'Sin actividad');const dia=diaSemana(fecha);const today=fecha===todayIso();const clsDia=today?'today':has?'work':'off';return `<tr class="${today?'today ':''}${!has?'no-work':''}">
-<td><input class="row-check" type="checkbox" ${has?'checked':''}></td><td class="fecha">${formatDate(fecha)}</td><td class="dia ${clsDia}">${dia}<span class="small-dot"></span></td><td>${has?`<span class="time-big">${escapeHtml(timeRange(ingreso,egreso))}</span>`:`<span class="time-empty">--:-- - --:--</span>`}</td><td class="extra"><span class="hours ${min?'':'zero'}">${horas}</span></td><td class="extra acts">${ts.length}</td><td class="extra multi">${progs}</td><td class="extra multi">${controls}</td><td class="extra obs">${escapeHtml(obs)}</td><td class="arrow">›</td></tr>`;});$('tablaBody').innerHTML=filas.join('');$('sinResultados').style.display=filas.length?'none':'block';$('totalDias').textContent=totalDias;$('totalHoras').textContent=(totalMin/60).toFixed(1);$('totalActividades').textContent=totalActs;$('primerIngreso').textContent=primer?`${formatDate(primer.fecha)} ${primer.hora}`:'-';const nom=escapeHtml(empleado.nombre||$('busquedaEmpleado').value);$('tituloResultado').innerHTML=`Empleado: <span>${nom}</span> · del <span>${formatDate(desde)}</span> al <span>${formatDate(hasta)}</span>`;$('rangeFooter').textContent=`Mostrando del ${formatDate(desde)} al ${formatDate(hasta)}`;}
+const controls=unique(ts.map(pickControl)).map(c=>`<div>${escapeHtml(c)}</div>`).join('')||'-';const obs=unique(ts.map(t=>getFirst(t,['notas','observaciones','obs']))).map(escapeHtml).join('<br>')||(has?'Horario empresa':'Sin actividad');const dia=diaSemana(fecha);const today=fecha===todayIso();const clsDia=today?'today':has?'work':'off';return `<tr class="${today?'today ':''}${!has?'no-work':''}">
+<td class="fecha">${formatDate(fecha)}</td><td class="dia ${clsDia}">${dia}${today?'<small>Hoy</small>':''}</td><td>${has?`<span class="time-big">${escapeHtml(timeRange(ingreso,egreso))}</span>`:`<span class="time-empty">Sin actividad</span>`}</td><td class="extra" ${has?'data-l="Horas"':''}>${has?`<span class="hours ${min?'':'zero'}">${horas}</span>`:''}</td><td class="extra acts" ${has?'data-l="Actividades"':''}>${has?`<span>${ts.length}</span>`:''}</td><td class="extra multi" ${has?'data-l="Programas"':''}>${has?`<div>${progs}</div>`:''}</td><td class="extra multi" ${has?'data-l="Controles"':''}>${has?`<div>${controls}</div>`:''}</td><td class="extra obs" ${has?'data-l="Observaciones"':''}>${has?`<div>${obs}</div>`:''}</td></tr>`;});$('tablaBody').innerHTML=filas.join('');$('sinResultados').style.display=filas.length?'none':'block';$('totalDias').textContent=totalDias;$('totalHoras').textContent=(totalMin/60).toFixed(1);$('totalActividades').textContent=totalActs;$('primerIngreso').textContent=primer?`${formatDate(primer.fecha)} ${primer.hora}`:'-';const nom=escapeHtml(empleado.nombre||$('busquedaEmpleado').value);$('tituloResultado').innerHTML=`<span>${nom}</span>, del ${formatDate(desde)} al ${formatDate(hasta)}`;$('rangeFooter').textContent=`Mostrando del ${formatDate(desde)} al ${formatDate(hasta)}`;}
 function getBest(turnos,keys,first){const vals=[];turnos.forEach(t=>keys.forEach(k=>{const v=cleanStr(t[k]);if(v)vals.push(v);}));vals.sort();return first?vals[0]||'':vals.reverse()[0]||'';}
-function limpiarPantalla(){$('tablaBody').innerHTML='';$('sinResultados').style.display='none';$('totalDias').textContent='0';$('totalHoras').textContent='0.0';$('totalActividades').textContent='0';$('primerIngreso').textContent='-';$('tituloResultado').textContent='Mostrando días del período';$('rangeFooter').textContent='-';}
+function limpiarPantalla(){$('tablaBody').innerHTML='';$('sinResultados').style.display='block';$('totalDias').textContent='0';$('totalHoras').textContent='0.0';$('totalActividades').textContent='0';$('primerIngreso').textContent='-';$('tituloResultado').textContent='Elegí un empleado y un período';$('rangeFooter').textContent='';}
 function limpiarFiltros(){$('busquedaEmpleado').value='';const h=todayIso();$('fechaHasta').value=h;$('fechaDesde').value=addDaysIso(h,-7);limpiarPantalla();hideMsg();}
-$('btnFiltrar').addEventListener('click',aplicarFiltro);$('btnLimpiar').addEventListener('click',limpiarFiltros);$('busquedaEmpleado').addEventListener('keydown',e=>{if(e.key==='Enter')aplicarFiltro();});
+$('opciones').addEventListener('click',e=>{const b=e.target.closest('.opcion');if(!b)return;$('busquedaEmpleado').value=b.dataset.nombre;aplicarFiltro();});$('btnFiltrar').addEventListener('click',aplicarFiltro);$('btnLimpiar').addEventListener('click',limpiarFiltros);$('busquedaEmpleado').addEventListener('keydown',e=>{if(e.key==='Enter')aplicarFiltro();});
 const h=todayIso();$('fechaHasta').value=h;$('fechaDesde').value=addDaysIso(h,-7);
 </script>
 </body>

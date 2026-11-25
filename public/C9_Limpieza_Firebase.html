@@ -510,6 +510,34 @@ function setClock() {
 setInterval(setClock, 1000);
 setClock();
 
+// ========== CONTEO SIN LEER DOCUMENTOS ==========
+// Usa la consulta de conteo de Firestore: cobra 1 lectura cada 1000 documentos, en vez
+// de 1 por documento. El SDK compat no la incluye, por eso va por REST con la sesión actual.
+async function contarDocs(colId, antesDe) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('No hay sesión iniciada.');
+  const consulta = { from: [{ collectionId: colId }] };
+  if (antesDe) {
+    consulta.where = { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'LESS_THAN', value: { stringValue: antesDe } } };
+  }
+  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents:runAggregationQuery`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await user.getIdToken() },
+    body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: consulta, aggregations: [{ alias: 'n', count: {} }] } })
+  });
+  const datos = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    const error = Array.isArray(datos) ? datos[0] && datos[0].error : datos && datos.error;
+    throw new Error(`No se pudo contar ${colId}: ${(error && error.message) || 'HTTP ' + resp.status}`);
+  }
+  const fila = Array.isArray(datos) ? datos.find(x => x.result) : null;
+  const n = fila ? Number(fila.result.aggregateFields.n.integerValue) : NaN;
+  if (!Number.isFinite(n)) throw new Error(`Respuesta inesperada al contar ${colId}.`);
+  statsSessionActual.lecturas += Math.max(1, Math.ceil(n / 1000));
+  return n;
+}
+
 // ========== MAIN LOAD FUNCTION (OPTIMIZADO) ==========
 async function recargarTodo() {
   const btnRecargar = document.querySelector('button.primary[onclick*="recargarTodo"]');
@@ -563,12 +591,10 @@ async function recargarTodo() {
             return { ...col, count: conteos[col.id] || 0, offline: true };
           }
 
-          console.log('🔄 Leyendo:', col.id);
-          const snap = await db.collection(col.id).get();
-          statsSessionActual.lecturas += snap.size;
-          conteos[col.id] = snap.size;
+          const n = await contarDocs(col.id);
+          conteos[col.id] = n;
 
-          return { ...col, count: snap.size };
+          return { ...col, count: n };
         } catch(e) {
           console.error('Error leyendo', col.id, ':', e);
           throw e;
@@ -654,9 +680,8 @@ async function previewLimpiar(colId, fechaInputId, prevId, badgeId) {
   prevEl.innerHTML = 'Contando...';
 
   try {
-    const snap = await db.collection(colId).where('fecha', '<', fecha).get();
-    statsSessionActual.lecturas += snap.size;
-    const n = snap.size;
+    const n = await contarDocs(colId, fecha);
+    actualizarStatsUI();
     prevEl.innerHTML = n > 0
       ? `<strong>${fmtNum(n)} documentos</strong> < <strong>${fecha}</strong>. ¿Borrar?`
       : `Sin documentos < <strong>${fecha}</strong>.`;
@@ -715,13 +740,9 @@ async function previewMasiva() {
   prevEl.innerHTML = 'Contando...';
 
   try {
-    const [t, ts, e] = await Promise.all([
-      db.collection('turnos').where('fecha', '<', fecha).get(),
-      db.collection('tareas_salas').where('fecha', '<', fecha).get(),
-      db.collection('estudios_diario').where('fecha', '<', fecha).get(),
-    ]);
-    statsSessionActual.lecturas += (t.size + ts.size + e.size);
-    const total = t.size + ts.size + e.size;
+    const partes = await Promise.all(['turnos', 'tareas_salas', 'estudios_diario'].map(c => contarDocs(c, fecha)));
+    actualizarStatsUI();
+    const total = partes.reduce((a, b) => a + b, 0);
     prevEl.innerHTML = `${fmtNum(total)} docs anteriores a ${fecha}`;
     document.getElementById('btnMasiva').disabled = (total === 0);
   } catch(e) {
@@ -879,7 +900,8 @@ async function backupCompleto() {
   if (!confirm(
     '¿Descargar backup completo de la base?\n\n' +
     'Va a leer TODAS las colecciones de Firestore y generar un archivo JSON.\n' +
-    'Tarda aproximadamente 30-60 segundos.\n\n' +
+    'Tarda aproximadamente 30-60 segundos.\n' +
+    'Gasta 1 lectura por documento (más de 60.000): conviene hacerlo una vez por semana.\n\n' +
     'El archivo se descarga a tu carpeta de Descargas.'
   )) return;
 
@@ -921,6 +943,7 @@ async function backupCompleto() {
       btn.innerHTML = `⏳ ${colName}... (${coleccionesProcesadas}/${COLECCIONES.length})`;
       try {
         const snapshot = await db.collection(colName).get();
+        statsSessionActual.lecturas += snapshot.size;
         const docs = {};
         snapshot.forEach(doc => {
           docs[doc.id] = sanitize(doc.data());
@@ -970,6 +993,7 @@ async function backupCompleto() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
+    actualizarStatsUI();
     log(`✅ BACKUP COMPLETO descargado: ${fileName}`, 'ok');
     log(`   ${totalDocs} documentos · ${coleccionesProcesadas} colecciones · ${sizeMb} MB`, 'ok');
 

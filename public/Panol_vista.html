@@ -552,7 +552,22 @@
       }
     }
 
+    // Lee solo los movimientos de la fecha elegida.
+    let cargaSeq = 0;
+    async function leerMovimientos(fecha){
+      if(!fecha) return [];
+      const snap = await db.collection("horarios_panol").where("fecha", "==", fecha).get();
+      // Mismo orden que antes (id descendente dentro de la fecha).
+      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).reverse();
+    }
+
     async function loadData(forceRefresh = false){
+      const seq = ++cargaSeq;
+      const fechaPedida = document.getElementById("fecha").value;
+      // Mientras carga no se puede enviar el PDF: saldría con datos de otra fecha.
+      const btnPdf = document.getElementById("btnEnviarPdf");
+      btnPdf.disabled = true;
+      movimientos = [];
       const info = document.getElementById("infoMsg");
       info.className = "msg info show";
       info.textContent = "Cargando datos reales de Firebase...";
@@ -568,15 +583,16 @@
         } else {
           opsPromise = db.collection("operadores").get();
         }
-        const movPromise = db.collection("horarios_panol").orderBy("fecha", "desc").get();
+        const movPromise = leerMovimientos(fechaPedida);
 
         const [opsSnap, movSnap] = await Promise.all([opsPromise, movPromise]);
+        if(seq !== cargaSeq) return;  // Se cambió de fecha mientras cargaba
 
         if(opsSnap){
           operadores = opsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(esDelAreaPanol);
           saveStaticCacheToStorage();
         }
-        movimientos = movSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        movimientos = movSnap;
 
         rowsActuales = buildRows();
         poblarSubareas(rowsActuales);
@@ -586,7 +602,9 @@
         info.textContent = rowsActuales.length
           ? `Mostrando ${rowsActuales.length} operador(es) cargados para la fecha seleccionada.`
           : "No hay operadores cargados para esa fecha.";
+        btnPdf.disabled = false;
       }catch(err){
+        if(seq !== cargaSeq) return;
         console.error(err);
         document.getElementById("tablaBody").innerHTML = '<tr><td colspan="7" class="empty">Error cargando Firebase.</td></tr>';
         document.getElementById("timeline").innerHTML = '<div class="empty">Error cargando Firebase.</div>';
@@ -595,16 +613,7 @@
       }
     }
 
-    document.getElementById("fecha").addEventListener("change", async () => {
-      rowsActuales = buildRows();
-      poblarSubareas(rowsActuales);
-      renderTodo();
-      const info = document.getElementById("infoMsg");
-      info.className = "msg info show";
-      info.textContent = rowsActuales.length
-        ? `Mostrando ${rowsActuales.length} operador(es) cargados para la fecha seleccionada.`
-        : "No hay operadores cargados para esa fecha.";
-    });
+    document.getElementById("fecha").addEventListener("change", () => loadData());
     document.getElementById("subarea").addEventListener("change", renderTodo);
     document.getElementById("buscar").addEventListener("input", renderTodo);
     document.getElementById("btnEnviarPdf").addEventListener("click", sendPdfToMail);

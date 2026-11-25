@@ -239,7 +239,7 @@
           <div class="field"><label>Fecha filtro</label><input type="date" id="fltFecha" /></div>
           <div class="field"><label>Subárea filtro</label><select id="fltSubarea"><option value="">Todas</option></select></div>
           <div class="field"><label>Operador filtro</label><input id="fltOperador" placeholder="Buscar por nombre..." /></div>
-          <div class="actions"><button class="btn primary" onclick="renderTabla()">Aplicar</button><button class="btn" onclick="limpiarFiltros()">Quitar filtros</button></div>
+          <div class="actions"><button class="btn primary" onclick="refrescarConAviso()">Aplicar</button><button class="btn" onclick="limpiarFiltros()">Quitar filtros</button></div>
         </div>
 
         <div class="bulk-toolbar">
@@ -381,8 +381,7 @@
       $("fltFecha").value = fecha;
       $("fechaPegar").value = fecha;
       actualizarCartelFecha();
-      renderTabla();
-      actualizarStats();
+      refrescarConAviso();
     }
     function irHoy(){
       syncFechas(hoyISO());
@@ -511,9 +510,50 @@
       $("stOperadores").textContent = operadores.length;
     }
 
-    async function cargarMovimientos(){
+    // ===== LECTURAS: solo las fechas que hacen falta =====
+    // "movimientos" acumula las fechas ya vistas. Cada vez que se entra a una fecha se vuelve a
+    // leer (son pocos documentos), así también aparecen los cambios de otras personas.
+    let cargaSeq = 0;
+
+    async function cargarFecha(fecha){
+      if(!fecha) return;
+      const snap = await db.collection(COLECCION_MOVIMIENTOS).where("fecha", "==", fecha).get();
+      // Mismo orden que antes (id descendente dentro de la fecha).
+      const nuevos = snap.docs.map(doc => ({ ...doc.data(), id: doc.id })).reverse();
+      const ids = new Set(nuevos.map(m => m.id));
+      movimientos = movimientos.filter(m => m.fecha !== fecha && !ids.has(m.id)).concat(nuevos);
+    }
+
+    // Lee todo. Solo para "Quitar duplicados" o para listar sin fecha.
+    async function cargarHistorial(){
       const snap = await db.collection(COLECCION_MOVIMIENTOS).orderBy("fecha", "desc").get();
-      movimientos = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      movimientos = snap.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+    }
+
+    function olvidarMovimientos(ids){
+      const fuera = new Set(ids);
+      movimientos = movimientos.filter(m => !fuera.has(m.id));
+    }
+
+    // Relee las fechas en pantalla (y las indicadas) y vuelve a dibujar.
+    async function refrescar(otras = []){
+      const seq = ++cargaSeq;
+      const body = $("tablaBody");
+      body.innerHTML = '<tr><td colspan="11" class="empty">Cargando...</td></tr>';
+      try{
+        if(!$("fltFecha").value) await cargarHistorial();
+        else await Promise.all([...new Set([$("fltFecha").value, $("fFecha").value, ...otras].filter(Boolean))].map(cargarFecha));
+      }catch(err){
+        if(seq === cargaSeq) body.innerHTML = '<tr><td colspan="11" class="empty">No se pudieron cargar los datos.</td></tr>';
+        throw err;
+      }
+      if(seq !== cargaSeq) return;  // Se cambió de fecha mientras cargaba
+      actualizarStats();
+      renderTabla();
+    }
+
+    function refrescarConAviso(){
+      return refrescar().catch(err => { console.error(err); msg("Error al cargar: " + err.message, "err"); });
     }
 
     async function cargarAusencias(){
@@ -692,7 +732,8 @@
       const labelOriginal = btn.textContent;
       btn.textContent = "⏳ Pegando...";
       try{
-        // Detectar duplicados ya existentes en la fecha destino
+        // Detectar duplicados ya existentes en la fecha destino (leída recién)
+        await cargarFecha(fechaDestino);
         // Clave = operador_id + fecha + hora_entrada + ausencia
         const existentesEnDestino = new Set(
           movimientos
@@ -730,7 +771,7 @@
         await batch.commit();
         copiedRows = []; // limpia el portapapeles después de pegar
         $("fltFecha").value = fechaDestino;
-        await recargarTodo();
+        await refrescar();
         const aviso = salteados.length
           ? `Se pegaron ${aPegar.length} registro(s) en ${fechaDestino}. Se saltearon ${salteados.length} duplicado(s).`
           : `Se pegaron ${aPegar.length} registro(s) en ${fechaDestino}.`;
@@ -750,7 +791,7 @@
       $("fEstado").value = "presente"; $("fAusencia").value = ""; $("fObs").value = "";
     }
 
-    function limpiarFiltros(){ $("fltFecha").value = hoyISO(); $("fltSubarea").value = ""; $("fltOperador").value = ""; $("fechaPegar").value = $("fltFecha").value || hoyISO(); renderTabla(); }
+    function limpiarFiltros(){ $("fltFecha").value = hoyISO(); $("fltSubarea").value = ""; $("fltOperador").value = ""; $("fechaPegar").value = $("fltFecha").value || hoyISO(); refrescarConAviso(); }
 
     async function guardarRegistro(){
       hideMsg();
@@ -776,9 +817,10 @@
       };
 
       try{
+        const anterior = editId ? movimientos.find(m => m.id === editId) : null;
         if(editId) await db.collection(COLECCION_MOVIMIENTOS).doc(editId).update(payload);
         else { payload.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection(COLECCION_MOVIMIENTOS).add(payload); }
-        await recargarTodo();
+        await refrescar(anterior ? [anterior.fecha, fecha] : [fecha]);
         limpiarFormulario();
         msg(editId ? "Movimiento actualizado correctamente." : "Movimiento guardado correctamente.", "ok");
       }catch(err){
@@ -810,7 +852,8 @@
       if(!confirm(`¿Borrar el registro de ${r.operador_nombre} del ${r.fecha}?`)) return;
       try{
         await db.collection(COLECCION_MOVIMIENTOS).doc(id).delete();
-        await recargarTodo();
+        olvidarMovimientos([id]);
+        await refrescar();
         msg("Registro eliminado.", "ok");
       }catch(err){ console.error(err); msg("Error al borrar: " + err.message, "err"); }
     }
@@ -839,7 +882,8 @@
           await batch.commit();
         }
         selectedIds.clear();
-        await recargarTodo();
+        olvidarMovimientos(ids);
+        await refrescar();
         msg(`Se borraron ${ids.length} registro(s).`, "ok");
       }catch(err){
         console.error(err);
@@ -851,6 +895,14 @@
     }
 
     async function quitarDuplicados(){
+      try{
+        msg("Buscando duplicados en todo el historial...", "info");
+        await cargarHistorial();
+      }catch(err){
+        console.error(err);
+        msg("Error al buscar duplicados: " + err.message, "err");
+        return;
+      }
       // Agrupa por operador_id + fecha + hora_entrada + ausencia
       // Conserva el primero (más reciente por orden de carga) y marca el resto para borrar.
       const grupos = new Map();
@@ -883,7 +935,8 @@
           tanda.forEach(id => batch.delete(db.collection(COLECCION_MOVIMIENTOS).doc(id)));
           await batch.commit();
         }
-        await recargarTodo();
+        olvidarMovimientos(ids);
+        await refrescar();
         msg(`Se eliminaron ${ids.length} duplicado(s).`, "ok");
       }catch(err){
         console.error(err);
@@ -1050,7 +1103,7 @@
       try{
         await db.collection(COLECCION_OPERADORES).doc(opId).update({ licencias: list, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
         vacShowMsg("Período guardado correctamente.", "ok");
-        await recargarTodo();
+        await recargarOperadores();
         const actualizado = operadores.find(o => o.id === opId);
         if(actualizado) vacRenderPeriodosOp(actualizado);
         vacCancelEdit();
@@ -1065,7 +1118,7 @@
       list.splice(idx, 1);
       try{
         await db.collection(COLECCION_OPERADORES).doc(opId).update({ licencias: list, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
-        await recargarTodo();
+        await recargarOperadores();
         const actualizado = operadores.find(o => o.id === opId);
         if(actualizado) vacRenderPeriodosOp(actualizado);
       }catch(err){ console.error(err); vacShowMsg("Error al borrar período: " + err.message, "err"); }
@@ -1135,12 +1188,20 @@
       $("vacAñoLabel").textContent = año;
     }
 
-    async function recargarTodo(){
+    // Después de tocar una licencia: los movimientos no cambian.
+    async function recargarOperadores(){
       await cargarOperadores();
-      await cargarMovimientos();
-      await cargarAusencias();
       actualizarStats();
       renderTabla();
+      vacRenderGantt();
+    }
+
+    async function recargarTodo(){
+      await cargarOperadores();
+      await cargarAusencias();
+      // Además de lo que está en pantalla, relee las fechas de las filas seleccionadas.
+      const deSeleccion = movimientos.filter(m => selectedIds.has(m.id)).map(m => m.fecha);
+      await refrescar(deSeleccion);
       vacRenderGantt();
     }
 
@@ -1150,7 +1211,7 @@
         $("fFecha").value = $("fltFecha").value;
         $("fechaPegar").value = $("fltFecha").value;
         actualizarCartelFecha();
-        actualizarStats();
+        refrescarConAviso();
       }
     });
     $("fFecha").addEventListener("change", () => {
@@ -1158,7 +1219,7 @@
         $("fltFecha").value = $("fFecha").value;
         $("fechaPegar").value = $("fFecha").value;
         actualizarCartelFecha();
-        actualizarStats();
+        refrescarConAviso();
       }
     });
     $("areaNombre").addEventListener("change", recargarTodo);
