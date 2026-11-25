@@ -208,7 +208,7 @@
     .g-head > div{padding:6px 4px;border-right:1px solid var(--line2);font-size:10px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.06em}
     .g-head .name-col{text-align:left;padding-left:14px;font-size:13px;position:sticky;left:0;z-index:300;background:var(--gantt-head);box-shadow:2px 0 0 var(--line2)}
     .group-title{padding:4px 10px;background:var(--gantt-head);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--muted);transition:background .2s}
-    .g-row{min-height:90px;border-bottom:2px solid var(--line2);position:relative;background:var(--gantt-cell);transition:background .2s}
+    .g-row{min-height:90px;border-bottom:3px solid var(--line);position:relative;background:var(--gantt-cell);transition:background .2s}
     .g-row > div{border-right:1px solid var(--line2)}
     .name-cell{position:sticky;left:0;z-index:150;background:var(--gantt-cell);padding:8px 10px;display:flex;flex-direction:column;justify-content:center;box-shadow:2px 0 0 var(--line2)}
     .name-cell .name{font-weight:800;font-size:19px;line-height:1.1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -397,6 +397,18 @@
 .est-ref-grabado{border:2px dashed rgba(255,255,255,.55);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.14),rgba(255,255,255,.14) 3px,rgba(0,0,0,.14) 3px,rgba(0,0,0,.14) 6px)}
 .est-ref-especial{border:2px solid #f59e0b;box-shadow:0 0 8px rgba(245,158,11,.45)}
 
+  /* ===== PRINT / PDF ===== */
+  @media print {
+    @page { size: A3 landscape; margin: 6mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .topbar, .tabs, .wrap > .panel:not(#ganttPanelBody), .fd-date { display: none !important; }
+    .wrap { padding: 0 !important; max-width: 100% !important; }
+    #ganttPanelBody { display: block !important; overflow: visible !important; padding: 4px !important; }
+    .gantt-wrap { max-height: none !important; overflow: visible !important; height: auto !important; }
+    #estudiosGanttWrap { overflow: visible !important; }
+    #print-header { display: flex !important; }
+  }
+  #print-header { display: none; align-items: center; gap: 10px; padding: 4px 0 8px; font-size: 13px; font-weight: 700; color: var(--text); border-bottom: 2px solid var(--line); margin-bottom: 8px; }
 </style>
 </head>
 <body class="theme-claro">
@@ -471,6 +483,7 @@
         <button class="btn primary" id="btnActualizar">ACTUALIZAR</button>
         <button class="btn" id="btnRecargarBase" title="Recarga operadores, programas y ausencias">↺ RECARGAR BASE</button>
         <button class="btn" id="btnEnviarPdf">ENVIAR PDF A MI MAIL</button>
+        <button class="btn" id="btnWhatsApp" onclick="compartirGanttWA()" title="Genera PDF del Gantt" style="background:#e53935;border-color:#e53935;color:#fff">📄 PDF</button>
       </div>
     </div>
 
@@ -507,6 +520,7 @@
     </div>
 
     <div class="panel" id="ganttPanelBody">
+      <div id="print-header"></div>
       <!-- Aviso de programas sin operador asignado -->
       <div id="alertaSinOperador" style="display:none;margin-bottom:8px;padding:10px 14px;background:#fff4e5;border:1px solid #f0c97a;border-left:4px solid #d97706;border-radius:10px;color:#7a4f00;font-size:13px;line-height:1.5"></div>
       <!-- Sección fija: Controles y Estudios -->
@@ -1250,17 +1264,21 @@ function sndTapeBindProgramaSelectReal(){
 
     // ========== FIREBASE AUTH ==========
     let currentUser = null;
+    let _authStateChecked = false;
 
     // Este módulo usa la sesión ya abierta desde el index.
     // No inicia sesión anónima y no toca la sesión existente.
     auth.onAuthStateChanged(user => {
+      if (_authStateChecked) return;
+      _authStateChecked = true;
       if (user) {
         currentUser = user;
         try { localStorage.setItem('c9_user_email', user.email); } catch(e){}
         loadData();
-      } else {
+      }
+      else {
         console.log('[Auth] Sin sesión activa, redirigiendo al panel principal...');
-        window.location.replace('/');
+        setTimeout(() => { if (!currentUser) window.location.replace('/'); }, 1200);
       }
     });
 
@@ -1884,17 +1902,21 @@ function sndTapeBindProgramaSelectReal(){
 
     function normalizeEstudio(value) {
       const raw = String(value || '').trim();
-      if (!raw) return '';
-      const m = raw.match(/(?:est\.?\s*)(\d+)/i);
+      if (!raw || raw === '-') return '';
+      const compact = raw.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const m = compact.match(/(?:est(?:udio)?\.?\s*)(\d+)/i);
       if (m) return `Est. ${Number(m[1])}`;
+      if (/^\d+$/.test(compact)) return `Est. ${Number(compact)}`;
       return raw;
     }
 
     function normalizeControl(value) {
       const raw = String(value || '').trim().toUpperCase();
       if (!raw || raw === '-') return '';
-      if (raw === 'CONTROL 4') return 'C4';
-      if (raw === 'CONTROL 8') return 'C8';
+      if (raw === 'CONTROL 4' || raw === 'CONTROL_4' || raw === 'CONTROL-4') return 'C4';
+      if (raw === 'CONTROL 8' || raw === 'CONTROL_8' || raw === 'CONTROL-8') return 'C8';
+      const m = raw.match(/^CONTROL[\s._-]*(\d+)$/);
+      if (m) return `C${m[1]}`;
       return raw;
     }
 
@@ -4386,6 +4408,33 @@ function tBindActiveFieldSync(){
     setTimeout(tBindActiveFieldSync, 50);
   }
 })();
+
+function compartirGanttWA() {
+  const btn = document.getElementById('btnWhatsApp');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Preparando...'; }
+  try {
+    const fechaVal = document.getElementById('fecha')?.value || '';
+    const printHeader = document.getElementById('print-header');
+    if(printHeader) {
+      if(fechaVal) {
+        const d = new Date(fechaVal + 'T12:00:00');
+        const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+        printHeader.innerHTML = '<strong>SONIDO &nbsp;·&nbsp; ' + d.toLocaleDateString('es-AR', opts).toUpperCase() + '</strong>';
+      } else { printHeader.innerHTML = '<strong>SONIDO</strong>'; }
+    }
+    const toExpand = document.querySelectorAll('.gantt-wrap, #ganttPanelBody, #estudiosGanttWrap');
+    const saved = Array.from(toExpand).map(w => ({ el:w, mh:w.style.maxHeight, ov:w.style.overflow }));
+    toExpand.forEach(w => { w.style.maxHeight='none'; w.style.overflow='visible'; });
+    window.print();
+    setTimeout(() => {
+      saved.forEach(s => { s.el.style.maxHeight=s.mh; s.el.style.overflow=s.ov; });
+      if(btn){ btn.disabled=false; btn.textContent='📄 PDF'; }
+    }, 1200);
+  } catch(e) {
+    console.error(e);
+    if(btn){ btn.disabled=false; btn.textContent='📄 PDF'; }
+  }
+}
 
 </script>
 </body>

@@ -1,363 +1,340 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>C9 · Dashboard · Control de Acceso</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C9 · Panel Principal</title>
   <style>
-    :root {
-      --bg: #0c0f17;
-      --bg2: #121726;
-      --bg3: #182033;
-      --bg4: #1e2840;
-      --line: #29324b;
-      --text: #cfd8f6;
-      --dim: #6c7aa8;
-      --bright: #f1f5ff;
-      --blue: #4f8eff;
-      --violet: #a78bfa;
-      --green: #43d97b;
-      --red: #ff6b6b;
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --panel-2:#f8fbff;
+      --line:#dbe4f0;
+      --text:#142033;
+      --muted:#66748a;
+      --blue:#2764ff;
+      --blue-2:#1f4fd1;
+      --blue-soft:#ecf2ff;
+      --green:#10b981;
+      --red:#ef4444;
+      --shadow:0 10px 26px rgba(17,24,39,.08);
+      --radius:18px;
+      --bg-overlay:
+        radial-gradient(circle at top right, rgba(39,100,255,.10), transparent 28%),
+        linear-gradient(180deg,#f8fbff 0%,#f4f7fb 100%);
+      --logo-watermark-opacity:.06;
+      --logo-watermark-size:min(62vw,760px);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:var(--bg-overlay);
+      color:var(--text);
+      position:relative;
+      min-height:100vh;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:auto auto 2vh 50%;
+      transform:translateX(-50%);
+      width:var(--logo-watermark-size);
+      height:var(--logo-watermark-size);
+      background:url("C9.jpeg") center/contain no-repeat;
+      opacity:var(--logo-watermark-opacity);
+      pointer-events:none;
+      z-index:0;
+      filter:grayscale(.1);
+    }
+    .topbar,.page{position:relative; z-index:1;}
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:blur(10px);
+      background:color-mix(in srgb, var(--panel) 88%, transparent);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar-inner{
+      max-width:1380px; margin:0 auto; padding:12px 18px;
+      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:14px; min-width:0;
+    }
+    .brand img{
+      height:42px; width:auto; object-fit:contain; border-radius:10px;
+      background:#fff; padding:2px 6px; border:1px solid var(--line);
+    }
+    .brand-text{min-width:0}
+    .brand-title{
+      font-size:20px; font-weight:800; letter-spacing:.02em;
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-flex; align-items:center; height:24px; padding:0 10px;
+      border-radius:999px; background:var(--blue-soft); color:var(--blue);
+      font-size:11px; font-weight:800; border:1px solid #cfe0ff; text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .brand-sub{color:var(--muted); font-size:12px; margin-top:2px}
+    .top-actions{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .session-pill{
+      display:flex; align-items:center; gap:8px;
+      min-height:40px; padding:0 12px; border-radius:12px;
+      background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow);
+      font-size:12px; color:var(--muted);
+    }
+    .session-pill strong{color:var(--text)}
+    .clock{
+      min-height:40px; padding:0 12px; display:flex; align-items:center;
+      border-radius:12px; background:var(--panel); border:1px solid var(--line);
+      font-size:13px; font-weight:800; color:var(--blue);
+      box-shadow:var(--shadow);
+    }
+    .btn{
+      height:40px; padding:0 14px; border-radius:12px; border:1px solid var(--line);
+      background:var(--panel); color:var(--text); font-size:13px; font-weight:800;
+      cursor:pointer; transition:.18s ease; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;
+    }
+    .btn:hover{border-color:var(--blue); color:var(--blue); transform:translateY(-1px)}
+    .btn.primary{background:var(--blue); color:#fff; border-color:var(--blue)}
+    .btn.primary:hover{background:var(--blue-2); border-color:var(--blue-2); color:#fff}
+    .btn.danger{background:#fff1f2; color:#b91c1c; border-color:#fecdd3}
+    .btn.danger:hover{background:#ef4444; border-color:#ef4444; color:#fff}
+    .page{
+      max-width:1380px; margin:0 auto; padding:22px 18px 34px;
+    }
+    .hero{
+      display:grid; grid-template-columns:1.25fr .75fr; gap:16px; margin-bottom:16px;
+    }
+    .card{
+      background:color-mix(in srgb, var(--panel) 94%, transparent);
+      border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .hero-main{padding:24px}
+    .hero-main h1{margin:0 0 8px; font-size:30px; line-height:1.06}
+    .hero-main p{margin:0; color:var(--muted); font-size:14px; max-width:780px}
+    .hero-tags{margin-top:16px; display:flex; gap:8px; flex-wrap:wrap}
+    .hero-tag{
+      padding:7px 10px; border-radius:10px; background:var(--panel-2);
+      border:1px solid var(--line); font-size:12px; font-weight:700; color:var(--muted);
+    }
+    .hero-side{
+      padding:18px; display:grid; grid-template-columns:1fr 1fr; gap:12px; align-content:start;
+    }
+    .mini{
+      padding:16px; border-radius:14px; background:var(--panel-2); border:1px solid var(--line);
+    }
+    .mini .k{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:800}
+    .mini .v{margin-top:6px; font-size:20px; font-weight:800}
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:18px;
+    }
+    .search{
+      flex:1; min-width:240px; height:44px; border:1px solid var(--line); border-radius:14px;
+      background:var(--panel); padding:0 14px; font-size:14px; color:var(--text); outline:none;
+      box-shadow:var(--shadow);
+    }
+    .search:focus{border-color:var(--blue)}
+    .filterbar{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .chip{
+      height:38px; padding:0 12px; border-radius:999px; border:1px solid var(--line);
+      background:var(--panel); color:var(--muted); font-size:12px; font-weight:800; cursor:pointer;
+      transition:.18s ease;
+    }
+    .chip.active{background:var(--blue-soft); color:var(--blue); border-color:#cfe0ff}
+    .section{margin-top:22px}
+    .section-title{
+      margin:0 0 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    }
+    .section-title h2{margin:0; font-size:16px}
+    .section-title .hint{font-size:12px; color:var(--muted)}
+    .grid{
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px;
+    }
+    .module{
+      position:relative; overflow:hidden; padding:16px; min-height:154px;
+      display:flex; flex-direction:column; justify-content:space-between;
+      transition:.18s ease;
+    }
+    .module:hover{transform:translateY(-2px)}
+    .module-top{
+      display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+    }
+    .icon{
+      width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+      background:var(--blue-soft); color:var(--blue); font-size:24px; border:1px solid #d5e3ff;
+      flex-shrink:0;
+    }
+    .group-badge{
+      font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em;
+      padding:5px 8px; border-radius:999px; background:var(--panel-2); border:1px solid var(--line);
+      color:var(--muted);
+    }
+    .module h3{margin:12px 0 6px; font-size:17px}
+    .module p{margin:0; color:var(--muted); font-size:13px; line-height:1.45}
+    .module-actions{margin-top:14px; display:flex; gap:8px; align-items:center}
+    .module .btn{height:36px; border-radius:10px; font-size:12px}
+    .footer-note{
+      margin-top:24px; padding:14px 16px; border-radius:14px; background:var(--panel); border:1px solid var(--line);
+      color:var(--muted); font-size:12px; box-shadow:var(--shadow);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    /* login */
+    .login-overlay{
+      position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,#0d1630,#1f4fd1); z-index:200;
+      padding:20px;
     }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
+    .login-box{
+      width:100%; max-width:420px; background:#fff; border-radius:22px; padding:30px;
+      box-shadow:0 20px 70px rgba(0,0,0,.28);
     }
-
-    .hdr {
-      height: 54px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      padding: 0 20px;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg2);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+    .login-brand{
+      display:flex; align-items:center; gap:12px; margin-bottom:18px;
     }
-
-    .logo {
-      font-family: 'DM Mono', monospace;
-      color: var(--blue);
-      letter-spacing: 0.22em;
-      font-weight: 600;
-      font-size: 15px;
+    .login-brand img{
+      height:46px; width:auto; object-fit:contain; background:#fff;
     }
-
-    .hdr-spacer {
-      flex: 1;
+    .login-box h2{margin:0 0 4px; font-size:24px}
+    .login-box p{margin:0 0 18px; color:#64748b; font-size:14px}
+    .field{margin-bottom:12px}
+    .field label{
+      display:block; margin-bottom:6px; font-size:11px; text-transform:uppercase; letter-spacing:.08em;
+      font-weight:800; color:#64748b;
     }
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 12px;
-      border-right: 1px solid var(--line);
+    .field input{
+      width:100%; height:48px; border:2px solid #e2e8f0; border-radius:12px; padding:0 14px; font-size:15px; outline:none;
     }
+    .field input:focus{border-color:#2764ff}
+    .login-actions{display:flex; gap:10px; margin-top:16px}
+    .login-actions .btn{flex:1; height:46px; border-radius:12px}
+    .login-error{min-height:20px; margin-top:12px; color:#b91c1c; font-size:13px; font-weight:700}
+    .hidden{display:none !important}
 
-    .user-name {
-      color: var(--bright);
-      font-weight: 500;
+    @media (max-width:1150px){
+      .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
-
-    .user-role {
-      font-size: 11px;
-      color: var(--dim);
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
-
-    .btn-logout {
-      padding: 6px 12px;
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--dim);
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-
-    .btn-logout:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    .login-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      padding: 20px;
-    }
-
-    .login-card {
-      background: var(--bg2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 40px;
-      width: 100%;
-      max-width: 360px;
-    }
-
-    .login-card h1 {
-      font-size: 28px;
-      margin-bottom: 8px;
-      color: var(--bright);
-    }
-
-    .login-card p {
-      color: var(--dim);
-      margin-bottom: 24px;
-      font-size: 12px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 6px;
-      color: var(--text);
-      font-weight: 500;
-      font-size: 12px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--bg3);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      color: var(--text);
-      font-size: 12px;
-      transition: all 0.2s;
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--blue);
-      background: var(--bg4);
-    }
-
-    .btn-login {
-      width: 100%;
-      padding: 10px;
-      background: var(--blue);
-      border: none;
-      border-radius: 4px;
-      color: white;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-login:hover {
-      opacity: 0.9;
-    }
-
-    .btn-login:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .error-msg {
-      color: var(--red);
-      font-size: 11px;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    .modules-container {
-      padding: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 12px;
-    }
-
-    .module-btn {
-      aspect-ratio: 1;
-      background: var(--bg3);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px;
-      transition: all 0.2s;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .module-btn:hover {
-      background: var(--bg4);
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-
-    .module-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: white;
-    }
-
-    .module-viewer {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--bg);
-      z-index: 200;
-    }
-
-    .module-viewer.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .module-viewer-header {
-      height: 54px;
-      background: var(--bg2);
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      padding: 0 20px;
-      gap: 12px;
-    }
-
-    .module-viewer-title {
-      font-weight: 600;
-      color: var(--bright);
-      flex: 1;
-    }
-
-    .btn-close {
-      padding: 6px 12px;
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--dim);
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .btn-close:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    .module-iframe {
-      flex: 1;
-      border: none;
-      background: var(--bg);
-    }
-
-    .loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      color: var(--dim);
-    }
-
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--line);
-      border-top-color: var(--blue);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin-right: 12px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    @media (max-width:640px){
+      .grid{grid-template-columns:1fr}
+      .hero-side{grid-template-columns:1fr 1fr}
+      .brand-title{font-size:18px}
+      .hero-main h1{font-size:24px}
     }
   </style>
 </head>
 <body>
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="login-container">
-    <div class="login-card">
-      <h1>🔐 C9</h1>
-      <p>Acceso al sistema de control</p>
-      
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="email" required>
-        </div>
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="password" required>
-        </div>
-        <button type="submit" class="btn-login" id="btnLogin">Ingresar</button>
-        <div class="error-msg" id="errorMsg"></div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MAIN VIEW -->
-  <div id="mainView" style="display: none; height: 100vh; display: flex; flex-direction: column;">
-    <!-- Header -->
-    <div class="hdr">
-      <div class="logo">C9</div>
-      <div class="hdr-spacer"></div>
-      <div class="user-info">
+    <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div class="login-brand">
+        <img src="C9.jpeg" alt="Canal 9">
         <div>
-          <div class="user-name" id="userName">-</div>
-          <div class="user-role" id="userRole">admin</div>
+          <h2>Panel principal</h2>
+          <p>Ingresá con tu usuario para ver solo tus módulos habilitados.</p>
         </div>
       </div>
-      <button class="btn-logout" onclick="logout()">Salir</button>
-    </div>
 
-    <!-- Modules Grid -->
-    <div style="flex: 1; overflow-y: auto;">
-      <div class="modules-container" id="modulesContainer">
-        <!-- Se llenará dinámicamente -->
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="tu@email.com" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+
+      <div class="login-actions">
+        <button class="btn primary" id="btnLogin">Ingresar</button>
+      </div>
+      <div class="login-error" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="C9.jpeg" alt="Canal 9">
+        <div class="brand-text">
+          <div class="brand-title">
+            <span>C9 · Panel principal</span>
+            <span class="badge">Operaciones</span>
+          </div>
+          <div class="brand-sub">Acceso unificado a módulos técnicos, consultas y administración.</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="session-pill">
+          <span>🔓</span>
+          <span id="sessionText">Sesión no iniciada</span>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+        <button class="btn danger" id="btnLogout">Salir</button>
       </div>
     </div>
   </div>
 
-  <!-- MODULE VIEWER -->
-  <div id="moduleViewer" class="module-viewer">
-    <div class="module-viewer-header">
-      <span class="module-viewer-title" id="moduleViewerTitle">Módulo</span>
-      <button class="btn-close" onclick="closeModule()">Cerrar</button>
-    </div>
-    <iframe id="moduleIframe" class="module-iframe"></iframe>
-  </div>
+  <div class="page">
+    <div class="hero">
+      <div class="card hero-main">
+        <h1>Todo Canal 9 en un solo panel.</h1>
+        <p>
+          Entrás una vez, conservás la sesión, y abrís cada módulo en pestaña nueva sin volver a loguearte.
+          El panel muestra solo lo que cada usuario tiene habilitado.
+        </p>
+        <div class="hero-tags">
+          <div class="hero-tag">✅ Sesión persistente</div>
+          <div class="hero-tag">✅ Apertura en pestaña nueva</div>
+          <div class="hero-tag">✅ Permisos por usuario</div>
+          <div class="hero-tag">✅ Logo local Canal 9</div>
+        </div>
+      </div>
 
-  <!-- LOADING -->
-  <div id="loadingView" class="loading" style="display: none;">
-    <div class="spinner"></div>
-    <span>Cargando...</span>
+      <div class="card hero-side">
+        <div class="mini">
+          <div class="k">Módulos visibles</div>
+          <div class="v" id="visibleCount">0</div>
+        </div>
+        <div class="mini">
+          <div class="k">Usuario</div>
+          <div class="v" id="userShort">-</div>
+        </div>
+        <div class="mini">
+          <div class="k">Plan</div>
+          <div class="v">Operación</div>
+        </div>
+        <div class="mini">
+          <div class="k">Acceso</div>
+          <div class="v" id="accessMode">Por permisos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input class="search" id="searchInput" placeholder="Buscar módulo..." />
+      <div class="filterbar" id="filterbar"></div>
+    </div>
+
+    <div id="sectionsHost"></div>
+
+    <div class="footer-note">
+      Este panel abre los módulos en pestaña nueva para evitar conflictos de sesión.
+      Si actualizás un módulo y no lo ves, cerrá la pestaña de ese módulo y volvé a abrirlo desde acá.
+    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
@@ -368,135 +345,322 @@
       appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
     };
 
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // Mapeo de módulos HTML
-    const modulesMap = {
-      'Estudios': 'Estudios.html',
-      'Sonido': 'Sonido.html',
-      'Video': 'Video.html',
-      'Camara': 'Camara.html',
-      'Iluminacion': 'Iluminacion.html',
-      'Empleados_consulta': 'Empleados_consulta.html',
-      'Base_de_datos': 'Base_de_datos.html',
-      'Asignaciones_Programas': 'Asignaciones_Programas.html',
-      'Tape': 'Tape.html',
-      'C9_Limpieza_Firebase': 'C9_Limpieza_Firebase.html',
-      'Estudios_admin': 'Estudios_admin.html'
-    };
+    const MODULES = [
+      { id:"Tape", aliases:["Tape"], file:"Tape.html", title:"Tape", icon:"📼", group:"Operación diaria", desc:"Planificación y carga diaria de Tape." },
+      { id:"Camara", aliases:["Camara"], file:"Camara.html", title:"Cámaras", icon:"🎥", group:"Operación diaria", desc:"Gantt y carga operativa de cámaras." },
+      { id:"Sonido", aliases:["Sonido"], file:"Sonido.html", title:"Sonido", icon:"🎙️", group:"Operación diaria", desc:"Asignaciones y turnos del área de sonido." },
+      { id:"Iluminacion", aliases:["Iluminacion"], file:"Iluminacion.html", title:"Iluminación", icon:"💡", group:"Operación diaria", desc:"Control diario y distribución de iluminación." },
+      { id:"Video", aliases:["Video"], file:"Video.html", title:"Video", icon:"🖥️", group:"Operación diaria", desc:"Gestión diaria de video y bloques." },
+
+      { id:"Estudios", aliases:["Estudios"], file:"Estudios.html", title:"Estudios", icon:"🏢", group:"Operación diaria", desc:"Vista diaria de estudios y controles en tiempo real." },
+      { id:"Estudios_admin", aliases:["Estudios_admin"], file:"Estudios_admin.html", title:"Estudios admin", icon:"🛠️", group:"Administración", desc:"Administración de estudios, controles y bloques." },
+      { id:"Base_de_datos", aliases:["Base_de_datos"], file:"Base_de_datos.html", title:"Base de datos", icon:"🗂️", group:"Administración", desc:"Alta, edición y control general de datos base." },
+      { id:"Limpieza", aliases:["Limpieza","C9_Limpieza_Firebase"], file:"C9_Limpieza_Firebase.html", title:"Limpieza Firebase", icon:"🧹", group:"Administración", desc:"Mantenimiento, cuotas y limpieza de Firebase." },
+
+      { id:"Asignaciones", aliases:["Asignaciones","Asignaciones_Programas"], file:"Asignaciones_Programas.html", title:"Asignaciones por programa", icon:"📺", group:"Consultas", desc:"Consulta de programa, estudio, control y operadores." },
+      { id:"Empleados_consulta", aliases:["Empleados_consulta"], file:"Empleados_consulta.html", title:"Consulta de empleado", icon:"👤", group:"Consultas", desc:"Historial, horarios y actividades por empleado." },
+      { id:"Exteriores", aliases:["Exteriores"], file:"Exteriores.html", title:"Exteriores", icon:"🚚", group:"Operación diaria", desc:"Carga de entrada, salida y ausencias del personal de Exteriores." },
+      { id:"Exteriores_vista", aliases:["Exteriores_vista"], file:"Exteriores_vista.html", title:"Exteriores vista", icon:"👀", group:"Consultas", desc:"Vista visual de operadores y horarios cargados en Exteriores." },
+      { id:"Panol", aliases:["Panol"], file:"Panol.html", title:"Pañol", icon:"📦", group:"Operación diaria", desc:"Carga de entrada, salida y ausencias del personal de Pañol." },
+      { id:"Panol_vista", aliases:["Panol_vista"], file:"Panol_vista.html", title:"Pañol vista", icon:"👀", group:"Consultas", desc:"Vista visual de operadores y horarios cargados en Pañol." },
+      { id:"Control_Fichadas_Tape", aliases:["Control_Fichadas_Tape","Control_Fichadas","Tape_Fichadas"], file:"Control_Fichadas_Tape.html", title:"Tape", icon:"🕒", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de TAPE." },
+      { id:"Control_Fichadas_Sonido", aliases:["Control_Fichadas_Sonido","Sonido_Fichadas"], file:"Control_Fichadas_Sonido.html", title:"Sonido", icon:"🎧", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de SONIDO." },
+      { id:"Control_Fichadas_Camaras", aliases:["Control_Fichadas_Camaras","Camaras_Fichadas","Control_Fichadas_Camera"], file:"Control_Fichadas_Camaras.html", title:"Cámaras", icon:"📷", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de CAMARAS." },
+      { id:"Control_Fichadas_Video", aliases:["Control_Fichadas_Video","Video_Fichadas"], file:"Control_Fichadas_Video.html", title:"Video", icon:"🎬", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de VIDEO." }
+    ];
+
+    const GROUPS = ["Todos", "Operación diaria", "Consultas", "Administración", "Control de fichadas"];
 
     let currentUser = null;
+    let allowedModules = [];
+    let currentFilter = "Todos";
+    let sessionUid = null;  // UID cuya sesión está cargada o en carga
+    let loadSeq = 0;        // Identifica la última carga; descarta resultados de cargas viejas
 
-    // Monitorear cambios de autenticación
-    auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        currentUser = user;
-        await loadUserModules(user.uid);
-        showMainView();
-      } else {
-        showLoginView();
-      }
-    });
+    const $ = id => document.getElementById(id);
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      const btnLogin = document.getElementById('btnLogin');
-      const errorMsg = document.getElementById('errorMsg');
+    function tickClock(){
+      $("clock").textContent = new Date().toLocaleTimeString("es-AR", { hour12:false });
+    }
+    setInterval(tickClock, 1000); tickClock();
 
-      btnLogin.disabled = true;
-      errorMsg.textContent = '';
-
-      try {
-        const userCredential = await auth.signInWithEmailAndPassword(email, password);
-        currentUser = userCredential.user;
-        await loadUserModules(userCredential.user.uid);
-      } catch (error) {
-        errorMsg.textContent = 'Email o contraseña incorrectos';
-      } finally {
-        btnLogin.disabled = false;
-      }
+    function normalizeText(v){
+      return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
-    async function loadUserModules(userId) {
-      try {
-        // Buscar en la colección usuarios por email
-        const email = currentUser.email;
-        const userQuery = await db.collection('usuarios')
-          .where('email', '==', email)
-          .get();
+    function unique(arr){ return [...new Set(arr)]; }
 
-        if (userQuery.empty) {
-          console.error('Usuario no encontrado en Firestore');
-          logout();
-          return;
-        }
-
-        const userData = userQuery.docs[0].data();
-        const modulos = userData.modulos || [];
-        const nombre = userData.nombre || email;
-
-        // Actualizar UI
-        document.getElementById('userName').textContent = nombre;
-        document.getElementById('userRole').textContent = email;
-
-        // Mostrar módulos
-        renderModules(modulos);
-      } catch (error) {
-        console.error('Error al cargar módulos:', error);
-      }
+    function getVisibleModules(){
+      const search = normalizeText($("searchInput").value);
+      return MODULES
+        .filter(m => (m.aliases || [m.id]).some(alias => allowedModules.includes(alias)))
+        .filter(m => currentFilter === "Todos" || m.group === currentFilter)
+        .filter(m =>
+          !search ||
+          normalizeText(m.title).includes(search) ||
+          normalizeText(m.desc).includes(search) ||
+          normalizeText(m.group).includes(search)
+        );
     }
 
-    function renderModules(modulos) {
-      const container = document.getElementById('modulesContainer');
-      container.innerHTML = '';
-
-      modulos.forEach(moduloName => {
-        const btn = document.createElement('button');
-        btn.className = 'module-btn';
-        btn.textContent = moduloName;
-        btn.onclick = () => openModule(moduloName);
-        container.appendChild(btn);
-      });
+    function renderFilterbar(){
+      $("filterbar").innerHTML = GROUPS.map(g => `
+        <button class="chip ${g===currentFilter?'active':''}" onclick="setGroupFilter('${g.replace(/'/g,"\\'")}')">${g}</button>
+      `).join("");
     }
 
-    function openModule(moduleName) {
-      const htmlFile = modulesMap[moduleName];
-      if (!htmlFile) {
-        alert(`No se encontró el archivo para ${moduleName}`);
+    function setGroupFilter(group){
+      currentFilter = group;
+      renderFilterbar();
+      renderSections();
+    }
+    window.setGroupFilter = setGroupFilter;
+
+    function renderSections(){
+      const host = $("sectionsHost");
+      const visible = getVisibleModules();
+      $("visibleCount").textContent = visible.length;
+
+      if(!visible.length){
+        host.innerHTML = `
+          <div class="card" style="padding:26px; text-align:center; color:var(--muted)">
+            No hay módulos para mostrar con este filtro o búsqueda.
+          </div>
+        `;
         return;
       }
 
-      document.getElementById('moduleViewerTitle').textContent = moduleName;
-      document.getElementById('moduleIframe').src = htmlFile;
-      document.getElementById('moduleViewer').classList.add('active');
+      const groups = unique(visible.map(m => m.group));
+      host.innerHTML = groups.map(group => {
+        const list = visible.filter(m => m.group === group);
+        return `
+          <div class="section">
+            <div class="section-title">
+              <h2>${group}</h2>
+              <div class="hint">${list.length} módulo${list.length===1?'':'s'}</div>
+            </div>
+            <div class="grid">
+              ${list.map(m => `
+                <div class="card module">
+                  <div>
+                    <div class="module-top">
+                      <div class="icon">${m.icon}</div>
+                      <div class="group-badge">${m.group}</div>
+                    </div>
+                    <h3>${m.title}</h3>
+                    <p>${m.desc}</p>
+                  </div>
+                  <div class="module-actions">
+                    <button class="btn primary" onclick="openModule('${m.id}')">Abrir</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function closeModule() {
-      document.getElementById('moduleViewer').classList.remove('active');
-      document.getElementById('moduleIframe').src = '';
+    function openModule(moduleId){
+      const mod = MODULES.find(m => m.id === moduleId);
+      if(!mod) return;
+      window.open(mod.file + "?v=" + Date.now(), "_blank", "noopener");
+    }
+    window.openModule = openModule;
+
+    // Sin admins por email: los permisos salen del perfil en usuarios.
+    const ADMIN_EMAILS = [];
+
+    // Error definitivo del perfil (no existe / desactivado), distinto de una lectura fallida.
+    function profileError(message){
+      const e = new Error(message);
+      e.isProfileError = true;
+      return e;
     }
 
-    function showLoginView() {
-      document.getElementById('loginView').style.display = 'flex';
-      document.getElementById('mainView').style.display = 'none';
-      document.getElementById('moduleViewer').classList.remove('active');
+    async function resolveUserModules(user){
+      let doc = null;
+      let readError = null;
+      const isExplicitAdmin = ADMIN_EMAILS.includes(String(user.email || "").toLowerCase());
+
+      // source:"server": sin conexión, una query normal devuelve vacío desde caché
+      // en vez de fallar, y parecería que el perfil no existe.
+      try {
+        const uidDoc = await db.collection("usuarios").doc(user.uid).get({ source: "server" });
+        if (uidDoc.exists) doc = { id: uidDoc.id, ...uidDoc.data() };
+      } catch(e) {
+        console.warn("No se pudo leer usuarios/{uid}:", e);
+        readError = e;
+      }
+
+      if (!doc) {
+        try {
+          const snap = await db.collection("usuarios").where("email", "==", user.email).limit(1).get({ source: "server" });
+          if (!snap.empty) {
+            const d = snap.docs[0];
+            doc = { id: d.id, ...d.data() };
+          }
+        } catch(e) {
+          console.warn("No se pudo buscar usuario por email:", e);
+          readError = readError || e;
+        }
+      }
+
+      if (!doc) {
+        // Si alguna lectura falló, no se puede afirmar que el perfil no existe.
+        // Vale también para admins: podrían estar desactivados.
+        if (readError) throw readError;
+        // Un admin explícito puede entrar sin documento en usuarios.
+        if (!isExplicitAdmin) {
+          throw profileError("No existe un perfil para este usuario. Avisá a un administrador.");
+        }
+        doc = {};
+      }
+
+      if (doc.activo === false) {
+        throw profileError("Usuario desactivado. Avisá a un administrador.");
+      }
+
+      let modulos = Array.isArray(doc.modulos) ? doc.modulos : [];
+
+      // Acceso total SOLO para admins explícitos.
+      // Antes cualquier email que contuviera 'canal9' veía todo.
+      if (isExplicitAdmin) {
+        modulos = MODULES.flatMap(m => [m.id, ...(m.aliases || [])]);
+      }
+
+      return [...new Set(modulos.filter(Boolean))];
     }
 
-    function showMainView() {
-      document.getElementById('loginView').style.display = 'none';
-      document.getElementById('mainView').style.display = 'flex';
+    function loginErrorMessage(e){
+      const code = String((e && e.code) || "");
+      const detail = String((e && e.message) || "");
+      // No se distingue email inexistente de clave incorrecta, para no revelar qué cuentas existen.
+      const badCredentials = [
+        "auth/invalid-credential", "auth/invalid-login-credentials",
+        "auth/wrong-password", "auth/user-not-found"
+      ];
+      if (badCredentials.includes(code) || detail.includes("INVALID_LOGIN_CREDENTIALS")) {
+        return "Email o contraseña incorrectos.";
+      }
+      if (code === "auth/invalid-email") return "El email no tiene un formato válido.";
+      if (code === "auth/user-disabled") return "Usuario desactivado. Avisá a un administrador.";
+      if (code === "auth/too-many-requests") return "Demasiados intentos. Esperá unos minutos y volvé a probar.";
+      if (code === "auth/network-request-failed") return "Sin conexión con el servidor. Revisá internet y volvé a ingresar.";
+      return "No se pudo iniciar sesión. Volvé a intentar." + (code ? ` (${code})` : "");
     }
 
-    async function logout() {
-      await auth.signOut();
-      document.getElementById('email').value = '';
-      document.getElementById('password').value = '';
-      showLoginView();
+    async function handleLogin(){
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const btn = $("btnLogin");
+      const err = $("errorMsg");
+
+      if (!email || !password) {
+        err.textContent = "Completá email y contraseña.";
+        return;
+      }
+
+      btn.disabled = true;
+      err.textContent = "";
+
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        await auth.signInWithEmailAndPassword(email, password);
+        $("password").value = "";  // No dejar la contraseña en el DOM
+        // Al reingresar con la misma cuenta, onAuthStateChanged no vuelve a dispararse.
+        // loadSession ignora la llamada si ya hay una carga en curso o completada.
+        if (auth.currentUser) await loadSession(auth.currentUser);
+      } catch(e) {
+        console.error(e);
+        err.textContent = loginErrorMessage(e);
+      } finally {
+        btn.disabled = false;
+      }
     }
+
+    function resetPanel(){
+      currentUser = null;
+      allowedModules = [];
+      $("sessionText").textContent = "Sesión no iniciada";
+      $("userShort").textContent = "-";
+      $("visibleCount").textContent = "0";
+      $("accessMode").textContent = "Por permisos";
+      $("sectionsHost").innerHTML = "";
+    }
+
+    function applyUser(user, modules){
+      currentUser = user;
+      allowedModules = modules;
+
+      $("loginOverlay").classList.add("hidden");
+      $("sessionText").innerHTML = `Sesión abierta como <strong>${user.email || "-"}</strong>`;
+      $("userShort").textContent = (user.email || "-").split("@")[0];
+      $("accessMode").textContent = allowedModules.length ? "Por permisos" : "Sin módulos";
+
+      renderFilterbar();
+      renderSections();
+    }
+
+    function loadErrorMessage(e){
+      if (e && e.isProfileError) return e.message;
+      if (e && e.code === "permission-denied") return "Sin permiso para leer tu perfil. Avisá a un administrador.";
+      if (e && e.code === "unavailable") return "Sin conexión con el servidor. Revisá internet y volvé a ingresar.";
+      return "No se pudieron cargar los permisos. Volvé a intentar.";
+    }
+
+    async function loadSession(user){
+      if (sessionUid === user.uid) return;  // Evita cargas duplicadas de la misma cuenta
+      sessionUid = user.uid;
+      const seq = ++loadSeq;
+      resetPanel();  // Si cambió la cuenta, no mostrar datos de la anterior
+      try {
+        const modules = await resolveUserModules(user);
+        if (seq !== loadSeq) return;  // Hubo logout o cambio de cuenta mientras cargaba
+        applyUser(user, modules);
+      } catch(e) {
+        console.error(e);
+        if (seq !== loadSeq) return;
+        sessionUid = null;  // Antes de signOut: así el evento de logout no borra el mensaje
+        resetPanel();
+        $("errorMsg").textContent = loadErrorMessage(e);
+        $("loginOverlay").classList.remove("hidden");
+
+        // Solo se cierra la sesión si el perfil es inválido. Ante una lectura fallida se
+        // conserva, para no desloguear por un corte de red.
+        if (e && e.isProfileError && auth.currentUser && auth.currentUser.uid === user.uid) {
+          try { await auth.signOut(); } catch(err) { console.warn("No se pudo cerrar la sesión:", err); }
+        }
+      }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if (!user && !sessionUid) return;  // Sin usuario y logout ya procesado
+
+      if (user) {
+        await loadSession(user);
+      } else {
+        sessionUid = null;  // Permite volver a loguear
+        loadSeq++;          // Invalida una carga en curso
+        resetPanel();
+        $("loginOverlay").classList.remove("hidden");
+        $("errorMsg").textContent = "";
+        $("email").value = "";
+        $("password").value = "";
+      }
+    });
+
+    $("btnLogin").addEventListener("click", handleLogin);
+    $("password").addEventListener("keydown", e => { if(e.key === "Enter") handleLogin(); });
+    $("email").addEventListener("keydown", e => { if(e.key === "Enter") handleLogin(); });
+    $("btnLogout").addEventListener("click", () => auth.signOut());
+    $("searchInput").addEventListener("input", renderSections);
+
+    renderFilterbar();
   </script>
 </body>
 </html>

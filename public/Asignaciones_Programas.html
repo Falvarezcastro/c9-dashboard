@@ -169,6 +169,52 @@ const auth = firebase.auth();
 const $ = id => document.getElementById(id);
 
 const state = { programas: [] };
+const STATIC_CACHE_KEY = 'asignaciones-programas-static-cache-v1';
+const STATIC_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
+const staticCache = { programas: null, operadores: null };
+
+function getStaticCacheFromStorage(){
+  try {
+    const raw = localStorage.getItem(STATIC_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.timestamp || Date.now() - parsed.timestamp > STATIC_CACHE_TTL_MS){
+      localStorage.removeItem(STATIC_CACHE_KEY);
+      return null;
+    }
+    return parsed.data;
+  } catch(e){
+    localStorage.removeItem(STATIC_CACHE_KEY);
+    return null;
+  }
+}
+
+function saveStaticCacheToStorage(){
+  localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({
+    timestamp: Date.now(),
+    data: {
+      programas: staticCache.programas,
+      operadores: staticCache.operadores
+    }
+  }));
+}
+
+function clearStaticCacheStorage(){
+  localStorage.removeItem(STATIC_CACHE_KEY);
+}
+
+async function getOperadores(){
+  const stored = getStaticCacheFromStorage();
+  if(stored && stored.operadores){
+    staticCache.operadores = stored.operadores;
+  }
+  if(!staticCache.operadores){
+    const opsSnap = await db.collection('operadores').limit(500).get();
+    staticCache.operadores = opsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    saveStaticCacheToStorage();
+  }
+  return staticCache.operadores;
+}
 
 // ===== HELPERS =====
 function todayIso(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -208,20 +254,34 @@ function toggleTheme(){
 }
 if(localStorage.getItem('c9_consulta_theme')==='light'){ document.body.classList.add('light'); $('themeBtn').textContent='🌙'; }
 
-// ===== AUTH ANÓNIMO =====
-auth.signInAnonymously()
-  .then(() => {
+// ===== AUTH (sesión del dashboard) =====
+let _authChecked = false;
+auth.onAuthStateChanged(user => {
+  if(_authChecked) return;
+  _authChecked = true;
+  if(user){
     setStatus('ok', 'Firebase conectado');
     loadPrograms();
     setTimeout(() => buscarTodosLosPrograms(), 500);
-  })
-  .catch(err => setStatus('err', 'Error: ' + err.message));
+  } else {
+    setStatus('err', 'Sin sesión. Redirigiendo al login...');
+    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+  }
+});
 
 // ===== CARGAR LISTA DE PROGRAMAS =====
 async function loadPrograms(){
   try {
-    const snap = await db.collection('programas').orderBy('nombre').get();
-    state.programas = snap.docs.map(d => cleanStr(d.data().nombre)).filter(Boolean);
+    const stored = getStaticCacheFromStorage();
+    if(stored && stored.programas){
+      staticCache.programas = stored.programas;
+    }
+    if(!staticCache.programas){
+      const snap = await db.collection('programas').orderBy('nombre').limit(200).get();
+      staticCache.programas = snap.docs.map(d => cleanStr(d.data().nombre)).filter(Boolean);
+      saveStaticCacheToStorage();
+    }
+    state.programas = staticCache.programas;
     $('listaProgramas').innerHTML = state.programas
       .map(p => `<option value="${escapeHtml(p)}"></option>`)
       .join('');
@@ -233,7 +293,11 @@ async function buscarProgramaDia(){
   hideMsg();
   const fecha = $('fecha').value;
   const programa = cleanStr($('programa').value);
-  if(!fecha || !programa){ showMsg('Completá fecha y programa.', true); return; }
+
+  if(!fecha || !programa){
+    showMsg('Completá fecha y programa.', true);
+    return;
+  }
 
   $('btnBuscar').disabled = true;
   showMsg('Buscando...', false);
@@ -242,30 +306,32 @@ async function buscarProgramaDia(){
   try {
     const programaNorm = normalizeText(programa);
 
-    // Cargar en paralelo: estudios del día, turnos del día, operadores
-    const [estSnap, turnosSnap, opsSnap] = await Promise.all([
-      db.collection('estudios_diario').where('fecha','==',fecha).get(),
-      db.collection('turnos').where('fecha','==',fecha).get(),
-      db.collection('operadores').get()
+    // Cargar en paralelo: estudios del día y turnos del día
+    const [estSnap, turnosSnap] = await Promise.all([
+      db.collection('estudios_diario').where('fecha','==',fecha).limit(1000).get(),
+      db.collection('turnos').where('fecha','==',fecha).limit(1000).get()
     ]);
 
-    const estudios = estSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const turnos   = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const operadores = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
+    const operadores = await getOperadores();
 
-    // Filtrar por programa
-    const estudiosP = estudios.filter(e => normalizeText(e.programa) === programaNorm);
-    const tareasP   = turnos.filter(t =>
+    const estudios = estSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+    const turnos   = turnosSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+    const estudiosP = estudios.filter(e =>
+      normalizeText(e.programa) === programaNorm
+    );
+
+    const tareasP = turnos.filter(t =>
       normalizeText(t.programa) === programaNorm && t.estado !== 'ausente'
     );
 
     renderResultado(fecha, programa, estudiosP, tareasP, operadores);
     setStatus('ok', `Consulta OK · ${tareasP.length} operador(es)`);
-    showMsg(`Consulta realizada correctamente.`, false);
+    showMsg('Consulta realizada correctamente.', false);
 
   } catch(err){
     renderEmpty();
-    showMsg('Error: ' + (err.message||err), true);
+    showMsg('Error: ' + (err.message || err), true);
     setStatus('err', 'Error en consulta');
     console.error(err);
   } finally {
@@ -380,7 +446,7 @@ function renderEmpty(){
 
 // ===== INIT =====
 $('fecha').value = todayIso();
-$('btnBuscar').addEventListener('click', buscarTodosLosPrograms);
+$('btnBuscar').addEventListener('click', buscarProgramaDia);
 $('programa').addEventListener('keydown', e => { if(e.key==='Enter') buscarProgramaDia(); });
 $('fecha').addEventListener('keydown', e => { if(e.key==='Enter') buscarTodosLosPrograms(); });
 $('fecha').addEventListener('change', () => buscarTodosLosPrograms());
@@ -395,14 +461,13 @@ async function buscarTodosLosPrograms(){
   $('btnBuscar').disabled = true;
   setStatus('sync', 'Cargando...');
   try {
-    const [estSnap, turnosSnap, opsSnap] = await Promise.all([
-      db.collection('estudios_diario').where('fecha','==',fecha).get(),
-      db.collection('turnos').where('fecha','==',fecha).get(),
-      db.collection('operadores').get()
+    const [estSnap, turnosSnap] = await Promise.all([
+      db.collection('estudios_diario').where('fecha','==',fecha).limit(1000).get(),
+      db.collection('turnos').where('fecha','==',fecha).limit(1000).get()
     ]);
+    const operadores = await getOperadores();
     const estudios = estSnap.docs.map(d => ({id:d.id,...d.data()}));
     const turnos   = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const operadores = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
 
     // Obtener lista de programas únicos del día
     const programasEstudios = estudios.map(e => cleanStr(e.programa)).filter(Boolean);

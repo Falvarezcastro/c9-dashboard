@@ -115,21 +115,13 @@
     .hidden { display:none !important; }
     .aus-chip { display:inline-flex; align-items:center; gap:6px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:6px 12px; font-size:13px; font-weight:600; color:#334155; }
     .aus-order { color:#94a3b8; font-size:11px; font-weight:700; min-width:24px; }
+    .msg { padding:12px 16px; border-radius:8px; margin-bottom:16px; display:none; }
+    .msg.success { background:#d1fae5; color:#065f46; border-left:4px solid var(--green); }
+    .msg.error { background:#fee2e2; color:#991b1b; border-left:4px solid var(--red); }
+    .msg.show { display:block; }
   </style>
 </head>
 <body>
-
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-box">
-    <h2>🔐 Admin Firebase</h2>
-    <p>Canal 9 · Operaciones</p>
-    <input type="email" id="loginEmail" placeholder="Email">
-    <input type="password" id="loginPass" placeholder="Contraseña" onkeydown="if(event.key==='Enter') doLogin()">
-    <button class="btn btn-primary" onclick="doLogin()">INGRESAR</button>
-    <div class="login-error" id="loginError"></div>
-  </div>
-</div>
-
 <div class="header">
   <h1><span>C9</span> · <span>Admin Firebase</span> <span class="badge">🔥 FIREBASE</span></h1>
   <p>Gestión de datos · Operaciones Canal 9</p>
@@ -138,15 +130,18 @@
 <div class="container">
   <div class="user-bar">
     <div>Conectado como: <span class="user" id="userEmail">-</span></div>
-    <button onclick="doLogout()">Cerrar sesión</button>
+    <button onclick="loadData(true)">Recargar</button>
   </div>
-
   <div class="stats">
     <div class="stat-card"><div class="value" id="statOps">-</div><div class="label">Operadores</div></div>
     <div class="stat-card"><div class="value" id="statProgs">-</div><div class="label">Programas</div></div>
     <div class="stat-card"><div class="value" id="statSalas">-</div><div class="label">Salas</div></div>
     <div class="stat-card"><div class="value" id="statAus">-</div><div class="label">Tipos ausencia</div></div>
     <div class="stat-card"><div class="value" id="statTurnos">-</div><div class="label">Turnos hoy</div></div>
+    <div class="stat-card"><div class="value" id="statEstudios">-</div><div class="label">Estudios</div></div>
+    <div class="stat-card"><div class="value" id="statControles">-</div><div class="label">Controles</div></div>
+    <div class="stat-card"><div class="value" id="statTareasSalas">-</div><div class="label">Tareas salas hoy</div></div>
+    <div class="stat-card"><div class="value" id="statEstudiosDiario">-</div><div class="label">Estudios diario hoy</div></div>
   </div>
 
   <div class="tabs">
@@ -156,6 +151,12 @@
     <button class="tab" data-tab="ausencias">🏥 Tipos de ausencia <span class="count" id="countAus">0</span></button>
     <button class="tab" data-tab="turnos">📋 Turnos <span class="count" id="countTurnos">0</span></button>
     <button class="tab" data-tab="vacaciones">📋 Licencias</button>
+    <button class="tab" data-tab="estudios">🎬 Estudios <span class="count" id="countEstudios">0</span></button>
+    <button class="tab" data-tab="controles">🎚️ Controles <span class="count" id="countControles">0</span></button>
+    <button class="tab" data-tab="tareas-salas">🎬 Tareas Salas <span class="count" id="countTareasSalas">0</span></button>
+    <button class="tab" data-tab="estudios-diario">🗓️ Estudios Diario <span class="count" id="countEstudiosDiario">0</span></button>
+    <button class="tab" data-tab="explorador">🧭 Explorador Firebase</button>
+    <button class="tab" data-tab="grupos-usuarios">👥 Grupos y usuarios</button>
   </div>
 
   <!-- OPERADORES -->
@@ -164,7 +165,7 @@
       <h2>👤 Operadores</h2>
       <div class="actions">
         <button class="btn btn-primary" onclick="showAddOperador()">+ Agregar</button>
-        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+        <button class="btn btn-outline" onclick="loadData(true)">🔄 Refrescar</button>
       </div>
     </div>
     <div class="search-box">
@@ -181,7 +182,7 @@
       </select>
     </div>
     <div class="table-wrap">
-      <table><thead><tr><th>Legajo</th><th>Nombre (alias)</th><th>Nombre y apellido</th><th>Área</th><th>Subárea</th><th>Teléfono</th><th>Email</th><th>Activo</th><th>Acciones</th></tr></thead>
+      <table><thead><tr><th>Legajo</th><th>Nombre (alias)</th><th>Nombre y apellido</th><th>Área</th><th>Subárea</th><th>Teléfono</th><th>D.N.I.</th><th>Email</th><th>Activo</th><th>Acciones</th></tr></thead>
       <tbody id="tbodyOps"></tbody></table>
     </div>
   </div>
@@ -192,7 +193,8 @@
       <h2>📺 Programas</h2>
       <div class="actions">
         <button class="btn btn-primary" onclick="showAddPrograma()">+ Agregar</button>
-        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+        <button class="btn btn-outline" onclick="loadData(true)">🔄 Refrescar</button>
+        <button class="btn btn-outline" onclick="normalizarProgramas()" title="Corrige los programas que tienen estudio/control guardados como texto (ej: 'Est.7') y los convierte al ID correcto (ej: 'estudio_7')">🛠️ Normalizar IDs</button>
       </div>
     </div>
     <div class="search-box">
@@ -210,7 +212,7 @@
       <h2>🚪 Salas / Controles</h2>
       <div class="actions">
         <button class="btn btn-primary" onclick="showAddSala()">+ Agregar</button>
-        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+        <button class="btn btn-outline" onclick="loadData(true)">🔄 Refrescar</button>
       </div>
     </div>
     <div class="table-wrap">
@@ -225,7 +227,7 @@
       <h2>🏥 Tipos de ausencia</h2>
       <div class="actions">
         <button class="btn btn-primary" onclick="showAddAusencia()">+ Agregar</button>
-        <button class="btn btn-outline" onclick="loadData()">🔄 Refrescar</button>
+        <button class="btn btn-outline" onclick="loadData(true)">🔄 Refrescar</button>
       </div>
     </div>
     <p style="color:var(--muted);font-size:13px;margin:0 0 16px">
@@ -260,7 +262,7 @@
       </select>
     </div>
     <div class="table-wrap">
-      <table><thead><tr><th>Operador</th><th>Área</th><th>Programa / Ausencia</th><th>Estudio</th><th>Horario</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <table><thead><tr><th>Operador</th><th>Área</th><th>Programa / Ausencia</th><th>Estudio</th><th>Horario</th><th>📥 Entrada</th><th>📤 Salida</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody id="tbodyTurnos"></tbody></table>
     </div>
   </div>
@@ -301,7 +303,174 @@
     </div>
   </div>
 
-  <!-- MODAL VACACIONES -->
+  <!-- ESTUDIOS (NUEVO) -->
+  <div class="panel hidden" id="panel-estudios">
+    <div class="panel-header">
+      <h2>🎬 Gestión de Estudios</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="openEstudioModal()">+ Nuevo Estudio</button>
+        <button class="btn btn-outline" onclick="importarDatosIniciales()">📥 Importar Datos C9</button>
+      </div>
+    </div>
+    <div id="estudiosMsg" class="msg"></div>
+    <div class="search-box">
+      <input type="text" id="searchEstudios" placeholder="Buscar estudio..." onkeyup="filterEstudiosTable()">
+    </div>
+    <div class="table-wrap">
+      <table id="estudiosTable">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONTROLES (NUEVO) -->
+  <div class="panel hidden" id="panel-controles">
+    <div class="panel-header">
+      <h2>🎚️ Gestión de Controles</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="openControlModal()">+ Nuevo Control</button>
+      </div>
+    </div>
+    <div id="controlesMsg" class="msg"></div>
+    <div class="search-box">
+      <input type="text" id="searchControles" placeholder="Buscar control..." onkeyup="filterControlesTable()">
+    </div>
+    <div class="table-wrap">
+      <table id="controlesTable">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  
+
+  <!-- TAREAS SALAS -->
+  <div class="panel hidden" id="panel-tareas-salas">
+    <div class="panel-header">
+      <h2>🎬 Tareas de Salas</h2>
+      <div class="actions">
+        <input type="date" id="fechaTareasSalas" onchange="loadTareasSalas()">
+        <button class="btn btn-outline" onclick="loadTareasSalas()">🔄 Refrescar</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchTareasSalas" placeholder="Buscar sala, programa o notas..." oninput="renderTareasSalas()">
+      <select id="filterEstadoTareasSalas" onchange="renderTareasSalas()">
+        <option value="">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="en_curso">En curso</option>
+        <option value="listo">Listo</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Fecha</th><th>Sala</th><th>Programa</th><th>Horario</th><th>Estado</th><th>Notas</th><th>Creado por</th><th>Acciones</th></tr></thead>
+      <tbody id="tbodyTareasSalas"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ESTUDIOS DIARIO -->
+  <div class="panel hidden" id="panel-estudios-diario">
+    <div class="panel-header">
+      <h2>🗓️ Estudios Diario</h2>
+      <div class="actions">
+        <input type="date" id="fechaEstudiosDiario" onchange="loadEstudiosDiario()">
+        <button class="btn btn-outline" onclick="loadEstudiosDiario()">🔄 Refrescar</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchEstudiosDiario" placeholder="Buscar estudio, control, programa..." oninput="renderEstudiosDiario()">
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Fecha</th><th>Estudio / Sala</th><th>Control</th><th>Programa</th><th>Horario</th><th>Modalidad</th><th>Notas</th><th>ID</th></tr></thead>
+      <tbody id="tbodyEstudiosDiario"></tbody></table>
+    </div>
+  </div>
+
+  <!-- EXPLORADOR FIREBASE -->
+  <div class="panel hidden" id="panel-explorador">
+    <div class="panel-header">
+      <h2>🧭 Explorador completo de Firebase</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="loadColeccionesExplorer(true)">Cargar todo</button>
+        <button class="btn btn-outline" onclick="copiarColeccionActual()">Copiar JSON visible</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <select id="explorerCollection" onchange="renderExplorer()"></select>
+      <input type="text" id="searchExplorer" placeholder="Buscar texto dentro de la colección seleccionada..." oninput="renderExplorer()">
+      <select id="explorerLimit" onchange="loadColeccionesExplorer(true)">
+        <option value="100">100 docs</option>
+        <option value="250">250 docs</option>
+        <option value="500">500 docs</option>
+      </select>
+    </div>
+    <div id="explorerInfo" style="font-size:13px;color:var(--muted);margin-bottom:12px"></div>
+    <div class="table-wrap">
+      <table><thead><tr><th style="min-width:180px">Documento</th><th>Contenido JSON</th></tr></thead>
+      <tbody id="tbodyExplorer"></tbody></table>
+    </div>
+  </div>
+
+  <!-- GRUPOS Y USUARIOS -->
+  <div class="panel hidden" id="panel-grupos-usuarios">
+    <div class="panel-header">
+      <h2>👥 Grupos y usuarios</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="openGrupoModal()">+ Nuevo grupo</button>
+        <button class="btn btn-primary" onclick="openUsuarioModal()">+ Nuevo usuario</button>
+        <button class="btn btn-outline" onclick="loadGruposUsuarios(true)">🔄 Refrescar</button>
+      </div>
+    </div>
+    <div id="gruposUsuariosMsg" class="msg"></div>
+
+    <div style="display:grid;grid-template-columns:1.1fr 1.4fr;gap:18px">
+      <div>
+        <div class="search-box" style="margin-bottom:10px">
+          <input type="text" id="searchGrupos" placeholder="Buscar grupo..." oninput="renderGrupos()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Grupo</th><th>Módulos</th><th>Activo</th><th>Acciones</th></tr></thead>
+            <tbody id="tbodyGrupos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="search-box" style="margin-bottom:10px">
+          <input type="text" id="searchUsuariosPermisos" placeholder="Buscar usuario o mail..." oninput="renderUsuariosPermisos()">
+          <select id="filterGrupoUsuarios" onchange="renderUsuariosPermisos()">
+            <option value="">Todos los grupos</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Usuario</th><th>Email</th><th>Grupo</th><th>Módulos</th><th>Activo</th><th>Acciones</th></tr></thead>
+            <tbody id="tbodyUsuariosPermisos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- MODAL VACACIONES -->
   <div class="vac-modal-overlay" id="modalVacaciones">
     <div class="vac-modal">
       <h3 id="vacModalTitle">📋 Licencias — <span id="vacModalNombre"></span></h3>
@@ -365,6 +534,7 @@
     </div>
     <div class="form-group"><label>Subárea</label><input type="text" id="opSubarea" placeholder="Ej: Play Out, Cámara..."></div>
     <div class="form-group"><label>Teléfono</label><input type="text" id="opTelefono" placeholder="Ej: 11 1234-5678"></div>
+    <div class="form-group"><label>D.N.I.</label><input type="text" id="opDni" placeholder="Ej: 30123456"></div>
     <div class="form-group"><label>Email</label><input type="email" id="opEmail" placeholder="Ej: juan@canal9.com"></div>
     <div class="form-group"><label>Activo</label>
       <select id="opActivo"><option value="true">Sí</option><option value="false">No</option></select>
@@ -382,8 +552,8 @@
     <h3 id="modalProgTitle">Agregar Programa</h3>
     <input type="hidden" id="progId">
     <div class="form-group"><label>Nombre</label><input type="text" id="progNombre"></div>
-    <div class="form-group"><label>Estudio base</label><input type="text" id="progEstudio" placeholder="Ej: Est. 7"></div>
-    <div class="form-group"><label>Control base</label><input type="text" id="progControl" placeholder="Ej: C8"></div>
+    <div class="form-group"><label>Estudio base</label><select id="progEstudio"><option value="">-- Seleccionar estudio --</option></select></div>
+    <div class="form-group"><label>Control base</label><select id="progControl"><option value="">-- Seleccionar control --</option></select></div>
     <div class="form-group"><label>Hora inicio</label><input type="time" id="progIni"></div>
     <div class="form-group"><label>Hora fin</label><input type="time" id="progFin"></div>
     <div class="modal-actions">
@@ -430,6 +600,132 @@
   </div>
 </div>
 
+<!-- MODAL: ESTUDIO -->
+<div id="estudioModal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="estudioModalTitle">Nuevo Estudio</h3>
+    <div class="form-group">
+      <label>Número del Estudio</label>
+      <input type="text" id="estudioNumero" placeholder="ej: 2, IP">
+    </div>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="estudioNombre" placeholder="ej: Estudio 2">
+    </div>
+    <div class="form-group">
+      <label>Controles Asignados</label>
+      <div id="estudioControlesAsignados" style="border:2px solid var(--line); border-radius:8px; padding:10px; min-height:40px;"></div>
+    </div>
+    <div class="form-group">
+      <label>Control EN USO (cuál está usando AHORA)</label>
+      <select id="estudioControlEnUso">
+        <option value="">Sin control en uso</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label><input type="checkbox" id="estudioActivo" checked> Activo</label>
+    </div>
+    <div id="estudioModalMsg" class="msg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="guardarEstudio()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeEstudioModal()">Cancelar</button>
+      <button class="btn btn-danger" id="estudioDeleteBtn" style="display:none" onclick="deleteEstudio()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONTROL -->
+<div id="controlModal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="controlModalTitle">Nuevo Control</h3>
+    <div class="form-group">
+      <label>Número del Control</label>
+      <input type="text" id="controlNumero" placeholder="ej: 4, IP">
+    </div>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="controlNombre" placeholder="ej: Control 4">
+    </div>
+    <div class="form-group">
+      <label>Estudios Asignados (pueden alternarse)</label>
+      <div id="controlEstudiosAsignados" style="border:2px solid var(--line); border-radius:8px; padding:10px; min-height:40px;"></div>
+    </div>
+    <div class="form-group">
+      <label><input type="checkbox" id="controlActivo" checked> Activo</label>
+    </div>
+    <div id="controlModalMsg" class="msg"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="guardarControl()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeControlModal()">Cancelar</button>
+      <button class="btn btn-danger" id="controlDeleteBtn" style="display:none" onclick="deleteControl()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL GRUPO -->
+<div class="modal-overlay" id="modalGrupo">
+  <div class="modal">
+    <h3 id="modalGrupoTitle">Nuevo grupo</h3>
+    <input type="hidden" id="grupoId">
+    <div class="form-group">
+      <label>ID del grupo</label>
+      <input type="text" id="grupoDocId" placeholder="ej: operaciones">
+    </div>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="grupoNombre" placeholder="ej: Operaciones">
+    </div>
+    <div class="form-group">
+      <label>Módulos (uno por línea)</label>
+      <textarea id="grupoModulos" placeholder="Camara&#10;Iluminacion&#10;Video"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Activo</label>
+      <select id="grupoActivo"><option value="true">Sí</option><option value="false">No</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalGrupo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveGrupo()">Guardar</button>
+      <button class="btn btn-danger" id="grupoDeleteBtn" style="display:none" onclick="deleteGrupo()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL USUARIO FIRESTORE -->
+<div class="modal-overlay" id="modalUsuarioPermiso">
+  <div class="modal">
+    <h3 id="modalUsuarioPermisoTitle">Nuevo usuario Firestore</h3>
+    <input type="hidden" id="usuarioPermisoEditId">
+    <div class="form-group">
+      <label>ID del documento</label>
+      <input type="text" id="usuarioPermisoId" placeholder="ej: pablo">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="usuarioPermisoEmail" placeholder="ej: pablo@c9.com">
+    </div>
+    <div class="form-group">
+      <label>UID de Authentication (opcional)</label>
+      <input type="text" id="usuarioPermisoUid" placeholder="Pegá acá el UID si ya lo creaste en Authentication">
+    </div>
+    <div class="form-group">
+      <label>Grupo</label>
+      <select id="usuarioPermisoGrupo"><option value="">Sin grupo</option></select>
+    </div>
+    <div class="form-group">
+      <label>Activo</label>
+      <select id="usuarioPermisoActivo"><option value="true">Sí</option><option value="false">No</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modalUsuarioPermiso')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveUsuarioPermiso()">Guardar</button>
+      <button class="btn btn-danger" id="usuarioPermisoDeleteBtn" style="display:none" onclick="deleteUsuarioPermiso()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -447,21 +743,282 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 const $ = id => document.getElementById(id);
 
-let allOperadores = [], allProgramas = [], allSalas = [], allTurnos = [], allAusencias = [];
+// ══════════════════════════════════════════════════════════════════
+//  MÓDULO AUDIT LOG (solo registro, NO cambia el comportamiento)
+// ══════════════════════════════════════════════════════════════════
+//  Registra todas las mutaciones en la colección `audit_log`.
+//  La operación principal SIEMPRE se ejecuta primero. Si el log falla,
+//  se loggea en consola pero la operación principal no se afecta.
+//
+//  Uso típico:
+//    // ANTES de borrar, captura los datos
+//    const before = await auditLog.snapshot('operadores', id);
+//    await db.collection('operadores').doc(id).delete();
+//    await auditLog.record('hard_delete', 'operadores', id, { before, display_name: nombre });
+//
+//  Helpers que hacen todo en uno:
+//    await auditLog.wrappedDelete('operadores', id, displayName)
+//    await auditLog.wrappedUpdate('operadores', id, datos)
+//    await auditLog.wrappedAdd('operadores', datos)
+// ══════════════════════════════════════════════════════════════════
+const auditLog = (function(){
+  const SOURCE = 'Base_de_datos.html';
+  const FV = firebase.firestore.FieldValue;
 
-// ===== AUTH =====
+  function _user(){
+    try { return localStorage.getItem('c9_user_email') || sessionStorage.getItem('c9_user_email') || 'desconocido'; }
+    catch(e){ return 'desconocido'; }
+  }
+
+  // Quita campos no serializables (timestamps, FieldValues) para guardar en audit_log
+  function _sanitize(obj){
+    if(!obj || typeof obj !== 'object') return obj;
+    const out = {};
+    for(const k in obj){
+      const v = obj[k];
+      if(v === undefined) continue;
+      if(v && typeof v === 'object' && typeof v.toDate === 'function'){
+        try { out[k] = v.toDate().toISOString(); } catch(e){ out[k] = String(v); }
+      } else if(v && typeof v === 'object' && v._methodName){
+        // Es un FieldValue (serverTimestamp, delete, etc.) — lo ignoramos
+        continue;
+      } else {
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
+  // Lee el doc antes de tocarlo (para tener el `before` en el log)
+  async function snapshot(coleccion, docId){
+    try {
+      const snap = await db.collection(coleccion).doc(docId).get();
+      return snap.exists ? snap.data() : null;
+    } catch(e){
+      console.error('[auditLog] No se pudo leer snapshot:', e);
+      return null;
+    }
+  }
+
+  // Escribe una entrada de log. NUNCA tira excepción: si falla, lo loggea.
+  async function record(action, coleccion, docId, opts){
+    try {
+      opts = opts || {};
+      const entry = {
+        timestamp: FV.serverTimestamp(),
+        user_email: _user(),
+        action: action,
+        collection: coleccion,
+        doc_id: docId || '(none)',
+        display_name: opts.display_name || (opts.before && (opts.before.nombre || opts.before.email)) || (opts.after && (opts.after.nombre || opts.after.email)) || docId || '(unknown)',
+        source: SOURCE
+      };
+      if(opts.before !== undefined) entry.before = _sanitize(opts.before);
+      if(opts.after !== undefined) entry.after = _sanitize(opts.after);
+      if(opts.extra) entry.extra = _sanitize(opts.extra);
+      await db.collection('audit_log').add(entry);
+    } catch(err){
+      // No queremos romper la operación principal por un fallo de log
+      console.error('[auditLog] No se pudo escribir en audit_log:', err);
+    }
+  }
+
+  // ───── Wrappers que hacen captura + operación + log ─────
+
+  async function wrappedDelete(coleccion, docId, displayName){
+    const before = await snapshot(coleccion, docId);
+    await db.collection(coleccion).doc(docId).delete();
+    await record('hard_delete', coleccion, docId, { before: before, display_name: displayName });
+  }
+
+  async function wrappedUpdate(coleccion, docId, datos){
+    const before = await snapshot(coleccion, docId);
+    await db.collection(coleccion).doc(docId).update(datos);
+    await record('update', coleccion, docId, { before: before, after: datos, display_name: (datos && (datos.nombre || datos.email)) || (before && (before.nombre || before.email)) });
+  }
+
+  async function wrappedSetMerge(coleccion, docId, datos){
+    const before = await snapshot(coleccion, docId);
+    await db.collection(coleccion).doc(docId).set(datos, { merge: true });
+    await record(before ? 'update' : 'create', coleccion, docId, { before: before, after: datos, display_name: (datos && (datos.nombre || datos.email)) || (before && (before.nombre || before.email)) || docId });
+  }
+
+  async function wrappedSetNew(coleccion, docId, datos){
+    await db.collection(coleccion).doc(docId).set(datos);
+    await record('create', coleccion, docId, { after: datos, display_name: (datos && (datos.nombre || datos.email)) || docId });
+  }
+
+  async function wrappedAdd(coleccion, datos){
+    const ref = await db.collection(coleccion).add(datos);
+    await record('create', coleccion, ref.id, { after: datos, display_name: (datos && (datos.nombre || datos.email)) || ref.id });
+    return ref;
+  }
+
+  // Para batch deletes masivos (ej: borrarTurnosDelDia)
+  async function wrappedBatchDelete(coleccion, queryRef, displayName){
+    const snap = await queryRef.get();
+    if(snap.empty) return 0;
+    const docsBefore = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+    const batch = db.batch();
+    snap.docs.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+    await record('batch_hard_delete', coleccion, '(multiple)', {
+      display_name: displayName || (docsBefore.length + ' docs'),
+      extra: { count: docsBefore.length, ids: docsBefore.map(d => d.id), sample: docsBefore[0] && docsBefore[0].data }
+    });
+    return docsBefore.length;
+  }
+
+  return { snapshot, record, wrappedDelete, wrappedUpdate, wrappedSetMerge, wrappedSetNew, wrappedAdd, wrappedBatchDelete };
+})();
+// ══════════════════════════════════════════════════════════════════
+//  FIN MÓDULO AUDIT LOG
+// ══════════════════════════════════════════════════════════════════
+
+
+let allOperadores = [], allProgramas = [], allSalas = [], allTurnos = [], allAusencias = [], allEstudios = [], allControles = [], allTareasSalas = [], allEstudiosDiario = [], allColecciones = [], allUsuariosPermisos = [], allGrupos = [];
+const COLECCIONES_EXPLORER = ['operadores','programas','salas','ausencias','turnos','tareas_salas','estudios','controles','estudios_diario'];
+const STATIC_CACHE_KEY = 'base_de_datos_static_cache_v1';
+const STATIC_CACHE_TTL = 24 * 60 * 60 * 1000;
+
+function getStaticCache(){
+  try {
+    const raw = localStorage.getItem(STATIC_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.ts || Date.now() - parsed.ts > STATIC_CACHE_TTL) return null;
+    return parsed.data;
+  } catch(e){ return null; }
+}
+
+function saveStaticCache(data){
+  try { localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); }
+  catch(e) {}
+}
+
+function clearStaticCache(){
+  try { localStorage.removeItem(STATIC_CACHE_KEY); } catch(e) {}
+}
+
+// ===== AUTENTICACIÓN =====
+// Espera a que Firebase Auth confirme si hay sesión activa.
+// Como el panel principal usa setPersistence(LOCAL), la sesión está en IndexedDB
+// y se comparte entre pestañas del mismo origen.
+// Si NO hay sesión → redirect al panel principal para loguearse.
+// Si HAY sesión → arranca la app normal.
+let currentUser = null;
+let currentUserRol = 'operador';   // 'admin' | 'operador' — default conservador
+let currentUserAreas = [];         // ['SONIDO', 'CAMARAS', ...] — vacío = sin permisos de área
+let appStarted = false;
+
+// Devuelve true si el usuario actual es admin
+function isAdmin(){ return currentUserRol === 'admin'; }
+
+// Devuelve true si el usuario puede editar/borrar al operador `op` (o crear uno con area `op.area`)
+// Regla: admin → todo; operador → sólo si op.area está en sus areas[]
+function puedeTocarOperador(op){
+  if (isAdmin()) return true;
+  if (!op || !op.area) return false;
+  return currentUserAreas.includes(op.area);
+}
+
+// Carga rol + areas desde Firestore. Intenta primero por UID (case-sensible) y
+// si no existe cae al fallback por email (compatibilidad con docs lowercase viejos).
+async function loadUserPermissions(user){
+  try {
+    let userDoc = await db.collection('usuarios').doc(user.uid).get();
+    if (!userDoc.exists){
+      const snap = await db.collection('usuarios').where('email', '==', user.email).limit(1).get();
+      if (!snap.empty) userDoc = snap.docs[0];
+    }
+    if (userDoc && userDoc.exists){
+      const d = userDoc.data() || {};
+      currentUserRol   = d.rol   || 'operador';
+      currentUserAreas = Array.isArray(d.areas) ? d.areas : [];
+    } else {
+      // Sin doc → tratamos como operador sin áreas (no puede tocar nada)
+      currentUserRol   = 'operador';
+      currentUserAreas = [];
+    }
+  } catch(e){
+    console.warn('[Auth] No se pudo leer permisos:', e);
+    currentUserRol   = 'operador';
+    currentUserAreas = [];
+  }
+}
+
+async function startApp(user) {
+  if (appStarted) return;  // Idempotente: solo arranca una vez
+  appStarted = true;
+  currentUser = user.email;
+  try { localStorage.setItem('c9_user_email', user.email); } catch(e){}
+  // Cargar rol + areas ANTES de pintar nada, para que la primera render ya filtre bien
+  await loadUserPermissions(user);
+  const rolTag = isAdmin() ? ' (admin)' : ` (${currentUserAreas.join('+') || 'sin área'})`;
+  $('userEmail').textContent = '👤 ' + user.email + rolTag;
+  $('fechaTurnos').value = todayIso();
+  $('fechaTareasSalas').value = todayIso();
+  $('fechaEstudiosDiario').value = todayIso();
+  ajustarUIporPermisos();
+  loadData();
+  // Inits que originalmente estaban al final del archivo
+  syncEstudios();
+  syncControles();
+  loadColeccionesExplorer(false);
+  loadGruposUsuarios(false);
+}
+
+// Ajusta partes de la UI que dependen del rol/áreas del usuario.
+// Si es operador con áreas restringidas:
+//   - sólo ve la pestaña "Operadores" (las demás ocultas)
+//   - el botón "+ Agregar" queda visible pero el modal limitará las áreas
+//   - el filtro de áreas en la tabla sólo muestra las suyas
+function ajustarUIporPermisos(){
+  // Operadores: ocultar todas las pestañas excepto "Operadores"
+  if (!isAdmin()){
+    document.querySelectorAll('.tab').forEach(t => {
+      if (t.dataset.tab !== 'operadores') t.style.display = 'none';
+    });
+    // Asegurar que la pestaña Operadores quede activa
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    const tabOps = document.querySelector('.tab[data-tab="operadores"]');
+    if (tabOps) tabOps.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+    const panelOps = $('panel-operadores');
+    if (panelOps) panelOps.classList.remove('hidden');
+  }
+  // Filtro de área de la tabla de operadores
+  const filtro = $('filterArea');
+  if (filtro && !isAdmin()){
+    // Reconstruir opciones: sólo "Todas (las mías)" + las áreas del usuario
+    const areasDelUsuario = currentUserAreas.slice();
+    filtro.innerHTML = '<option value="">Todas mis áreas</option>' +
+      areasDelUsuario.map(a => `<option value="${a}">${a}</option>`).join('');
+    filtro.value = '';
+  }
+  // Si el operador no tiene ninguna área, ocultamos el botón Agregar (no podría crear nada)
+  if (!isAdmin() && currentUserAreas.length === 0){
+    const btn = document.querySelector('#panel-operadores .actions .btn-primary');
+    if (btn) btn.style.display = 'none';
+  }
+}
+
+let _authStateChecked = false;
+let _currentUser = null;
 auth.onAuthStateChanged(user => {
-  if(user){
-    $('loginOverlay').style.display = 'none';
-    $('userEmail').textContent = user.email;
-    $('fechaTurnos').value = todayIso();
-    loadData();
+  if (_authStateChecked) return;
+  _authStateChecked = true;
+  if (user) {
+    _currentUser = user;
+    startApp(user);
   } else {
-    $('loginOverlay').style.display = 'flex';
+    console.log('[Auth] Sin sesión activa, redirigiendo al panel principal...');
+    setTimeout(() => { if (!_currentUser) window.location.replace('/'); }, 1200);
   }
 });
-function doLogin(){ auth.signInWithEmailAndPassword($('loginEmail').value, $('loginPass').value).catch(err => $('loginError').textContent = err.message); }
-function doLogout(){ auth.signOut(); }
+
+function doLogin(){ return; }
+function doLogout(){ return; }
 function todayIso(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
 // ===== TABS =====
@@ -473,22 +1030,48 @@ document.querySelectorAll('.tab').forEach(tab => {
     $('panel-' + tab.dataset.tab).classList.remove('hidden');
     if(tab.dataset.tab === 'turnos') loadTurnos();
     if(tab.dataset.tab === 'vacaciones') vacInit();
+    if(tab.dataset.tab === 'tareas-salas') loadTareasSalas();
+    if(tab.dataset.tab === 'estudios-diario') loadEstudiosDiario();
+    if(tab.dataset.tab === 'explorador') loadColeccionesExplorer();
+    if(tab.dataset.tab === 'grupos-usuarios') loadGruposUsuarios();
   };
 });
 
 // ===== LOAD DATA =====
-async function loadData(){
+async function loadData(forceRefresh = false){
   try {
+    if(!forceRefresh){
+      const cached = getStaticCache();
+      if(cached){
+        allOperadores = cached.operadores || [];
+        allProgramas = cached.programas || [];
+        allSalas = cached.salas || [];
+        allAusencias = cached.ausencias || [];
+        $('statOps').textContent  = $('countOps').textContent  = allOperadores.length;
+        $('statProgs').textContent = $('countProgs').textContent = allProgramas.length;
+        $('statSalas').textContent = $('countSalas').textContent = allSalas.length;
+        $('statAus').textContent  = $('countAus').textContent  = allAusencias.length;
+        renderOperadores(); renderProgramas(); renderSalas(); renderAusencias();
+        loadTurnos();
+        await syncEstudios();
+        await syncControles();
+        await loadGruposUsuarios(false);
+        return;
+      }
+    }
+
     const [opsSnap, progsSnap, salasSnap, ausSnap] = await Promise.all([
-      db.collection('operadores').orderBy('nombre').get(),
-      db.collection('programas').orderBy('nombre').get(),
-      db.collection('salas').get(),
-      db.collection('ausencias').orderBy('orden').get()
+      db.collection('operadores').orderBy('nombre').limit(500).get(),
+      db.collection('programas').orderBy('nombre').limit(200).get(),
+      db.collection('salas').limit(100).get(),
+      db.collection('ausencias').orderBy('orden').limit(50).get()
     ]);
     allOperadores = opsSnap.docs.map(d => ({id: d.id, ...d.data()}));
     allProgramas  = progsSnap.docs.map(d => ({id: d.id, ...d.data()}));
     allSalas      = salasSnap.docs.map(d => ({id: d.id, ...d.data()}));
     allAusencias  = ausSnap.docs.map(d => ({id: d.id, ...d.data()}));
+
+    saveStaticCache({ operadores: allOperadores, programas: allProgramas, salas: allSalas, ausencias: allAusencias });
 
     $('statOps').textContent  = $('countOps').textContent  = allOperadores.length;
     $('statProgs').textContent = $('countProgs').textContent = allProgramas.length;
@@ -496,16 +1079,338 @@ async function loadData(){
     $('statAus').textContent  = $('countAus').textContent  = allAusencias.length;
 
     renderOperadores(); renderProgramas(); renderSalas(); renderAusencias();
-    loadTurnos();
+    await Promise.all([loadTurnos(), loadTareasSalas(), loadEstudiosDiario(), syncEstudios(), syncControles(), loadColeccionesExplorer(false), loadGruposUsuarios(false)]);
   } catch(err){ alert('Error: ' + err.message); }
 }
 
 async function loadTurnos(){
   const fecha = $('fechaTurnos').value || todayIso();
-  const snap = await db.collection('turnos').where('fecha','==',fecha).get();
+  const snap = await db.collection('turnos').where('fecha','==',fecha).limit(1000).get();
   allTurnos = snap.docs.map(d => ({id: d.id, ...d.data()}));
   $('statTurnos').textContent = $('countTurnos').textContent = allTurnos.length;
   renderTurnos();
+}
+
+async function loadTareasSalas(){
+  const fecha = $('fechaTareasSalas').value || todayIso();
+  const snap = await db.collection('tareas_salas').where('fecha','==',fecha).limit(1000).get();
+  allTareasSalas = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  $('statTareasSalas').textContent = $('countTareasSalas').textContent = allTareasSalas.length;
+  renderTareasSalas();
+}
+
+async function loadEstudiosDiario(){
+  const fecha = $('fechaEstudiosDiario').value || todayIso();
+  const snap = await db.collection('estudios_diario').where('fecha','==',fecha).limit(1000).get();
+  allEstudiosDiario = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  $('statEstudiosDiario').textContent = $('countEstudiosDiario').textContent = allEstudiosDiario.length;
+  renderEstudiosDiario();
+}
+
+async function loadColeccionesExplorer(forceRefresh = false){
+  const select = $('explorerCollection');
+  if(select && !select.options.length){
+    select.innerHTML = COLECCIONES_EXPLORER.map(c => `<option value="${c}">${c}</option>`).join('');
+  }
+  if(allColecciones.length && !forceRefresh){
+    renderExplorer();
+    return;
+  }
+  const limit = parseInt(($('explorerLimit') && $('explorerLimit').value) || '100', 10);
+  const resultados = [];
+  for(const nombre of COLECCIONES_EXPLORER){
+    try {
+      const snap = await db.collection(nombre).limit(limit).get();
+      resultados.push({ nombre, docs: snap.docs.map(d => ({ id: d.id, ...d.data() })) });
+    } catch(err){
+      resultados.push({ nombre, error: err.message, docs: [] });
+    }
+  }
+  allColecciones = resultados;
+  renderExplorer();
+}
+
+async function loadGruposUsuarios(forceRefresh = false){
+  if(allGrupos.length && allUsuariosPermisos.length && !forceRefresh){
+    renderGrupos();
+    renderUsuariosPermisos();
+    return;
+  }
+  try {
+    const [gruposSnap, usuariosSnap] = await Promise.all([
+      db.collection('grupos').limit(200).get(),
+      db.collection('usuarios').limit(500).get()
+    ]);
+    // El id real va último: algunos perfiles tienen un campo "id" que no coincide con el documento.
+    allGrupos = gruposSnap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b)=>(a.nombre||a.id).localeCompare(b.nombre||b.id, 'es'));
+    allUsuariosPermisos = usuariosSnap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b)=>((a.email||a.id)||'').localeCompare((b.email||b.id)||'', 'es'));
+    const filter = $('filterGrupoUsuarios');
+    if(filter){
+      const current = filter.value;
+      filter.innerHTML = '<option value="">Todos los grupos</option>' + allGrupos.map(g => `<option value="${g.id}">${g.nombre || g.id}</option>`).join('');
+      filter.value = current;
+    }
+    renderGrupos();
+    renderUsuariosPermisos();
+  } catch(err){
+    showMsgGruposUsuarios('Error cargando grupos/usuarios: ' + err.message, true);
+  }
+}
+
+function showMsgGruposUsuarios(text, isError){
+  const el = $('gruposUsuariosMsg');
+  if(!el) return;
+  el.textContent = text;
+  el.className = 'msg show ' + (isError ? 'error' : 'success');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+function chipsModulos(modulos){
+  const arr = Array.isArray(modulos) ? modulos : [];
+  if(!arr.length) return '<span style="color:var(--muted)">-</span>';
+  return arr.slice(0,4).map(m => `<span class="tag" style="background:#eef2ff;color:#3730a3;margin:0 4px 4px 0">${escapeHtml(m)}</span>`).join('') + (arr.length > 4 ? `<span style="color:var(--muted);font-size:12px">+${arr.length-4}</span>` : '');
+}
+
+function renderGrupos(){
+  const search = (($('searchGrupos')||{}).value || '').toLowerCase();
+  const list = allGrupos.filter(g => !search || JSON.stringify(g).toLowerCase().includes(search));
+  $('tbodyGrupos').innerHTML = list.length ? list.map(g => `
+    <tr>
+      <td><strong>${escapeHtml(g.nombre || g.id)}</strong><br><span style="font-size:12px;color:var(--muted)">${escapeHtml(g.id)}</span></td>
+      <td>${chipsModulos(g.modulos)}</td>
+      <td><span class="tag ${g.activo!==false?'tag-active':'tag-inactive'}">${g.activo!==false?'✓ Activo':'✗ Inactivo'}</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-outline" onclick="editGrupo('${g.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteGrupo('${g.id}')">🗑️</button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="4" class="empty">No hay grupos</td></tr>';
+}
+
+// Los perfiles viejos guardan el grupo con mayúsculas ("Operaciones") y el grupo se llama "operaciones".
+function mismoGrupo(a, b){
+  return String(a || '').toLowerCase() === String(b || '').toLowerCase();
+}
+
+// Opciones del selector de grupo. Si el grupo actual ya no existe, se muestra igual
+// para no cambiarlo sin querer a "Sin grupo".
+function opcionesGrupo(actual){
+  const existe = allGrupos.some(g => mismoGrupo(g.id, actual));
+  const huerfano = actual && !existe
+    ? `<option value="${escapeHtml(actual)}" selected>${escapeHtml(actual)} (no existe)</option>` : '';
+  return '<option value="">Sin grupo</option>' + huerfano + allGrupos.map(g =>
+    `<option value="${escapeHtml(g.id)}" ${mismoGrupo(g.id, actual) ? 'selected' : ''}>${escapeHtml(g.nombre || g.id)}</option>`
+  ).join('');
+}
+
+function renderUsuariosPermisos(){
+  const search = (($('searchUsuariosPermisos')||{}).value || '').toLowerCase();
+  const grupoF = (($('filterGrupoUsuarios')||{}).value || '');
+  $('tbodyUsuariosPermisos').innerHTML = allUsuariosPermisos.filter(u => {
+    const grp = u.grupo || '';
+    return (!grupoF || mismoGrupo(grp, grupoF)) && (!search || JSON.stringify(u).toLowerCase().includes(search));
+  }).map(u => {
+    const opciones = opcionesGrupo(u.grupo);
+    return `<tr>
+      <td><strong>${escapeHtml(u.id || '-')}</strong></td>
+      <td>${escapeHtml(u.email || '-')}</td>
+      <td><select id="userGroup_${escapeAttr(u.id)}" style="padding:8px 10px;border:2px solid var(--line);border-radius:8px;min-width:140px">${opciones}</select></td>
+      <td>${chipsModulos(u.modulos)}</td>
+      <td><span class="tag ${u.activo!==false?'tag-active':'tag-inactive'}">${u.activo!==false?'✓ Activo':'✗ Inactivo'}</span></td>
+      <td class="actions-cell">
+        <button class="btn btn-sm btn-primary" onclick="applyGrupoToUsuario('${u.id}')">Aplicar grupo</button>
+        <button class="btn btn-sm btn-outline" onclick="editUsuarioPermiso('${u.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteUsuarioPermiso('${u.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">No hay usuarios</td></tr>';
+}
+
+function fillUsuarioGrupoSelect(selected=''){
+  const sel = $('usuarioPermisoGrupo');
+  if(!sel) return;
+  sel.innerHTML = opcionesGrupo(selected);
+}
+
+function openUsuarioModal(){
+  $('modalUsuarioPermisoTitle').textContent = 'Nuevo usuario Firestore';
+  $('usuarioPermisoEditId').value = '';
+  $('usuarioPermisoId').value = '';
+  $('usuarioPermisoId').disabled = false;
+  $('usuarioPermisoEmail').value = '';
+  $('usuarioPermisoUid').value = '';
+  $('usuarioPermisoActivo').value = 'true';
+  fillUsuarioGrupoSelect('');
+  $('usuarioPermisoDeleteBtn').style.display = 'none';
+  $('modalUsuarioPermiso').classList.add('show');
+}
+
+function editUsuarioPermiso(id){
+  const u = allUsuariosPermisos.find(x => x.id === id);
+  if(!u) return;
+  $('modalUsuarioPermisoTitle').textContent = 'Editar usuario Firestore';
+  $('usuarioPermisoEditId').value = id;
+  $('usuarioPermisoId').value = id;
+  $('usuarioPermisoId').disabled = true;
+  $('usuarioPermisoEmail').value = u.email || '';
+  $('usuarioPermisoUid').value = u.uid || '';
+  $('usuarioPermisoActivo').value = u.activo !== false ? 'true' : 'false';
+  fillUsuarioGrupoSelect(u.grupo || '');
+  $('usuarioPermisoDeleteBtn').style.display = '';
+  $('modalUsuarioPermiso').classList.add('show');
+}
+
+async function saveUsuarioPermiso(){
+  const editId = $('usuarioPermisoEditId').value.trim();
+  const rawId = editId || $('usuarioPermisoId').value.trim();
+  const email = $('usuarioPermisoEmail').value.trim();
+  const uid = $('usuarioPermisoUid').value.trim();
+  const grupoId = $('usuarioPermisoGrupo').value;
+  const activo = $('usuarioPermisoActivo').value === 'true';
+  // Los UID distinguen mayúsculas: al editar se usa el id tal cual, y un usuario nuevo
+  // se guarda por UID si se cargó. Solo se normalizan los ids escritos a mano.
+  const pareceUid = /^[A-Za-z0-9]{28}$/.test(rawId);
+  const docId = editId || uid || (pareceUid ? rawId : rawId.toLowerCase().replace(/\s+/g, '_'));
+  if(!docId){ alert('ID del documento requerido'); return; }
+  if(!email){ alert('Email requerido'); return; }
+  if(!editId && allUsuariosPermisos.some(u => u.id === docId)){
+    alert('Ya existe un perfil con ese ID. Editalo desde la lista.');
+    return;
+  }
+  try {
+    const data = {
+      id: docId,
+      email,
+      activo,
+      updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    // Grupo y módulos solo cambian si se eligió otro grupo. Para volver a copiar
+    // los módulos del mismo grupo está el botón "Aplicar grupo".
+    const original = editId ? allUsuariosPermisos.find(u => u.id === editId) : null;
+    if(!original || !mismoGrupo(original.grupo, grupoId)){
+      if(grupoId){
+        const grupo = allGrupos.find(g => g.id === grupoId);
+        if(!grupo) throw new Error('Grupo no encontrado');
+        data.grupo = grupoId;
+        data.modulos = Array.isArray(grupo.modulos) ? grupo.modulos : [];
+      } else if(original){
+        data.grupo = firebase.firestore.FieldValue.delete();  // Conserva los módulos
+      } else {
+        data.modulos = [];
+      }
+    }
+    if(uid) data.uid = uid;
+    else if(editId) data.uid = firebase.firestore.FieldValue.delete();
+    if(!editId) data.created_at = firebase.firestore.FieldValue.serverTimestamp();
+    await auditLog.wrappedSetMerge('usuarios', docId, data);
+    closeModal('modalUsuarioPermiso');
+    await loadGruposUsuarios(true);
+    showMsgGruposUsuarios('✅ Usuario Firestore guardado', false);
+  } catch(err){
+    showMsgGruposUsuarios('Error guardando usuario: ' + err.message, true);
+  }
+}
+
+async function deleteUsuarioPermiso(id){
+  const docId = id || $('usuarioPermisoEditId').value;
+  if(!docId) return;
+  if(!confirm(`¿Eliminar usuario Firestore "${docId}"?`)) return;
+  try {
+    await auditLog.wrappedDelete('usuarios', docId, docId);
+    if($('modalUsuarioPermiso').classList.contains('show')) closeModal('modalUsuarioPermiso');
+    await loadGruposUsuarios(true);
+    showMsgGruposUsuarios('🗑️ Usuario eliminado de Firestore', false);
+  } catch(err){
+    showMsgGruposUsuarios('Error eliminando usuario: ' + err.message, true);
+  }
+}
+
+function openGrupoModal(){
+  $('modalGrupoTitle').textContent = 'Nuevo grupo';
+  $('grupoId').value = '';
+  $('grupoDocId').value = '';
+  $('grupoDocId').disabled = false;
+  $('grupoNombre').value = '';
+  $('grupoModulos').value = '';
+  $('grupoActivo').value = 'true';
+  $('grupoDeleteBtn').style.display = 'none';
+  $('modalGrupo').classList.add('show');
+}
+
+function editGrupo(id){
+  const g = allGrupos.find(x => x.id === id);
+  if(!g) return;
+  $('modalGrupoTitle').textContent = 'Editar grupo';
+  $('grupoId').value = id;
+  $('grupoDocId').value = id;
+  $('grupoDocId').disabled = true;
+  $('grupoNombre').value = g.nombre || '';
+  $('grupoModulos').value = Array.isArray(g.modulos) ? g.modulos.join('\n') : '';
+  $('grupoActivo').value = g.activo!==false ? 'true' : 'false';
+  $('grupoDeleteBtn').style.display = '';
+  $('modalGrupo').classList.add('show');
+}
+
+async function saveGrupo(){
+  const editId = $('grupoId').value.trim();
+  const docId = editId || $('grupoDocId').value.trim().toLowerCase().replace(/\s+/g, '_');
+  const nombre = $('grupoNombre').value.trim();
+  const modulos = $('grupoModulos').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const activo = $('grupoActivo').value === 'true';
+  if(!docId){ alert('ID del grupo requerido'); return; }
+  if(!nombre){ alert('Nombre requerido'); return; }
+  try {
+    const data = { nombre, modulos, activo, updated_at: firebase.firestore.FieldValue.serverTimestamp() };
+    if(!editId) data.created_at = firebase.firestore.FieldValue.serverTimestamp();
+    await auditLog.wrappedSetMerge('grupos', docId, data);
+    closeModal('modalGrupo');
+    await loadGruposUsuarios(true);
+    showMsgGruposUsuarios('✅ Grupo guardado', false);
+  } catch(err){
+    showMsgGruposUsuarios('Error guardando grupo: ' + err.message, true);
+  }
+}
+
+async function deleteGrupo(id){
+  const docId = id || $('grupoId').value;
+  if(!docId) return;
+  if(!confirm(`¿Eliminar grupo "${docId}"?`)) return;
+  try {
+    await auditLog.wrappedDelete('grupos', docId, docId);
+    if($('modalGrupo').classList.contains('show')) closeModal('modalGrupo');
+    await loadGruposUsuarios(true);
+    showMsgGruposUsuarios('🗑️ Grupo eliminado', false);
+  } catch(err){
+    showMsgGruposUsuarios('Error eliminando grupo: ' + err.message, true);
+  }
+}
+
+async function applyGrupoToUsuario(userId){
+  const user = allUsuariosPermisos.find(u => u.id === userId);
+  const sel = $('userGroup_' + userId.replace(/[^a-zA-Z0-9_-]/g, '_'));
+  if(!user || !sel) return;
+  const grupoId = sel.value;
+  try {
+    if(!grupoId){
+      await auditLog.wrappedSetMerge('usuarios', userId, { grupo: firebase.firestore.FieldValue.delete() });
+      showMsgGruposUsuarios('✅ Usuario actualizado sin grupo', false);
+    } else {
+      const grupo = allGrupos.find(g => g.id === grupoId);
+      if(!grupo) throw new Error('Grupo no encontrado');
+      await auditLog.wrappedSetMerge('usuarios', userId, {
+        grupo: grupoId,
+        modulos: Array.isArray(grupo.modulos) ? grupo.modulos : [],
+        activo: user.activo !== false
+      });
+      showMsgGruposUsuarios(`✅ ${user.email || user.id} ahora usa el grupo ${grupo.nombre || grupo.id}`, false);
+    }
+    await loadGruposUsuarios(true);
+  } catch(err){
+    showMsgGruposUsuarios('Error aplicando grupo: ' + err.message, true);
+  }
+}
+
+function escapeAttr(text){
+  return String(text ?? '').replace(/[^a-zA-Z0-9_-]/g, '_');
 }
 
 // ===== HELPERS =====
@@ -513,14 +1418,32 @@ function areaTag(area){
   const cls = {'TAPE':'tag-tape','CAMARAS':'tag-camaras','SONIDO':'tag-sonido','ILUMINACION':'tag-iluminacion','VIDEO':'tag-video','PAÑOL':'tag-panol','EXTERIORES':'tag-exteriores'}[area] || '';
   return `<span class="tag ${cls}">${area||'-'}</span>`;
 }
+function escapeHtml(text){
+  return String(text ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
 function closeModal(id){ $(id).classList.remove('show'); }
 
 // ===== RENDER OPERADORES =====
 function renderOperadores(){
   const search = ($('searchOps').value||'').toLowerCase();
   const areaF = $('filterArea').value;
-  const list = allOperadores.filter(o => (!search||(o.nombre||'').toLowerCase().includes(search)||(o.nombre_completo||'').toLowerCase().includes(search)||(o.legajo||'').toLowerCase().includes(search)) && (!areaF||o.area===areaF));
-  $('tbodyOps').innerHTML = list.length ? list.map(o => `
+  // 1) Filtro por permisos: si NO es admin, sólo ve operadores de sus áreas
+  let base = allOperadores;
+  if (!isAdmin()){
+    base = base.filter(o => o.area && currentUserAreas.includes(o.area));
+  }
+  // 2) Filtros de UI (búsqueda + filterArea)
+  const list = base.filter(o =>
+    (!search || (o.nombre||'').toLowerCase().includes(search) || (o.nombre_completo||'').toLowerCase().includes(search) || (o.legajo||'').toLowerCase().includes(search))
+    && (!areaF || o.area===areaF)
+  );
+  $('tbodyOps').innerHTML = list.length ? list.map(o => {
+    const puedeTocar = puedeTocarOperador(o);
+    const acciones = puedeTocar
+      ? `<button class="btn btn-sm btn-outline" onclick="editOperador('${o.id}')">✏️ Editar</button>
+         <button class="btn btn-sm btn-danger" onclick="deleteOperador('${o.id}','${(o.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>`
+      : `<span style="color:var(--muted);font-size:12px">— sin permiso —</span>`;
+    return `
     <tr>
       <td><strong>${o.legajo||'-'}</strong></td>
       <td><strong>${o.nombre||'-'}</strong></td>
@@ -528,59 +1451,231 @@ function renderOperadores(){
       <td>${areaTag(o.area)}</td>
       <td>${o.subarea||'-'}</td>
       <td>${o.telefono||'-'}</td>
+      <td>${o.dni||'-'}</td>
       <td>${o.email||'-'}</td>
       <td><span class="tag ${o.activo!==false?'tag-active':'tag-inactive'}">${o.activo!==false?'✓ Activo':'✗ Inactivo'}</span></td>
-      <td class="actions-cell">
-        <button class="btn btn-sm btn-outline" onclick="editOperador('${o.id}')">✏️ Editar</button>
-        <button class="btn btn-sm btn-danger" onclick="deleteOperador('${o.id}','${(o.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>
-      </td>
-    </tr>`).join('') : '<tr><td colspan="9" class="empty">No hay operadores</td></tr>';
+      <td class="actions-cell">${acciones}</td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="10" class="empty">No hay operadores</td></tr>';
 }
 
-function showAddOperador(){ $('modalOpTitle').textContent='Agregar Operador'; $('opId').value=''; $('opLegajo').value=''; $('opNombre').value=''; $('opNombreCompleto').value=''; $('opArea').value='TAPE'; $('opSubarea').value=''; $('opTelefono').value=''; $('opEmail').value=''; $('opActivo').value='true'; $('modalOperador').classList.add('show'); }
-function editOperador(id){ const o=allOperadores.find(x=>x.id===id); if(!o) return; $('modalOpTitle').textContent='Editar Operador'; $('opId').value=id; $('opLegajo').value=o.legajo||''; $('opNombre').value=o.nombre||''; $('opNombreCompleto').value=o.nombre_completo||''; $('opArea').value=o.area||'TAPE'; $('opSubarea').value=o.subarea||''; $('opTelefono').value=o.telefono||''; $('opEmail').value=o.email||''; $('opActivo').value=o.activo!==false?'true':'false'; $('modalOperador').classList.add('show'); }
+// Configura el <select id="opArea"> del modal según el rol del usuario.
+// Admin: ve todas las áreas. Operador: ve sólo sus areas[].
+function poblarSelectArea(seleccionada){
+  const sel = $('opArea');
+  const TODAS = [
+    {v:'TAPE',         t:'TAPE'},
+    {v:'CAMARAS',      t:'CAMARAS'},
+    {v:'SONIDO',       t:'SONIDO'},
+    {v:'ILUMINACION',  t:'ILUMINACIÓN'},
+    {v:'VIDEO',        t:'VIDEO'},
+    {v:'PAÑOL',        t:'PAÑOL'},
+    {v:'EXTERIORES',   t:'EXTERIORES'}
+  ];
+  const opciones = isAdmin() ? TODAS : TODAS.filter(o => currentUserAreas.includes(o.v));
+  sel.innerHTML = opciones.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+  if (seleccionada && opciones.some(o => o.v === seleccionada)) sel.value = seleccionada;
+  else if (opciones.length) sel.value = opciones[0].v;
+}
+
+function showAddOperador(){
+  if (!isAdmin() && currentUserAreas.length === 0){ alert('No tenés áreas asignadas para crear operadores.'); return; }
+  $('modalOpTitle').textContent='Agregar Operador'; $('opId').value=''; $('opLegajo').value=''; $('opNombre').value=''; $('opNombreCompleto').value='';
+  poblarSelectArea(isAdmin() ? 'TAPE' : currentUserAreas[0]);
+  $('opSubarea').value=''; $('opTelefono').value=''; $('opDni').value=''; $('opEmail').value=''; $('opActivo').value='true'; $('modalOperador').classList.add('show');
+}
+function editOperador(id){
+  const o=allOperadores.find(x=>x.id===id); if(!o) return;
+  if (!puedeTocarOperador(o)){ alert(`No tenés permiso para editar operadores del área ${o.area}.`); return; }
+  $('modalOpTitle').textContent='Editar Operador'; $('opId').value=id; $('opLegajo').value=o.legajo||''; $('opNombre').value=o.nombre||''; $('opNombreCompleto').value=o.nombre_completo||'';
+  poblarSelectArea(o.area || (isAdmin() ? 'TAPE' : currentUserAreas[0]));
+  $('opSubarea').value=o.subarea||''; $('opTelefono').value=o.telefono||''; $('opDni').value=o.dni||''; $('opEmail').value=o.email||''; $('opActivo').value=o.activo!==false?'true':'false'; $('modalOperador').classList.add('show');
+}
 async function saveOperador(){
   const id = $('opId').value;
-  const data = { legajo:$('opLegajo').value.trim(), nombre:$('opNombre').value.trim(), nombre_completo:$('opNombreCompleto').value.trim(), area:$('opArea').value, subarea:$('opSubarea').value.trim(), telefono:$('opTelefono').value.trim(), email:$('opEmail').value.trim(), activo:$('opActivo').value==='true' };
+  const data = { legajo:$('opLegajo').value.trim(), nombre:$('opNombre').value.trim(), nombre_completo:$('opNombreCompleto').value.trim(), area:$('opArea').value, subarea:$('opSubarea').value.trim(), telefono:$('opTelefono').value.trim(), dni:$('opDni').value.trim(), email:$('opEmail').value.trim(), activo:$('opActivo').value==='true' };
   if(!data.nombre){ alert('Nombre (alias) requerido'); return; }
+  // Validación de permisos (red de seguridad si alguien bypasea la UI)
+  if (!puedeTocarOperador({area: data.area})){ alert(`No tenés permiso para guardar operadores del área ${data.area}.`); return; }
+  // Si está editando, verificar también permiso sobre el operador ORIGINAL (no se puede "robar" un operador de otra área)
+  if (id){
+    const original = allOperadores.find(x=>x.id===id);
+    if (original && !puedeTocarOperador(original)){ alert(`No tenés permiso para editar este operador (área ${original.area}).`); return; }
+  }
   try {
-    if(id){ await db.collection('operadores').doc(id).update(data); }
-    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('operadores').add(data); }
-    closeModal('modalOperador'); loadData();
+    if(id){ await auditLog.wrappedUpdate('operadores', id, data); }
+    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await auditLog.wrappedAdd('operadores', data); }
+    closeModal('modalOperador'); clearStaticCache(); loadData(true);
   } catch(e){ alert(e.message); }
 }
-async function deleteOperador(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('operadores').doc(id).delete(); loadData(); }
+async function deleteOperador(id, n){
+  const o = allOperadores.find(x=>x.id===id);
+  if (o && !puedeTocarOperador(o)){ alert(`No tenés permiso para eliminar operadores del área ${o.area}.`); return; }
+  if(!confirm(`¿Eliminar "${n}"?`)) return;
+  try { await auditLog.wrappedDelete('operadores', id, n); } catch(e){ alert('Error: '+e.message); return; } clearStaticCache(); loadData(true);
+}
+
+function poblaSalasEnEstudio(){
+  const select = $('progEstudio');
+  const opcionActual = select.value;
+  select.innerHTML = '<option value="">-- Seleccionar estudio --</option>';
+  allEstudios.forEach(est => {
+    const opt = document.createElement('option');
+    opt.value = est.id || '';
+    opt.textContent = 'Est.' + est.numero || '';
+    select.appendChild(opt);
+  });
+  if(opcionActual) select.value = opcionActual;
+}
+
+function poblaSalasEnControl(){
+  const select = $('progControl');
+  const opcionActual = select.value;
+  select.innerHTML = '<option value="">-- Seleccionar control --</option>';
+  allControles.forEach(ctl => {
+    const opt = document.createElement('option');
+    opt.value = ctl.id || '';
+    opt.textContent = 'Ctrl.' + ctl.numero || '';
+    select.appendChild(opt);
+  });
+  if(opcionActual) select.value = opcionActual;
+}
 
 // ===== RENDER PROGRAMAS =====
+// Resuelve un estudio tolerando datos viejos guardados como "Est.7", "estudio_7", "7", etc.
+function resolverEstudio(valor){
+  if(!valor || !allEstudios || !allEstudios.length) return null;
+  const v = String(valor).trim();
+  // 1) Match exacto por id (caso correcto: "estudio_7")
+  let est = allEstudios.find(e => e.id === v);
+  if(est) return est;
+  // 2) Match case-insensitive por id
+  est = allEstudios.find(e => (e.id||'').toLowerCase() === v.toLowerCase());
+  if(est) return est;
+  // 3) Extraer el número del texto ("Est.7", "Estudio 7", "7", "est_7", etc.)
+  const m = v.match(/([A-Za-z0-9]+)$/);
+  const num = m ? m[1] : v;
+  est = allEstudios.find(e => String(e.numero).toLowerCase() === String(num).toLowerCase());
+  return est || null;
+}
+function resolverControl(valor){
+  if(!valor || !allControles || !allControles.length) return null;
+  const v = String(valor).trim();
+  let ctl = allControles.find(c => c.id === v);
+  if(ctl) return ctl;
+  ctl = allControles.find(c => (c.id||'').toLowerCase() === v.toLowerCase());
+  if(ctl) return ctl;
+  const m = v.match(/([A-Za-z0-9]+)$/);
+  const num = m ? m[1] : v;
+  ctl = allControles.find(c => String(c.numero).toLowerCase() === String(num).toLowerCase());
+  return ctl || null;
+}
+
 function renderProgramas(){
   const search = ($('searchProgs').value||'').toLowerCase();
   const list = allProgramas.filter(p => !search||(p.nombre||'').toLowerCase().includes(search));
-  $('tbodyProgs').innerHTML = list.length ? list.map(p => `
+  $('tbodyProgs').innerHTML = list.length ? list.map(p => {
+    const estudioId = p.estudio_base || p.estudio;
+    const controlId = p.control_base;
+    const estudio = resolverEstudio(estudioId);
+    const control = resolverControl(controlId);
+    const estudioDisplay = estudio ? 'Est.' + estudio.numero : (estudioId || '-');
+    const controlDisplay = control ? 'Ctrl.' + control.numero : (controlId || '-');
+    
+    return `
     <tr>
       <td><strong>${p.nombre||'-'}</strong></td>
-      <td>${p.estudio_base||p.estudio||'-'}</td>
-      <td>${p.control_base||'-'}</td>
+      <td>${estudioDisplay}</td>
+      <td>${controlDisplay}</td>
       <td>${p.hora_ini_base||p.hora_ini||'-'} – ${p.hora_fin_base||p.hora_fin||'-'}</td>
       <td class="actions-cell">
         <button class="btn btn-sm btn-outline" onclick="editPrograma('${p.id}')">✏️ Editar</button>
         <button class="btn btn-sm btn-danger" onclick="deletePrograma('${p.id}','${(p.nombre||'').replace(/'/g,"\\'")}')">🗑️</button>
       </td>
-    </tr>`).join('') : '<tr><td colspan="5" class="empty">No hay programas</td></tr>';
+    </tr>`;
+  }).join('') : '<tr><td colspan="5" class="empty">No hay programas</td></tr>';
 }
 
-function showAddPrograma(){ $('modalProgTitle').textContent='Agregar Programa'; $('progId').value=''; $('progNombre').value=''; $('progEstudio').value=''; $('progControl').value=''; $('progIni').value=''; $('progFin').value=''; $('modalPrograma').classList.add('show'); }
-function editPrograma(id){ const p=allProgramas.find(x=>x.id===id); if(!p) return; $('modalProgTitle').textContent='Editar Programa'; $('progId').value=id; $('progNombre').value=p.nombre||''; $('progEstudio').value=p.estudio_base||p.estudio||''; $('progControl').value=p.control_base||''; $('progIni').value=p.hora_ini_base||p.hora_ini||''; $('progFin').value=p.hora_fin_base||p.hora_fin||''; $('modalPrograma').classList.add('show'); }
+function showAddPrograma(){ $('modalProgTitle').textContent='Agregar Programa'; $('progId').value=''; $('progNombre').value=''; $('progEstudio').value=''; $('progControl').value=''; $('progIni').value=''; $('progFin').value=''; poblaSalasEnEstudio(); poblaSalasEnControl(); $('modalPrograma').classList.add('show'); }
+function editPrograma(id){ 
+  const p=allProgramas.find(x=>x.id===id); if(!p) return; 
+  $('modalProgTitle').textContent='Editar Programa'; 
+  $('progId').value=id; 
+  $('progNombre').value=p.nombre||''; 
+  poblaSalasEnEstudio(); 
+  // Normalizar: si vino guardado como "Est.7", lo resolvemos al id real "estudio_7"
+  const estResuelto = resolverEstudio(p.estudio_base||p.estudio||'');
+  $('progEstudio').value = estResuelto ? estResuelto.id : (p.estudio_base||p.estudio||''); 
+  poblaSalasEnControl(); 
+  const ctlResuelto = resolverControl(p.control_base||'');
+  $('progControl').value = ctlResuelto ? ctlResuelto.id : (p.control_base||''); 
+  $('progIni').value=p.hora_ini_base||p.hora_ini||''; 
+  $('progFin').value=p.hora_fin_base||p.hora_fin||''; 
+  $('modalPrograma').classList.add('show'); 
+}
 async function savePrograma(){
   const id = $('progId').value;
   const data = { nombre:$('progNombre').value.trim(), estudio_base:$('progEstudio').value.trim(), control_base:$('progControl').value.trim(), hora_ini_base:$('progIni').value, hora_fin_base:$('progFin').value };
   if(!data.nombre){ alert('Nombre requerido'); return; }
   try {
-    if(id){ await db.collection('programas').doc(id).update(data); }
-    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('programas').add(data); }
-    closeModal('modalPrograma'); loadData();
+    if(id){ await auditLog.wrappedUpdate('programas', id, data); }
+    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await auditLog.wrappedAdd('programas', data); }
+    closeModal('modalPrograma'); clearStaticCache(); loadData(true);
   } catch(e){ alert(e.message); }
 }
-async function deletePrograma(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('programas').doc(id).delete(); loadData(); }
+async function deletePrograma(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; try { await auditLog.wrappedDelete('programas', id, n); } catch(e){ alert('Error: '+e.message); return; } clearStaticCache(); loadData(true); }
+
+// ===== NORMALIZAR PROGRAMAS =====
+// Recorre todos los programas y arregla los que tienen estudio_base/control_base
+// guardados como texto (ej: "Est.7") en lugar del ID correcto (ej: "estudio_7").
+async function normalizarProgramas(){
+  if(!allEstudios.length || !allControles.length){
+    alert('Esperá a que carguen estudios y controles e intentá de nuevo.');
+    return;
+  }
+  // Detectar cuáles necesitan arreglo
+  const arreglos = [];
+  for(const p of allProgramas){
+    const cambios = {};
+    const estResuelto = resolverEstudio(p.estudio_base || p.estudio || '');
+    if(estResuelto && p.estudio_base !== estResuelto.id){
+      cambios.estudio_base = estResuelto.id;
+    }
+    const ctlResuelto = resolverControl(p.control_base || '');
+    if(ctlResuelto && p.control_base !== ctlResuelto.id){
+      cambios.control_base = ctlResuelto.id;
+    }
+    if(Object.keys(cambios).length){
+      arreglos.push({ id: p.id, nombre: p.nombre, cambios, antes: { estudio_base: p.estudio_base, control_base: p.control_base } });
+    }
+  }
+  if(!arreglos.length){
+    alert('✅ Todo está OK. No hay programas para normalizar.');
+    return;
+  }
+  // Mostrar resumen y pedir confirmación
+  const resumen = arreglos.map(a => {
+    const lineas = [];
+    if(a.cambios.estudio_base) lineas.push(`  estudio: "${a.antes.estudio_base}" → "${a.cambios.estudio_base}"`);
+    if(a.cambios.control_base) lineas.push(`  control: "${a.antes.control_base}" → "${a.cambios.control_base}"`);
+    return `• ${a.nombre}\n${lineas.join('\n')}`;
+  }).join('\n\n');
+  if(!confirm(`Se van a actualizar ${arreglos.length} programa(s):\n\n${resumen}\n\n¿Continuar?`)) return;
+  // Aplicar
+  let ok = 0, errores = 0;
+  for(const a of arreglos){
+    try {
+      await auditLog.wrappedUpdate('programas', a.id, a.cambios);
+      ok++;
+    } catch(e){
+      console.error('Error normalizando', a.nombre, e);
+      errores++;
+    }
+  }
+  alert(`✅ Normalización completa.\nActualizados: ${ok}\nErrores: ${errores}`);
+  clearStaticCache();
+  loadData(true);
+}
 
 // ===== RENDER SALAS =====
 function renderSalas(){
@@ -598,9 +1693,10 @@ function showAddSala(){ $('salaNombre').value=''; $('salaArea').value='TAPE'; $(
 async function saveSala(){
   const data = { nombre:$('salaNombre').value.trim(), area:$('salaArea').value, created_at:firebase.firestore.FieldValue.serverTimestamp() };
   if(!data.nombre){ alert('Nombre requerido'); return; }
-  await db.collection('salas').add(data); closeModal('modalSala'); loadData();
+  try { await auditLog.wrappedAdd('salas', data); } catch(e){ alert('Error: '+e.message); return; }
+  closeModal('modalSala'); clearStaticCache(); loadData(true);
 }
-async function deleteSala(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('salas').doc(id).delete(); loadData(); }
+async function deleteSala(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; try { await auditLog.wrappedDelete('salas', id, n); } catch(e){ alert('Error: '+e.message); return; } clearStaticCache(); loadData(true); }
 
 // ===== RENDER AUSENCIAS =====
 function renderAusencias(){
@@ -643,12 +1739,12 @@ async function saveAusencia(){
   };
   if(!data.nombre){ alert('Nombre requerido'); return; }
   try {
-    if(id){ await db.collection('ausencias').doc(id).update(data); }
-    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('ausencias').add(data); }
-    closeModal('modalAusencia'); loadData();
+    if(id){ await auditLog.wrappedUpdate('ausencias', id, data); }
+    else { data.created_at = firebase.firestore.FieldValue.serverTimestamp(); await auditLog.wrappedAdd('ausencias', data); }
+    closeModal('modalAusencia'); clearStaticCache(); loadData(true);
   } catch(e){ alert(e.message); }
 }
-async function deleteAusencia(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; await db.collection('ausencias').doc(id).delete(); loadData(); }
+async function deleteAusencia(id, n){ if(!confirm(`¿Eliminar "${n}"?`)) return; try { await auditLog.wrappedDelete('ausencias', id, n); } catch(e){ alert('Error: '+e.message); return; } clearStaticCache(); loadData(true); }
 
 // ===== RENDER TURNOS =====
 function renderTurnos(){
@@ -659,30 +1755,93 @@ function renderTurnos(){
     const progCell = esAusente
       ? `<span class="tag tag-ausencia">🏥 ${t.ausencia || 'Ausente'}</span>`
       : (t.programa || '-');
+    const entrada = t.entrada_real || t.empresa_entrada || '-';
+    const salida = t.salida_real || t.empresa_salida || '-';
     return `<tr>
       <td><strong>${t.operador||t.nombre||'-'}</strong></td>
       <td>${areaTag(t.area)}</td>
       <td>${progCell}</td>
       <td>${t.estudio||t.sala||'-'}</td>
       <td>${t.hora_ini||t.ini||'-'} – ${t.hora_fin||t.fin||'-'}</td>
+      <td><strong style="color:#10b981">${entrada}</strong></td>
+      <td><strong style="color:#ef4444">${salida}</strong></td>
       <td>${t.estado||'-'}</td>
       <td class="actions-cell">
         <button class="btn btn-sm btn-danger" onclick="deleteTurno('${t.id}')">🗑️</button>
       </td>
     </tr>`;
-  }).join('') : '<tr><td colspan="7" class="empty">No hay turnos</td></tr>';
+  }).join('') : '<tr><td colspan="9" class="empty">No hay turnos</td></tr>';
 }
 
-async function deleteTurno(id){ if(!confirm('¿Eliminar turno?')) return; await db.collection('turnos').doc(id).delete(); loadTurnos(); }
+function renderTareasSalas(){
+  const search = (($('searchTareasSalas')||{}).value || '').toLowerCase();
+  const estadoF = ($('filterEstadoTareasSalas')||{}).value || '';
+  const list = allTareasSalas.filter(t => {
+    const texto = JSON.stringify(t).toLowerCase();
+    return (!search || texto.includes(search)) && (!estadoF || t.estado === estadoF);
+  });
+  $('tbodyTareasSalas').innerHTML = list.length ? list.map(t => `
+    <tr>
+      <td>${t.fecha || '-'}</td>
+      <td><strong>${t.sala || '-'}</strong></td>
+      <td>${t.programa || '-'}</td>
+      <td>${t.hora_ini || '-'} – ${t.hora_fin || '-'}</td>
+      <td>${t.estado || '-'}</td>
+      <td>${t.notas || '-'}</td>
+      <td>${t.created_by || '-'}</td>
+      <td class="actions-cell"><button class="btn btn-sm btn-danger" onclick="deleteTareaSala('${t.id}')">🗑️</button></td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty">No hay tareas de salas</td></tr>';
+}
+
+function renderEstudiosDiario(){
+  const search = (($('searchEstudiosDiario')||{}).value || '').toLowerCase();
+  const list = allEstudiosDiario.filter(r => !search || JSON.stringify(r).toLowerCase().includes(search));
+  $('tbodyEstudiosDiario').innerHTML = list.length ? list.map(r => `
+    <tr>
+      <td>${r.fecha || '-'}</td>
+      <td><strong>${r.estudio || r.sala || '-'}</strong></td>
+      <td>${r.control || '-'}</td>
+      <td>${r.programa || '-'}</td>
+      <td>${r.hora_ini || '-'} – ${r.hora_fin || '-'}</td>
+      <td>${r.modalidad || '-'}</td>
+      <td>${r.notas || '-'}</td>
+      <td><code>${r.id || '-'}</code></td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty">No hay registros en estudios_diario</td></tr>';
+}
+
+function renderExplorer(){
+  const collectionName = ($('explorerCollection')||{}).value || COLECCIONES_EXPLORER[0];
+  const search = (($('searchExplorer')||{}).value || '').toLowerCase();
+  const item = allColecciones.find(c => c.nombre === collectionName) || { nombre: collectionName, docs: [] };
+  const docs = (item.docs || []).filter(d => !search || JSON.stringify(d).toLowerCase().includes(search));
+  $('explorerInfo').textContent = item.error ? `${collectionName}: error ${item.error}` : `${collectionName}: ${docs.length} documento(s) visibles${search ? ' filtrados' : ''}.`;
+  $('tbodyExplorer').innerHTML = docs.length ? docs.map(doc => `
+    <tr>
+      <td><strong>${doc.id || '-'}</strong></td>
+      <td><pre style="margin:0;white-space:pre-wrap;font-size:12px">${escapeHtml(JSON.stringify(doc, null, 2))}</pre></td>
+    </tr>`).join('') : '<tr><td colspan="2" class="empty">Sin documentos para mostrar</td></tr>';
+}
+
+async function deleteTareaSala(id){ if(!confirm('¿Eliminar tarea de sala?')) return; try { await auditLog.wrappedDelete('tareas_salas', id, 'tarea sala '+id); } catch(e){ alert('Error: '+e.message); return; } loadTareasSalas(); loadColeccionesExplorer(true); }
+
+function copiarColeccionActual(){
+  const collectionName = ($('explorerCollection')||{}).value || COLECCIONES_EXPLORER[0];
+  const item = allColecciones.find(c => c.nombre === collectionName) || { docs: [] };
+  const texto = JSON.stringify(item.docs || [], null, 2);
+  navigator.clipboard.writeText(texto).then(()=>alert('JSON copiado al portapapeles')).catch(()=>alert('No se pudo copiar'));
+}
+
+async function deleteTurno(id){ if(!confirm('¿Eliminar turno?')) return; try { await auditLog.wrappedDelete('turnos', id, 'turno '+id); } catch(e){ alert('Error: '+e.message); return; } loadTurnos(); loadColeccionesExplorer(true); }
 async function borrarTurnosDelDia(){
   const f = $('fechaTurnos').value;
   if(!confirm(`¿BORRAR TODOS los turnos del ${f}?`)) return;
-  const snap = await db.collection('turnos').where('fecha','==',f).get();
-  const batch = db.batch();
-  snap.docs.forEach(d => batch.delete(d.ref));
-  await batch.commit();
-  alert(`Eliminados ${snap.docs.length} turnos`);
-  loadTurnos();
+  try {
+    const queryRef = db.collection('turnos').where('fecha','==',f).limit(1000);
+    const eliminados = await auditLog.wrappedBatchDelete('turnos', queryRef, `turnos del ${f}`);
+    alert(`Eliminados ${eliminados} turnos`);
+    loadTurnos();
+    loadColeccionesExplorer(true);
+  } catch(e){ alert('Error: '+e.message); }
 }
 
 // ══════════════════════════════════════════
@@ -725,7 +1884,7 @@ function vacInit(){
     vacState.inited = true;
     $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
     $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
-    $('vacBtnRecargar').addEventListener('click', ()=>{ loadData().then(()=>{ vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); }); });
+    $('vacBtnRecargar').addEventListener('click', ()=>{ loadData(true).then(()=>{ vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); }); });
   }
   $('vacAñoLabel').textContent = vacState.año;
   vacFillTipoSelect();
@@ -958,7 +2117,8 @@ async function vacGuardarPeriodo(){
 
   try {
     vacShowMsg('Guardando...', false);
-    await db.collection('operadores').doc(opId).update({ licencias: periodos });
+    await auditLog.wrappedUpdate('operadores', opId, { licencias: periodos });
+    clearStaticCache();
     op.licencias = periodos; // actualizar local
     vacShowMsg('✅ Guardado.', false);
     vacCancelEdit();
@@ -976,7 +2136,8 @@ async function vacEliminarPeriodo(idx){
   const periodos = [...(op.licencias||[])];
   periodos.splice(idx,1);
   try {
-    await db.collection('operadores').doc(opId).update({ licencias: periodos });
+    await auditLog.wrappedUpdate('operadores', opId, { licencias: periodos });
+    clearStaticCache();
     op.licencias = periodos;
     vacRenderPeriodosList(op);
     vacRenderGantt();
@@ -996,6 +2157,383 @@ function vacHideMsg(){ const el=$('vacMsg'); el.style.display='none'; el.textCon
 
 // Cerrar modal al hacer clic fuera
 $('modalVacaciones').addEventListener('click', e=>{ if(e.target===$('modalVacaciones')) closeVacModal(); });
+
+// ==================== ESTUDIOS Y CONTROLES ====================
+let editingEstudio = null;
+let editingControl = null;
+let estudioControlesSeleccionados = [];
+let controlEstudiosSeleccionados = [];
+
+async function syncEstudios() {
+  try {
+    const query = await db.collection('estudios').limit(100).get();
+    allEstudios = query.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('statEstudios').textContent = allEstudios.length;
+    document.getElementById('countEstudios').textContent = allEstudios.length;
+    renderEstudios();
+    poblaSalasEnEstudio();
+    // Re-render de programas para que muestren "Est.X" correctamente ahora que
+    // ya tenemos allEstudios cargado.
+    if(typeof renderProgramas === 'function' && allProgramas && allProgramas.length){
+      renderProgramas();
+    }
+  } catch(e) {
+    console.error('Error sincronizando estudios:', e);
+  }
+}
+
+async function syncControles() {
+  try {
+    const query = await db.collection('controles').limit(100).get();
+    allControles = query.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('statControles').textContent = allControles.length;
+    document.getElementById('countControles').textContent = allControles.length;
+    updateEstudioControlSelect();
+    poblaSalasEnControl();
+    renderControles();
+    // Re-render de programas para que muestren "Ctrl.X" correctamente.
+    if(typeof renderProgramas === 'function' && allProgramas && allProgramas.length){
+      renderProgramas();
+    }
+  } catch(e) {
+    console.error('Error sincronizando controles:', e);
+  }
+}
+
+function renderEstudios() {
+  const tbody = $('estudiosTable').querySelector('tbody');
+  tbody.innerHTML = allEstudios.map(est => {
+    return `
+      <tr>
+        <td><span class="tag tag-tape">${est.numero}</span></td>
+        <td><strong>${est.nombre}</strong></td>
+        <td>${est.activo !== false ? '✅ Activo' : '❌ Inactivo'}</td>
+        <td class="actions-cell">
+          <button class="btn btn-outline btn-sm" onclick="editEstudio('${est.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteEstudio('${est.id}')">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderControles() {
+  const tbody = $('controlesTable').querySelector('tbody');
+  tbody.innerHTML = allControles.map(ctl => {
+    return `
+      <tr>
+        <td><span class="tag tag-video">${ctl.numero}</span></td>
+        <td><strong>${ctl.nombre}</strong></td>
+        <td>${ctl.activo !== false ? '✅ Activo' : '❌ Inactivo'}</td>
+        <td class="actions-cell">
+          <button class="btn btn-outline btn-sm" onclick="editControl('${ctl.id}')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteControl('${ctl.id}')">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openEstudioModal() {
+  editingEstudio = null;
+  estudioControlesSeleccionados = [];
+  $('estudioModalTitle').textContent = 'Nuevo Estudio';
+  $('estudioNumero').value = '';
+  $('estudioNombre').value = '';
+  $('estudioControlEnUso').value = '';
+  $('estudioActivo').checked = true;
+  $('estudioDeleteBtn').style.display = 'none';
+  renderEstudioControlesCheckboxes();
+  $('estudioModal').classList.add('show');
+}
+
+function editEstudio(id) {
+  const est = allEstudios.find(e => e.id === id);
+  if(!est) return;
+  editingEstudio = est;
+  estudioControlesSeleccionados = [...(est.controlesAsignados || [])];
+  $('estudioModalTitle').textContent = 'Editar Estudio: ' + est.nombre;
+  $('estudioNumero').value = est.numero;
+  $('estudioNombre').value = est.nombre;
+  $('estudioControlEnUso').value = est.controlEnUso || '';
+  $('estudioActivo').checked = est.activo !== false;
+  $('estudioDeleteBtn').style.display = 'block';
+  renderEstudioControlesCheckboxes();
+  $('estudioModal').classList.add('show');
+}
+
+function closeEstudioModal() {
+  $('estudioModal').classList.remove('show');
+  editingEstudio = null;
+  estudioControlesSeleccionados = [];
+  $('estudioModalMsg').classList.remove('show');
+}
+
+function renderEstudioControlesCheckboxes() {
+  const container = $('estudioControlesAsignados');
+  container.innerHTML = allControles.map(ctl => {
+    const selected = estudioControlesSeleccionados.includes(ctl.id);
+    return `
+      <label style="padding:4px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+        <input type="checkbox" ${selected ? 'checked' : ''} onchange="toggleEstudioControl('${ctl.id}', this.checked)">
+        ${ctl.numero}
+      </label>
+    `;
+  }).join('');
+}
+
+function toggleEstudioControl(controlId, checked) {
+  if(checked) {
+    if(!estudioControlesSeleccionados.includes(controlId)) estudioControlesSeleccionados.push(controlId);
+  } else {
+    estudioControlesSeleccionados = estudioControlesSeleccionados.filter(id => id !== controlId);
+  }
+}
+
+async function guardarEstudio() {
+  const numero = $('estudioNumero').value.trim();
+  const nombre = $('estudioNombre').value.trim();
+  const controlesAsignados = estudioControlesSeleccionados;
+  const controlEnUso = $('estudioControlEnUso').value || null;
+  const activo = $('estudioActivo').checked;
+  
+  if(!numero || !nombre) {
+    showMsgEstudio('Completa número y nombre', true);
+    return;
+  }
+  
+  if(controlEnUso && !controlesAsignados.includes(controlEnUso)) {
+    showMsgEstudio('El control en uso debe estar asignado', true);
+    return;
+  }
+  
+  try {
+    const data = { numero, nombre, controlesAsignados, controlEnUso, activo };
+    if(editingEstudio) {
+      await auditLog.wrappedUpdate('estudios', editingEstudio.id, data);
+      showMsgEstudio('✅ Guardado', false);
+    } else {
+      const id = 'estudio_' + numero.toLowerCase();
+      await auditLog.wrappedSetNew('estudios', id, { ...data, id });
+      showMsgEstudio('✅ Creado', false);
+    }
+    setTimeout(() => { syncEstudios(); syncControles(); closeEstudioModal(); }, 500);
+  } catch(e) {
+    showMsgEstudio('Error: ' + e.message, true);
+  }
+}
+
+function confirmDeleteEstudio(id) {
+  if(confirm('¿Eliminar este estudio?')) deleteEstudio(id);
+}
+
+async function deleteEstudio(id) {
+  if(!editingEstudio && !id) return;
+  const docId = id || editingEstudio.id;
+  const displayName = (editingEstudio && editingEstudio.numero) ? ('Est. '+editingEstudio.numero) : docId;
+  try {
+    await auditLog.wrappedDelete('estudios', docId, displayName);
+    syncEstudios();
+    syncControles();
+    closeEstudioModal();
+  } catch(e) {
+    showMsgEstudio('Error: ' + e.message, true);
+  }
+}
+
+function filterEstudiosTable() {
+  const input = $('searchEstudios').value.toLowerCase();
+  const rows = $('estudiosTable').querySelectorAll('tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+  });
+}
+
+function openControlModal() {
+  editingControl = null;
+  controlEstudiosSeleccionados = [];
+  $('controlModalTitle').textContent = 'Nuevo Control';
+  $('controlNumero').value = '';
+  $('controlNombre').value = '';
+  $('controlActivo').checked = true;
+  $('controlDeleteBtn').style.display = 'none';
+  renderControlEstudiosCheckboxes();
+  $('controlModal').classList.add('show');
+}
+
+function editControl(id) {
+  const ctl = allControles.find(c => c.id === id);
+  if(!ctl) return;
+  editingControl = ctl;
+  controlEstudiosSeleccionados = [...(ctl.estudiosAsignados || [])];
+  $('controlModalTitle').textContent = 'Editar Control: ' + ctl.nombre;
+  $('controlNumero').value = ctl.numero;
+  $('controlNombre').value = ctl.nombre;
+  $('controlActivo').checked = ctl.activo !== false;
+  $('controlDeleteBtn').style.display = 'block';
+  renderControlEstudiosCheckboxes();
+  $('controlModal').classList.add('show');
+}
+
+function closeControlModal() {
+  $('controlModal').classList.remove('show');
+  editingControl = null;
+  controlEstudiosSeleccionados = [];
+  $('controlModalMsg').classList.remove('show');
+}
+
+function renderControlEstudiosCheckboxes() {
+  const container = $('controlEstudiosAsignados');
+  container.innerHTML = allEstudios.map(est => {
+    const selected = controlEstudiosSeleccionados.includes(est.id);
+    return `
+      <label style="padding:4px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+        <input type="checkbox" ${selected ? 'checked' : ''} onchange="toggleControlEstudio('${est.id}', this.checked)">
+        ${est.numero}
+      </label>
+    `;
+  }).join('');
+}
+
+function toggleControlEstudio(estudioId, checked) {
+  if(checked) {
+    if(!controlEstudiosSeleccionados.includes(estudioId)) controlEstudiosSeleccionados.push(estudioId);
+  } else {
+    controlEstudiosSeleccionados = controlEstudiosSeleccionados.filter(id => id !== estudioId);
+  }
+}
+
+async function guardarControl() {
+  const numero = $('controlNumero').value.trim();
+  const nombre = $('controlNombre').value.trim();
+  const estudiosAsignados = controlEstudiosSeleccionados;
+  const activo = $('controlActivo').checked;
+  
+  if(!numero || !nombre) {
+    showMsgControl('Completa número y nombre', true);
+    return;
+  }
+  
+  try {
+    const data = { numero, nombre, estudiosAsignados, activo };
+    if(editingControl) {
+      await auditLog.wrappedUpdate('controles', editingControl.id, data);
+      showMsgControl('✅ Guardado', false);
+    } else {
+      const id = 'control_' + numero.toLowerCase();
+      await auditLog.wrappedSetNew('controles', id, { ...data, id });
+      showMsgControl('✅ Creado', false);
+    }
+    setTimeout(() => { syncControles(); syncEstudios(); closeControlModal(); }, 500);
+  } catch(e) {
+    showMsgControl('Error: ' + e.message, true);
+  }
+}
+
+function confirmDeleteControl(id) {
+  if(confirm('¿Eliminar este control?')) deleteControl(id);
+}
+
+async function deleteControl(id) {
+  if(!editingControl && !id) return;
+  const docId = id || editingControl.id;
+  const displayName = (editingControl && editingControl.nombre) || docId;
+  try {
+    await auditLog.wrappedDelete('controles', docId, displayName);
+    syncControles();
+    syncEstudios();
+    closeControlModal();
+  } catch(e) {
+    showMsgControl('Error: ' + e.message, true);
+  }
+}
+
+function filterControlesTable() {
+  const input = $('searchControles').value.toLowerCase();
+  const rows = $('controlesTable').querySelectorAll('tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+  });
+}
+
+function updateEstudioControlSelect() {
+  const sel = $('estudioControlEnUso');
+  const currentValue = sel.value;
+  sel.innerHTML = '<option value="">Sin control en uso</option>' + 
+    allControles.map(c => `<option value="${c.id}">${c.numero} · ${c.nombre}</option>`).join('');
+  sel.value = currentValue;
+}
+
+function showMsgEstudio(text, isError) {
+  const el = $('estudioModalMsg');
+  el.textContent = text;
+  el.className = 'msg show ' + (isError ? 'error' : 'success');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function showMsgControl(text, isError) {
+  const el = $('controlModalMsg');
+  el.textContent = text;
+  el.className = 'msg show ' + (isError ? 'error' : 'success');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// Cerrar modales al hacer clic fuera
+['estudioModal', 'controlModal', 'modalGrupo', 'modalUsuarioPermiso'].forEach(modalId => {
+  $(modalId).addEventListener('click', e => {
+    if(e.target === $(modalId)) {
+      if(modalId === 'estudioModal') closeEstudioModal();
+      else if(modalId === 'controlModal') closeControlModal();
+      else if(modalId==='modalGrupo') closeModal('modalGrupo');
+      else if(modalId==='modalUsuarioPermiso') closeModal('modalUsuarioPermiso');
+    }
+  });
+});
+
+// ==================== IMPORTAR DATOS INICIALES ====================
+async function importarDatosIniciales() {
+  if(!confirm('¿Importar datos iniciales de Estudios y Controles?')) return;
+  
+  const datosEstudios = [
+    { numero: 'IP', nombre: 'Estudio IP', controlesAsignados: ['control_ip'], controlEnUso: 'control_ip', activo: true },
+    { numero: '2', nombre: 'Estudio 2', controlesAsignados: [], controlEnUso: null, activo: true },
+    { numero: '3', nombre: 'Estudio 3', controlesAsignados: [], controlEnUso: null, activo: true },
+    { numero: '4', nombre: 'Estudio 4', controlesAsignados: ['control_4'], controlEnUso: 'control_4', activo: true },
+    { numero: '5', nombre: 'Estudio 5', controlesAsignados: [], controlEnUso: null, activo: true },
+    { numero: '6', nombre: 'Estudio 6', controlesAsignados: ['control_4'], controlEnUso: null, activo: true },
+    { numero: '7', nombre: 'Estudio 7', controlesAsignados: ['control_8'], controlEnUso: 'control_8', activo: true },
+    { numero: '8', nombre: 'Estudio 8', controlesAsignados: ['control_8'], controlEnUso: null, activo: true }
+  ];
+
+  const datosControles = [
+    { numero: 'IP', nombre: 'Control IP', estudiosAsignados: ['estudio_ip'], activo: true },
+    { numero: '4', nombre: 'Control 4', estudiosAsignados: ['estudio_4', 'estudio_6'], activo: true },
+    { numero: '8', nombre: 'Control 8', estudiosAsignados: ['estudio_7', 'estudio_8'], activo: true }
+  ];
+
+  try {
+    // Guardar Estudios
+    for(const est of datosEstudios) {
+      const id = 'estudio_' + est.numero.toLowerCase();
+      await auditLog.wrappedSetNew('estudios', id, { ...est, id });
+    }
+    
+    // Guardar Controles
+    for(const ctl of datosControles) {
+      const id = 'control_' + ctl.numero.toLowerCase();
+      await auditLog.wrappedSetNew('controles', id, { ...ctl, id });
+    }
+    
+    alert('✅ ' + datosEstudios.length + ' estudios y ' + datosControles.length + ' controles importados');
+    syncEstudios();
+    syncControles();
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
+}
+
+// Los inits (syncEstudios, syncControles, loadColeccionesExplorer, loadGruposUsuarios)
+// ahora se ejecutan dentro de startApp() cuando Firebase Auth confirma usuario.
 </script>
 </body>
 </html>

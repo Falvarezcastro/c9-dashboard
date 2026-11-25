@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Fichadas · TAPE</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --bg: #0e1116;
+    --bg-elev: #151a22;
+    --bg-card: #1a2029;
+    --border: #2a3342;
+    --border-strong: #3d4b60;
+    --text: #e6edf3;
+    --text-muted: #8b97a8;
+    --text-dim: #5a6576;
+    --accent: #4da3ff;
+    --accent-dim: #1e3a5f;
+    --ok: #3dd68c;
+    --ok-bg: rgba(61, 214, 140, 0.08);
+    --warn: #ffb142;
+    --warn-bg: rgba(255, 177, 66, 0.08);
+    --alert: #ff6b6b;
+    --alert-bg: rgba(255, 107, 107, 0.08);
+    --info: #7e9cff;
+    --info-bg: rgba(126, 156, 255, 0.08);
+    --just: #c08aff;
+    --just-bg: rgba(192, 138, 255, 0.1);
+    --mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+  .topbar { background: var(--bg-elev); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .topbar h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.3px; }
+  .topbar h1 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); margin-right: 10px; vertical-align: middle; transition: all 0.3s; }
+  .topbar h1 .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .topbar h1 .dot.err { background: var(--alert); box-shadow: 0 0 8px var(--alert); }
+  .topbar .subtitle { color: var(--text-muted); font-size: 12px; font-family: var(--mono); }
+  .topbar .user { color: var(--text-muted); font-size: 11px; font-family: var(--mono); margin-left: 16px; padding-left: 16px; border-left: 1px solid var(--border); }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 24px; }
+  .grid-setup { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 960px) { .grid-setup { grid-template-columns: 1fr; } }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .step { background: var(--accent-dim); color: var(--accent); width: 20px; height: 20px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; }
+  .dropzone { border: 2px dashed var(--border-strong); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--bg-elev); }
+  .dropzone:hover { border-color: var(--accent); background: rgba(77, 163, 255, 0.04); }
+  .dropzone.active { border-color: var(--accent); background: rgba(77, 163, 255, 0.08); }
+  .dropzone.loaded { border-color: var(--ok); background: var(--ok-bg); border-style: solid; }
+  .dropzone .icon { font-size: 22px; margin-bottom: 6px; }
+  .dropzone .label { font-size: 13px; color: var(--text); font-weight: 500; }
+  .dropzone .hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-family: var(--mono); }
+  .dropzone input { display: none; }
+  .loaded-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ok); font-family: var(--mono); }
+  .fb-status { padding: 16px; border-radius: 8px; background: var(--bg-elev); border: 1px solid var(--border); font-size: 12px; color: var(--text-muted); font-family: var(--mono); line-height: 1.7; }
+  .fb-status .ok-line { color: var(--ok); }
+  .fb-status .err-line { color: var(--alert); }
+  .fb-status .pending-line { color: var(--warn); }
+  .fb-status .hint { color: var(--text-dim); font-size: 11px; margin-top: 8px; }
+  .tolerance-group { display: flex; flex-direction: column; gap: 14px; }
+  .tolerance-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .tolerance-row label { font-size: 12px; color: var(--text-muted); flex: 1; }
+  .tolerance-row input[type="number"] { width: 64px; background: var(--bg-elev); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 5px; font-family: var(--mono); font-size: 13px; text-align: center; }
+  .tolerance-row input[type="number"]:focus { outline: none; border-color: var(--accent); }
+  .tolerance-row .unit { color: var(--text-dim); font-size: 11px; font-family: var(--mono); width: 20px; }
+  .action-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+  .btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 6px; cursor: pointer; font-family: var(--sans); font-size: 13px; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn:hover:not(:disabled) { background: var(--border); border-color: var(--border-strong); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: #0b0e13; border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: #65b3ff; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; border-left: 3px solid var(--border-strong); }
+  .stat.ok { border-left-color: var(--ok); }
+  .stat.warn { border-left-color: var(--warn); }
+  .stat.alert { border-left-color: var(--alert); }
+  .stat.info { border-left-color: var(--info); }
+  .stat.just { border-left-color: var(--just); }
+  .stat .v { font-size: 22px; font-family: var(--mono); font-weight: 600; }
+  .stat .l { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .chip { background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 12px; transition: all 0.15s; font-family: var(--mono); }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+  .chip .count { margin-left: 6px; opacity: 0.6; }
+  .filters input[type="text"] { background: var(--bg-elev); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; font-size: 12px; min-width: 200px; font-family: var(--sans); }
+  .filters input[type="text"]:focus { outline: none; border-color: var(--accent); }
+  .filters .spacer { flex: 1; }
+  table { width: 100%; border-collapse: collapse; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 13px; }
+  thead { background: var(--bg-elev); position: sticky; top: 54px; z-index: 10; box-shadow: 0 2px 0 var(--border), 0 6px 12px rgba(0,0,0,0.4); }
+  thead th { background: var(--bg-elev); }
+  th { padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+  tbody tr:last-child td { border-bottom: none; }
+  .time { font-family: var(--mono); font-size: 12.5px; }
+  .diff { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 4px; display: inline-block; min-width: 52px; text-align: center; }
+  .diff.ok { background: var(--ok-bg); color: var(--ok); }
+  .diff.warn { background: var(--warn-bg); color: var(--warn); }
+  .diff.alert { background: var(--alert-bg); color: var(--alert); }
+  .diff.info { background: var(--info-bg); color: var(--info); }
+  .diff.none { color: var(--text-dim); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; font-family: var(--mono); margin-right: 4px; }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.alert { background: var(--alert-bg); color: var(--alert); }
+  .tag.info { background: var(--info-bg); color: var(--info); }
+  .tag.just { background: var(--just-bg); color: var(--just); }
+  .emp-cell { max-width: 220px; }
+  .emp-name { font-weight: 500; font-size: 13px; }
+  .emp-code { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .empty-state { padding: 60px 20px; text-align: center; color: var(--text-muted); }
+  .empty-state .icon { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
+  .empty-state .title { font-size: 15px; color: var(--text); margin-bottom: 6px; }
+  .empty-state .hint { font-size: 12.5px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--text-muted); }
+  .legend .item { display: flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 10px; height: 10px; border-radius: 2px; }
+  .pill-toggle { display: inline-flex; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 2px; }
+  .pill-toggle button { background: transparent; border: none; color: var(--text-muted); padding: 5px 10px; font-size: 12px; font-family: var(--sans); cursor: pointer; border-radius: 4px; }
+  .pill-toggle button.on { background: var(--accent-dim); color: var(--accent); }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>
+    <span class="dot" id="fbDot"></span>
+    Control de Fichadas · Planificado (TAPE) vs. Real (RRHH)
+  </h1>
+  <div style="display:flex; align-items:center;">
+    <div class="subtitle" id="rangeLabel">—</div>
+    <div class="user" id="userLabel">no autenticado</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="grid-setup">
+    <div class="card">
+      <h3><span class="step">1</span>Planilla de RRHH (fichadas)</h3>
+      <label class="dropzone" id="dzFichadas">
+        <input type="file" id="fileFichadas" accept=".xlsx,.xls">
+        <div class="icon">📄</div>
+        <div class="label">Soltá o elegí el .xlsx</div>
+        <div class="hint">Formato Telearte · Fichada 1..8</div>
+      </label>
+      <div id="fichadasInfo" style="margin-top:10px; display:none;" class="loaded-info"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step">2</span>Horarios previstos (TAPE · Firebase)</h3>
+      <div class="fb-status" id="fbStatus">
+        <div class="pending-line"><span class="spinner"></span>Conectando a Firebase…</div>
+        <div class="hint">Colección <code style="color:var(--accent)">turnos</code> · filtro <code style="color:var(--accent)">area == "TAPE"</code></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="step">3</span>Tolerancias</h3>
+      <div class="tolerance-group">
+        <div class="tolerance-row">
+          <label>Entrada tardía (warn)</label>
+          <input type="number" id="tolLateWarn" value="10" min="0" max="120">
+          <span class="unit">min</span>
+        </div>
+        <div class="tolerance-row">
+          <label>Entrada tardía (alerta)</label>
+          <input type="number" id="tolLateAlert" value="20" min="0" max="120">
+          <span class="unit">min</span>
+        </div>
+        <div class="tolerance-row">
+          <label>Salida temprana (warn)</label>
+          <input type="number" id="tolEarlyWarn" value="10" min="0" max="120">
+          <span class="unit">min</span>
+        </div>
+        <div class="tolerance-row">
+          <label>Salida temprana (alerta)</label>
+          <input type="number" id="tolEarlyAlert" value="20" min="0" max="120">
+          <span class="unit">min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn primary" id="btnRun" disabled>▶ Cruzar datos con Firebase</button>
+    <button class="btn" id="btnExport" disabled>⬇ Exportar xlsx</button>
+    <div class="pill-toggle" style="margin-left:auto;">
+      <button id="modeAll" class="on">Todo</button>
+      <button id="modePlanned">Solo planificados</button>
+    </div>
+  </div>
+
+  <div class="summary" id="summary" style="display:none;"></div>
+
+  <div class="filters" id="filters" style="display:none;">
+    <div id="chipGroup"></div>
+    <div class="spacer"></div>
+    <input type="text" id="searchBox" placeholder="Buscar empleado…">
+  </div>
+
+  <div id="resultsContainer">
+    <div class="empty-state">
+      <div class="icon">📊</div>
+      <div class="title">Sin datos aún</div>
+      <div class="hint">Soltá la planilla de RRHH y apretá "Cruzar datos"</div>
+    </div>
+  </div>
+
+  <div class="legend" id="legend" style="display:none;">
+    <div class="item"><span class="swatch" style="background:var(--ok)"></span>OK · dentro de tolerancia</div>
+    <div class="item"><span class="swatch" style="background:var(--warn)"></span>Warn · leve desvío</div>
+    <div class="item"><span class="swatch" style="background:var(--alert)"></span>Alerta · desvío mayor / ausente / fichada rota</div>
+    <div class="item"><span class="swatch" style="background:var(--just)"></span>Justificado · ausencia cargada en TAPE</div>
+    <div class="item"><span class="swatch" style="background:var(--info)"></span>Info · fichó sin turno asignado</div>
+  </div>
+</div>
+
+<script>
+// FIREBASE CONFIG (igual que Tape.html)
+const firebaseConfig = {
+  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain: "operaciones-746b5.firebaseapp.com",
+  projectId: "operaciones-746b5",
+  storageBucket: "operaciones-746b5.firebasestorage.app",
+  messagingSenderId: "259817619945",
+  appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+const AREA = 'TAPE';
+
+const state = {
+  fichadas: [], turnosCache: null, results: [],
+  filter: 'all', search: '', mode: 'all',
+  authReady: false, currentUser: null
+};
+
+// ========== UTILIDADES ==========
+function minToStr(m) {
+  if (m == null || isNaN(m)) return '—';
+  const h = Math.floor(m / 60);
+  const mm = Math.abs(Math.round(m % 60));
+  return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+function timeToMin(s) {
+  if (!s && s !== 0) return null;
+  if (typeof s === 'number') return Math.round(s * 24 * 60);
+  const m = String(s).trim().match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return parseInt(m[1]) * 60 + parseInt(m[2]);
+}
+function dateToISO(d) {
+  if (!d) return null;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function formatDate(d) {
+  if (!d) return '';
+  if (d instanceof Date) return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  return String(d);
+}
+function parseDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  if (typeof v === 'number') return new Date(Date.UTC(1899, 11, 30) + v * 86400000);
+  const s = String(v).trim();
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (m) { let y = parseInt(m[3]); if (y < 100) y += 2000; return new Date(y, parseInt(m[2])-1, parseInt(m[1])); }
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(parseInt(m[1]), parseInt(m[2])-1, parseInt(m[3]));
+  return null;
+}
+function extractCodigo(empStr) {
+  if (!empStr) return null;
+  const m = String(empStr).match(/(\d{3,5})/);
+  return m ? m[1] : null;
+}
+function extractNombre(empStr) {
+  if (!empStr) return '';
+  return String(empStr).replace(/^\s*\d{3,5}\s*-\s*/, '').trim();
+}
+function normalizeCode(v) {
+  if (v == null) return '';
+  return String(v).trim().replace(/^0+/, '');
+}
+
+// ========== PARSEO FICHADAS ==========
+const CARRYOVER_CUTOFF_MIN = 180; // 03:00. Toda salida antes de esta hora se considera cierre del día anterior.
+
+function parseFichadasFile(rows) {
+  let headerIdx = -1;
+  for (let i = 0; i < Math.min(10, rows.length); i++) {
+    const r = rows[i] || [];
+    const joined = r.map(c => String(c||'').toLowerCase()).join('|');
+    if (joined.includes('empleado') && joined.includes('fichada')) { headerIdx = i; break; }
+  }
+  if (headerIdx < 0) headerIdx = 0;
+  const header = rows[headerIdx].map(c => String(c||'').trim().toLowerCase());
+  const col = {};
+  header.forEach((h, i) => {
+    if (h.includes('centros')) col.centro = i;
+    else if (h === 'sector') col.sector = i;
+    else if (h === 'empleado') col.empleado = i;
+    else if (h === 'fecha') col.fecha = i;
+    else if (h.includes('dia')) col.dia = i;
+    else if (h.startsWith('fichada')) {
+      const m = h.match(/fichada\s*(\d+)/);
+      if (m) { col.fichadas = col.fichadas || []; col.fichadas[parseInt(m[1])-1] = i; }
+    }
+  });
+  const out = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const r = rows[i]; if (!r) continue;
+    const empStr = r[col.empleado]; if (!empStr) continue;
+    const fecha = parseDate(r[col.fecha]);
+    const marcas = [];
+    (col.fichadas || []).forEach(idx => {
+      const v = r[idx]; if (!v) return;
+      const m = String(v).trim().match(/(\d{1,2}):(\d{2})\s*-\s*([ES])/i);
+      if (m) marcas.push({ hora: `${m[1].padStart(2,'0')}:${m[2]}`, min: parseInt(m[1])*60 + parseInt(m[2]), tipo: m[3].toUpperCase() });
+    });
+
+    const marcasAnal = [...marcas];
+    const carryOvers = [];
+    while (marcasAnal.length > 0 && marcasAnal[0].tipo === 'S' && marcasAnal[0].min < CARRYOVER_CUTOFF_MIN) {
+      carryOvers.push(marcasAnal.shift());
+    }
+
+    const firstE = marcasAnal.find(x => x.tipo === 'E');
+    const lastS = [...marcasAnal].reverse().find(x => x.tipo === 'S');
+    let internalFlag = null;
+    if (marcasAnal.length === 0 && carryOvers.length > 0) {
+      internalFlag = { type: 'only_carryover', desc: 'Solo cierre del turno anterior' };
+    } else if (marcasAnal.length > 0 && marcasAnal.length % 2 !== 0) {
+      internalFlag = { type: 'odd', desc: `Marcas impares (${marcasAnal.length})` };
+    } else if (marcasAnal.length > 0) {
+      const tipos = marcasAnal.map(x => x.tipo).join('');
+      const expected = 'ESESESES'.slice(0, tipos.length);
+      if (tipos !== expected) internalFlag = { type: 'order', desc: `Orden inválido: ${tipos.split('').join('-')}` };
+    }
+
+    let worked = 0, currentE = null;
+    marcasAnal.forEach(m => {
+      if (m.tipo === 'E' && currentE === null) currentE = m.min;
+      else if (m.tipo === 'S' && currentE !== null) {
+        let d = m.min - currentE; if (d < 0) d += 1440;
+        worked += d; currentE = null;
+      }
+    });
+
+    out.push({
+      centro: r[col.centro] || '', sector: r[col.sector] || '',
+      empleado: empStr, codigo: extractCodigo(empStr), nombre: extractNombre(empStr),
+      fecha, dia: r[col.dia] || '', marcas, carryOvers,
+      marcaCarryOver: carryOvers.length ? carryOvers[0] : null,
+      firstE: firstE ? firstE.min : null, lastS: lastS ? lastS.min : null,
+      worked, internalFlag
+    });
+  }
+  return out;
+}
+
+// ========== FETCH TURNOS FIREBASE ==========
+async function fetchTurnosForDates(fechasIso) {
+  const sorted = [...fechasIso].sort();
+  const min = sorted[0], max = sorted[sorted.length - 1];
+  // Sin índice compuesto: query solo por rango de fecha, filtro area en cliente.
+  const snap = await db.collection('turnos')
+    .where('fecha', '>=', min)
+    .where('fecha', '<=', max)
+    .get();
+  const turnos = [];
+  // Diagnóstico
+  const areasVistas = {};
+  const subareasVistas = {};
+  const turnosPires = [];
+  snap.docs.forEach(doc => {
+    const d = doc.data();
+    const areaRaw = String(d.area || '').trim();
+    const subareaRaw = String(d.subarea || '').trim();
+    areasVistas[areaRaw || '(vacía)'] = (areasVistas[areaRaw || '(vacía)'] || 0) + 1;
+    if (subareaRaw) subareasVistas[subareaRaw] = (subareasVistas[subareaRaw] || 0) + 1;
+    
+    // Matcheo flexible: aceptar TAPE y cualquier subárea relacionada (Musicalización, Editores, etc.)
+    // TAPE agrupa: Play Out, Video Graph, Musicalización, Editores (según contexto del Gantt)
+    const areaNorm = areaRaw.toUpperCase();
+    const isTape = areaNorm === 'TAPE' || areaNorm.includes('TAPE');
+    if (!isTape) return;
+
+    const turnoObj = {
+      id: doc.id, fecha: d.fecha, area: areaRaw, subarea: subareaRaw,
+      legajo: normalizeCode(d.legajo || d.operador_id || ''),
+      operador: d.operador || d.nombre || '',
+      empresa_entrada: d.empresa_entrada || '',
+      empresa_salida: d.empresa_salida || '',
+      hora_ini: d.hora_ini || d.ini || '',
+      hora_fin: d.hora_fin || d.fin || '',
+      ausencia: d.ausencia || '',
+      programa: d.programa || '', estudio: d.estudio || '', control: d.control || ''
+    };
+    turnos.push(turnoObj);
+
+    // Captura específica de cualquier turno con "Pieres" / "Pires" para debug
+    const opNormDebug = String(turnoObj.operador).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (opNormDebug.includes('pieres') || opNormDebug.includes('pires')) {
+      turnosPires.push(turnoObj);
+    }
+  });
+  console.log('[Control Fichadas] Áreas encontradas en turnos del rango:', areasVistas);
+  console.log('[Control Fichadas] Subáreas:', subareasVistas);
+  console.log(`[Control Fichadas] Turnos TAPE: ${turnos.length} de ${snap.docs.length} totales`);
+  if (turnosPires.length > 0) {
+    console.log('[Control Fichadas] 🔍 Turnos de PIERES/PIRES encontrados:', turnosPires);
+  } else {
+    console.warn('[Control Fichadas] ⚠️ No se encontraron turnos con "Pieres"/"Pires" en el operador');
+  }
+  return turnos;
+}
+
+// Normaliza un nombre para comparación fuzzy: minúsculas, sin tildes, sin iniciales solas,
+// devuelve un set de tokens de apellidos (palabras de 3+ letras)
+function nombreTokens(s) {
+  if (!s) return new Set();
+  const norm = String(s).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.,;:]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return new Set(norm.split(' ').filter(w => w.length >= 3));
+}
+
+// Construye un índice de "rareza" de tokens basado en cuántas fichadas los contienen.
+// Tokens raros (apellidos únicos) pesan más que tokens comunes ("pablo", "juan", "maria").
+function construirIndiceRareza(fichadas) {
+  const freq = new Map();
+  fichadas.forEach(f => {
+    nombreTokens(f.nombre).forEach(t => freq.set(t, (freq.get(t) || 0) + 1));
+  });
+  return freq;
+}
+
+// Busca el legajo en las fichadas por matching ponderado por rareza
+function resolverLegajoPorNombre(nombreTurno, fichadas, freqIdx) {
+  if (!nombreTurno) return null;
+  const tokensT = nombreTokens(nombreTurno);
+  if (tokensT.size === 0) return null;
+
+  // Score cada fichada: suma de (1 / frecuencia_token) para cada token compartido
+  // Tokens que aparecen 1 sola vez en todo el dataset → score 1.0 (muy específico)
+  // Tokens que aparecen en muchas fichadas (nombres comunes) → score bajo
+  const scores = [];
+  fichadas.forEach(f => {
+    const tokensF = nombreTokens(f.nombre);
+    let score = 0, sharedTokens = [];
+    tokensT.forEach(t => {
+      if (tokensF.has(t)) {
+        const freq = freqIdx.get(t) || 1;
+        score += 1 / freq;
+        sharedTokens.push(t);
+      }
+    });
+    if (score > 0) scores.push({ legajo: normalizeCode(f.codigo), score, sharedTokens, nombre: f.nombre });
+  });
+
+  if (scores.length === 0) return null;
+  scores.sort((a, b) => b.score - a.score);
+
+  const best = scores[0];
+  const second = scores[1];
+
+  // Requiere que el ganador tenga al menos 1 token "específico" (frecuencia = 1 implica score >= 1.0 por ese token),
+  // O que su score sea significativamente mayor que el segundo (>=1.5x)
+  const hayTokenRaro = best.sharedTokens.some(t => (freqIdx.get(t) || 1) === 1);
+  const ganaClaro = !second || best.score >= second.score * 1.5;
+
+  if (hayTokenRaro && ganaClaro) return best.legajo;
+  return null;
+}
+
+function agruparTurnosPorEmpleadoDia(turnos, fichadas) {
+  // Índice de rareza basado en las fichadas cargadas
+  const freqIdx = construirIndiceRareza(fichadas || []);
+
+  // Primero intentamos resolver legajos faltantes a partir del nombre del operador
+  const cacheNombreLegajo = new Map();
+  let resueltos = 0, noResueltos = 0;
+  const noMatcheados = [];
+  turnos.forEach(t => {
+    if (t.legajo) return;
+    if (!t.operador) { noResueltos++; return; }
+    let legajoResuelto;
+    if (cacheNombreLegajo.has(t.operador)) {
+      legajoResuelto = cacheNombreLegajo.get(t.operador);
+    } else {
+      legajoResuelto = resolverLegajoPorNombre(t.operador, fichadas || [], freqIdx);
+      cacheNombreLegajo.set(t.operador, legajoResuelto);
+    }
+    if (legajoResuelto) {
+      t.legajo = legajoResuelto;
+      t.legajoResuelto = true;
+      resueltos++;
+    } else {
+      noResueltos++;
+      noMatcheados.push(t.operador);
+    }
+  });
+  console.log(`[Control Fichadas] Turnos sin legajo: ${resueltos} resueltos por nombre, ${noResueltos} sin match`);
+  if (noMatcheados.length > 0) {
+    console.log('[Control Fichadas] Nombres de operador sin match (únicos):', [...new Set(noMatcheados)]);
+  }
+
+  const map = new Map();
+  turnos.forEach(t => {
+    if (!t.legajo || !t.fecha) return;
+    const key = `${t.legajo}__${t.fecha}`;
+    if (!map.has(key)) map.set(key, { legajo: t.legajo, fecha: t.fecha, nombre: t.operador, turnos: [], ausencia: null });
+    map.get(key).turnos.push(t);
+  });
+  const out = new Map();
+  map.forEach((grp, key) => {
+    // 1. Si hay ausencia cargada, la priorizamos
+    const turnosConAusencia = grp.turnos.filter(t => t.ausencia && String(t.ausencia).trim());
+    if (turnosConAusencia.length > 0) {
+      out.set(key, { ...grp, ausencia: turnosConAusencia[0].ausencia, planEntrada: null, planSalida: null });
+      return;
+    }
+
+    // 2. PRIORIDAD: empresa_entrada / empresa_salida (horario RRHH cargado en TAPE)
+    const conEmpresa = grp.turnos.find(t =>
+      (timeToMin(t.empresa_entrada) != null) || (timeToMin(t.empresa_salida) != null)
+    );
+    if (conEmpresa) {
+      const empE = timeToMin(conEmpresa.empresa_entrada);
+      const empS = timeToMin(conEmpresa.empresa_salida);
+      const esFantasma = empE === 0 && (empS === 23*60+59 || empS === 24*60);
+      if (!esFantasma) {
+        out.set(key, { ...grp, planEntrada: empE, planSalida: empS });
+        return;
+      }
+    }
+
+    // 3. FALLBACK: calcular desde las tareas
+    const reales = grp.turnos.filter(t => {
+      const ini = timeToMin(t.hora_ini), fin = timeToMin(t.hora_fin);
+      if (ini === 0 && (fin === 23*60+59 || fin === 24*60 || fin === 0)) return false;
+      if (ini == null || fin == null) return false;
+      return true;
+    });
+    if (reales.length === 0) {
+      out.set(key, { ...grp, planEntrada: null, planSalida: null });
+      return;
+    }
+    const entradas = reales.map(t => timeToMin(t.hora_ini)).filter(m => m != null);
+    const salidas = reales.map(t => timeToMin(t.hora_fin)).filter(m => m != null);
+    out.set(key, { ...grp, planEntrada: Math.min(...entradas), planSalida: Math.max(...salidas) });
+  });
+  return out;
+}
+
+// ========== FETCH OPERADORES TAPE ==========
+// La colección 'operadores' tiene la verdad sobre (alias corto, legajo, subárea)
+async function fetchOperadoresTape() {
+  const snap = await db.collection('operadores').where('area', '==', AREA).get();
+  const ops = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  console.log(`[Control Fichadas] Operadores TAPE cargados: ${ops.length}`);
+  return ops;
+}
+
+// Construye un mapa: nombre corto / alias normalizado → { legajo, nombre, subarea }
+function construirMapaAliasOperadores(operadores) {
+  const mapa = new Map();
+  operadores.forEach(op => {
+    const legajoOp = normalizeCode(op.legajo || '');
+    if (!legajoOp) return;
+    const entry = { legajo: legajoOp, nombre: op.nombre || op.alias || '', subarea: op.subarea || '' };
+    // Registrar por alias/nombre normalizado
+    [op.nombre, op.alias].forEach(n => {
+      if (!n) return;
+      const norm = String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      if (norm) mapa.set(norm, entry);
+      // También tokens individuales (apellidos)
+      norm.split(/\s+/).forEach(tok => {
+        if (tok.length >= 3) mapa.set(tok, entry);
+      });
+    });
+  });
+  return mapa;
+}
+
+// ========== CLASIFICACIÓN ==========
+function classifyEntry(actualMin, plannedMin, tolLateWarn, tolLateAlert) {
+  if (plannedMin == null) return { tag: 'none', diffClass: 'none' };
+  if (actualMin == null) return { tag: 'absent', diffClass: 'alert' };
+  let diff = actualMin - plannedMin;
+  if (diff > 12*60) diff -= 24*60;
+  if (diff < -12*60) diff += 24*60;
+  if (diff <= tolLateWarn) return { tag: 'ok', diffClass: 'ok', diff };
+  if (diff <= tolLateAlert) return { tag: 'late_warn', diffClass: 'warn', diff };
+  return { tag: 'late', diffClass: 'alert', diff };
+}
+function classifyExit(actualMin, plannedMin, tolEarlyWarn, tolEarlyAlert) {
+  if (plannedMin == null) return { tag: 'none', diffClass: 'none' };
+  if (actualMin == null) return { tag: 'absent', diffClass: 'alert' };
+  let diff = actualMin - plannedMin;
+  if (diff > 12*60) diff -= 24*60;
+  if (diff < -12*60) diff += 24*60;
+  if (diff >= -tolEarlyWarn) return { tag: 'ok', diffClass: 'ok', diff };
+  if (diff >= -tolEarlyAlert) return { tag: 'early_warn', diffClass: 'warn', diff };
+  return { tag: 'early', diffClass: 'alert', diff };
+}
+
+// ========== CRUCE DE DATOS ==========
+async function cruzar() {
+  const btnRun = document.getElementById('btnRun');
+  btnRun.disabled = true;
+  btnRun.innerHTML = '<span class="spinner"></span>Consultando Firebase…';
+  try {
+    const fechasSet = new Set();
+    state.fichadas.forEach(f => { if (f.fecha) fechasSet.add(dateToISO(f.fecha)); });
+    const fechasIso = [...fechasSet];
+    if (fechasIso.length === 0) throw new Error('No se detectaron fechas válidas en las fichadas');
+
+    // Cargar turnos + operadores de TAPE en paralelo
+    const [turnos, operadoresTape] = await Promise.all([
+      fetchTurnosForDates(fechasIso),
+      fetchOperadoresTape()
+    ]);
+    state.turnosCache = turnos;
+    state.operadoresTape = operadoresTape;
+
+    // Mapa alias → {legajo, nombre, subárea} para resolver turnos sin legajo
+    const mapaAlias = construirMapaAliasOperadores(operadoresTape);
+
+    // Resolver legajo en turnos: usando mapa de operadores PRIMERO (fuente autoritativa)
+    let resueltosPorAlias = 0;
+    turnos.forEach(t => {
+      if (t.legajo) return; // ya tiene
+      if (!t.operador) return;
+      const norm = String(t.operador).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      let match = mapaAlias.get(norm);
+      if (!match) {
+        // Probar por tokens
+        for (const tok of norm.split(/\s+/)) {
+          if (tok.length >= 3 && mapaAlias.has(tok)) { match = mapaAlias.get(tok); break; }
+        }
+      }
+      if (match) {
+        t.legajo = match.legajo;
+        t.legajoResueltoPorAlias = true;
+        resueltosPorAlias++;
+      }
+    });
+    console.log(`[Control Fichadas] Legajos resueltos desde colección 'operadores': ${resueltosPorAlias}`);
+
+    const planMap = agruparTurnosPorEmpleadoDia(turnos, state.fichadas);
+
+    // DIAGNÓSTICO: ver todos los legajos de TAPE en Firestore
+    const legajosEnTape = new Set();
+    const legajosVaciosEnTape = [];
+    turnos.forEach(t => {
+      if (t.legajo) legajosEnTape.add(normalizeCode(t.legajo));
+      else legajosVaciosEnTape.push(t);
+    });
+    const legajosEnFichadas = new Set(state.fichadas.map(f => normalizeCode(f.codigo)));
+    const soloEnTape = [...legajosEnTape].filter(l => !legajosEnFichadas.has(l));
+    const soloEnFichadas = [...legajosEnFichadas].filter(l => !legajosEnTape.has(l));
+    console.log('[Control Fichadas] Legajos en TAPE:', [...legajosEnTape].sort());
+    console.log('[Control Fichadas] Legajos en fichadas:', [...legajosEnFichadas].sort());
+    console.log('[Control Fichadas] Legajos SOLO en TAPE (no fichan):', soloEnTape);
+    console.log('[Control Fichadas] Legajos SOLO en fichadas (no tienen turno cargado en TAPE):', soloEnFichadas);
+    if (legajosVaciosEnTape.length) {
+      console.warn(`[Control Fichadas] ${legajosVaciosEnTape.length} turnos en Firestore SIN legajo:`, legajosVaciosEnTape.slice(0, 5));
+    }
+    // Muestra de turnos para ver estructura real de datos
+    if (turnos.length > 0) {
+      console.log('[Control Fichadas] Ejemplo de turno TAPE (primer documento):', turnos[0]);
+    }
+
+    const tolLW = parseInt(document.getElementById('tolLateWarn').value) || 10;
+    const tolLA = parseInt(document.getElementById('tolLateAlert').value) || 20;
+    const tolEW = parseInt(document.getElementById('tolEarlyWarn').value) || 10;
+    const tolEA = parseInt(document.getElementById('tolEarlyAlert').value) || 20;
+
+    // DETECCIÓN DE LEGAJOS DISCREPANTES:
+    // Si una fichada no tiene plan por legajo, buscamos si hay plan con un legajo distinto
+    // pero mismo nombre/apellido. Eso indica un error de carga en TAPE.
+    const planByName = new Map(); // apellido-token → [{fecha, plan, legajoTape}]
+    planMap.forEach((plan, key) => {
+      const nombreOp = plan.nombre || '';
+      const tokens = nombreTokens(nombreOp);
+      tokens.forEach(t => {
+        if (!planByName.has(t)) planByName.set(t, []);
+        planByName.get(t).push({ fecha: plan.fecha, plan, legajoTape: plan.legajo });
+      });
+    });
+
+    const discrepancias = [];
+
+    const fichKeys = new Set();
+    state.fichadas.forEach(f => { fichKeys.add(`${normalizeCode(f.codigo)}__${dateToISO(f.fecha)}`); });
+
+    const results = [];
+    state.fichadas.forEach(f => {
+      const key = `${normalizeCode(f.codigo)}__${dateToISO(f.fecha)}`;
+      let plan = planMap.get(key);
+      let legajoDiscrepante = null;
+
+      // Si no hay plan con el legajo correcto, buscar por nombre en los planes de ese día
+      if (!plan && f.nombre) {
+        const tokensF = nombreTokens(f.nombre);
+        const fechaISOf = dateToISO(f.fecha);
+        // Candidatos con al menos 1 token raro en común y misma fecha
+        const candidatos = [];
+        tokensF.forEach(tok => {
+          const refs = planByName.get(tok) || [];
+          refs.forEach(ref => {
+            if (ref.fecha === fechaISOf) {
+              // Chequear rareza del token
+              candidatos.push({ ...ref, tokenMatch: tok });
+            }
+          });
+        });
+        // Elegir el candidato con mayor score (tokens compartidos)
+        let mejor = null, mejorScore = 0;
+        const vistos = new Set();
+        candidatos.forEach(c => {
+          const planKey = `${c.legajoTape}__${c.fecha}`;
+          if (vistos.has(planKey)) return;
+          vistos.add(planKey);
+          const tokensPlan = nombreTokens(c.plan.nombre);
+          let score = 0;
+          tokensF.forEach(t => { if (tokensPlan.has(t)) score++; });
+          if (score > mejorScore) { mejorScore = score; mejor = c; }
+        });
+        if (mejor && mejorScore >= 1) {
+          plan = mejor.plan;
+          legajoDiscrepante = mejor.legajoTape;
+          discrepancias.push({
+            fichadaLegajo: f.codigo, fichadaNombre: f.nombre,
+            tapeLegajo: mejor.legajoTape, tapeNombre: mejor.plan.nombre,
+            fecha: fechaISOf
+          });
+        }
+      }
+
+      if (plan?.ausencia) {
+        results.push({
+          codigo: f.codigo, nombre: f.nombre, fecha: f.fecha, dia: f.dia,
+          firstE: f.firstE, lastS: f.lastS, worked: f.worked, marcas: f.marcas,
+          marcaCarryOver: f.marcaCarryOver, carryOvers: f.carryOvers || [], internalFlag: f.internalFlag,
+          planEntry: null, planExit: null, planTurnos: plan.turnos, ausencia: plan.ausencia,
+          legajoDiscrepante,
+          entryCls: { tag: 'just', diffClass: 'none' }, exitCls: { tag: 'just', diffClass: 'none' },
+          severity: 'just', hasPlan: true
+        });
+        return;
+      }
+      const entryCls = classifyEntry(f.firstE, plan?.planEntrada, tolLW, tolLA);
+      const exitCls = classifyExit(f.lastS, plan?.planSalida, tolEW, tolEA);
+      let severity = 'ok';
+      if (f.internalFlag) severity = 'alert';
+      if (entryCls.diffClass === 'warn' || exitCls.diffClass === 'warn') severity = severity === 'alert' ? 'alert' : 'warn';
+      if (entryCls.diffClass === 'alert' || exitCls.diffClass === 'alert') severity = 'alert';
+      if (!plan && f.firstE != null) severity = severity === 'ok' ? 'info' : severity;
+      results.push({
+        codigo: f.codigo, nombre: f.nombre, fecha: f.fecha, dia: f.dia,
+        firstE: f.firstE, lastS: f.lastS, worked: f.worked, marcas: f.marcas,
+        marcaCarryOver: f.marcaCarryOver, internalFlag: f.internalFlag,
+        planEntry: plan?.planEntrada ?? null, planExit: plan?.planSalida ?? null,
+        planTurnos: plan?.turnos || [], ausencia: null,
+        legajoDiscrepante,
+        entryCls, exitCls, severity, hasPlan: !!plan
+      });
+    });
+
+    // Excluir de fichKeys los legajos que ya matcheamos por nombre
+    const legajosDiscrepantesMatcheados = new Set(discrepancias.map(d => `${d.tapeLegajo}__${d.fecha}`));
+
+    if (discrepancias.length > 0) {
+      console.warn(`[Control Fichadas] ⚠️ ${discrepancias.length} legajos DISCREPANTES entre TAPE y RRHH (matcheados por nombre):`);
+      console.table(discrepancias);
+    }
+
+    planMap.forEach((plan, key) => {
+      if (fichKeys.has(key)) return;
+      if (legajosDiscrepantesMatcheados.has(key)) return; // ya matcheado por nombre a otra fichada
+      const [leg, fechaStr] = key.split('__');
+      const fechaObj = parseDate(fechaStr);
+      if (plan.ausencia) {
+        results.push({
+          codigo: leg, nombre: plan.nombre, fecha: fechaObj, dia: '',
+          firstE: null, lastS: null, worked: 0, marcas: [],
+          marcaCarryOver: null, carryOvers: [], internalFlag: null,
+          planEntry: null, planExit: null, planTurnos: plan.turnos, ausencia: plan.ausencia,
+          entryCls: { tag: 'just', diffClass: 'none' }, exitCls: { tag: 'just', diffClass: 'none' },
+          severity: 'just', hasPlan: true
+        });
+      } else if (plan.planEntrada != null) {
+        results.push({
+          codigo: leg, nombre: plan.nombre, fecha: fechaObj, dia: '',
+          firstE: null, lastS: null, worked: 0, marcas: [],
+          marcaCarryOver: null, carryOvers: [], internalFlag: { type: 'no_fichadas', desc: 'Sin fichadas en el día' },
+          planEntry: plan.planEntrada, planExit: plan.planSalida, planTurnos: plan.turnos, ausencia: null,
+          entryCls: { tag: 'absent', diffClass: 'alert' }, exitCls: { tag: 'absent', diffClass: 'alert' },
+          severity: 'alert', hasPlan: true
+        });
+      }
+    });
+
+    results.sort((a, b) => {
+      if (a.fecha && b.fecha) { const d = a.fecha - b.fecha; if (d) return d; }
+      return (a.nombre || '').localeCompare(b.nombre || '');
+    });
+
+    state.results = results;
+    renderAll();
+    document.getElementById('btnExport').disabled = false;
+  } catch (err) {
+    console.error(err);
+    alert('Error al consultar Firebase: ' + (err.message || err));
+  } finally {
+    btnRun.disabled = false;
+    btnRun.innerHTML = '▶ Cruzar datos con Firebase';
+  }
+}
+
+// ========== RENDER ==========
+function renderSummary() {
+  const c = { ok:0, warn:0, alert:0, info:0, just:0, late:0, early:0, absent:0, broken:0, planMissing:0, totalHours:0 };
+  state.results.forEach(r => {
+    c[r.severity] = (c[r.severity] || 0) + 1;
+    if (r.entryCls.tag === 'late') c.late++;
+    if (r.exitCls.tag === 'early') c.early++;
+    if (r.internalFlag?.type === 'no_fichadas') c.absent++;
+    if (r.internalFlag && r.internalFlag.type !== 'no_fichadas') c.broken++;
+    if (!r.hasPlan && r.firstE != null) c.planMissing++;
+    c.totalHours += r.worked || 0;
+  });
+  const hH = Math.floor(c.totalHours / 60), hM = c.totalHours % 60;
+  document.getElementById('summary').innerHTML = `
+    <div class="stat ok"><div class="v">${c.ok}</div><div class="l">Filas OK</div></div>
+    <div class="stat warn"><div class="v">${c.warn}</div><div class="l">Warnings</div></div>
+    <div class="stat alert"><div class="v">${c.alert}</div><div class="l">Alertas</div></div>
+    <div class="stat just"><div class="v">${c.just}</div><div class="l">Justificados</div></div>
+    <div class="stat alert"><div class="v">${c.late}</div><div class="l">Llegadas tarde</div></div>
+    <div class="stat alert"><div class="v">${c.early}</div><div class="l">Salidas temprano</div></div>
+    <div class="stat alert"><div class="v">${c.absent}</div><div class="l">Ausentes s/justif</div></div>
+    <div class="stat alert"><div class="v">${c.broken}</div><div class="l">Fichadas rotas</div></div>
+    <div class="stat info"><div class="v">${c.planMissing}</div><div class="l">Fichó sin plan</div></div>
+    <div class="stat"><div class="v">${hH}:${String(hM).padStart(2,'0')}</div><div class="l">Horas trabajadas</div></div>
+  `;
+  document.getElementById('summary').style.display = '';
+}
+
+function renderFilters() {
+  const counts = { all: state.results.length, alert: 0, warn: 0, ok: 0, info: 0, just: 0 };
+  state.results.forEach(r => counts[r.severity] = (counts[r.severity] || 0) + 1);
+  const chips = [
+    { id: 'all', label: 'Todas', cnt: counts.all },
+    { id: 'alert', label: '🔴 Alertas', cnt: counts.alert },
+    { id: 'warn', label: '🟠 Warnings', cnt: counts.warn },
+    { id: 'just', label: '🟣 Justif.', cnt: counts.just },
+    { id: 'info', label: '🔵 Sin plan', cnt: counts.info },
+    { id: 'ok', label: '🟢 OK', cnt: counts.ok },
+  ];
+  document.getElementById('chipGroup').innerHTML = chips.map(c =>
+    `<span class="chip ${state.filter === c.id ? 'active' : ''}" data-f="${c.id}">${c.label}<span class="count">${c.cnt}</span></span>`
+  ).join('');
+  document.getElementById('filters').style.display = '';
+  document.getElementById('legend').style.display = '';
+}
+
+function renderTable() {
+  const q = state.search.toLowerCase().trim();
+  const filtered = state.results.filter(r => {
+    if (state.filter !== 'all' && r.severity !== state.filter) return false;
+    if (state.mode === 'planned' && !r.hasPlan) return false;
+    if (q && !(`${r.codigo} ${r.nombre}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if (filtered.length === 0) {
+    document.getElementById('resultsContainer').innerHTML = `<div class="empty-state"><div class="icon">🔍</div><div class="title">Sin resultados para este filtro</div><div class="hint">Probá cambiar el filtro</div></div>`;
+    return;
+  }
+  const rows = filtered.map(r => {
+    const dt = r.fecha ? formatDate(r.fecha) : '—';
+    const marcas = r.marcas.map(m => `<span style="font-family:var(--mono);font-size:11px;color:${m.tipo==='E'?'var(--accent)':'var(--warn)'};margin-right:5px;">${m.hora}${m.tipo}</span>`).join('');
+    const internalTag = r.internalFlag ? `<span class="tag alert">${r.internalFlag.desc}</span>` : '';
+    const carryOverTag = (r.carryOvers && r.carryOvers.length) ? `<span class="tag info" title="Se movió al día anterior: ${r.carryOvers.map(m => `${m.hora}${m.tipo}`).join(', ')}">cierre día anterior</span>` : '';
+    const noPlanTag = !r.hasPlan && r.firstE != null ? `<span class="tag info">sin plan</span>` : '';
+    const discrepantTag = r.legajoDiscrepante ? `<span class="tag warn" title="TAPE tiene cargado el legajo ${r.legajoDiscrepante}, RRHH reporta ${r.codigo}">legajo TAPE: ${r.legajoDiscrepante}</span>` : '';
+    const justTag = r.ausencia ? `<span class="tag just">${r.ausencia}</span>` : '';
+    const turnosInfo = (r.planTurnos && r.planTurnos.length > 1) ? `<div style="font-size:10px;color:var(--text-dim);margin-top:2px;">${r.planTurnos.length} turnos en el día</div>` : '';
+    const entryCell = r.ausencia ? `<span class="tag just">${r.ausencia}</span>`
+      : r.planEntry != null ? `
+        <div class="time">${minToStr(r.planEntry)} <span style="color:var(--text-dim)">→</span> ${r.firstE != null ? minToStr(r.firstE) : '<span style="color:var(--alert)">—</span>'}</div>
+        ${r.entryCls.diff != null ? `<span class="diff ${r.entryCls.diffClass}">${r.entryCls.diff >= 0 ? '+' : ''}${r.entryCls.diff} min</span>` : (r.entryCls.tag === 'absent' ? '<span class="diff alert">ausente</span>' : '')}
+        ${turnosInfo}
+      ` : (r.firstE != null ? `<div class="time" style="color:var(--text-dim)">${minToStr(r.firstE)}</div>` : '<span class="time" style="color:var(--text-dim)">—</span>');
+    const exitCell = r.ausencia ? `<span class="tag just">—</span>`
+      : r.planExit != null ? `
+        <div class="time">${minToStr(r.planExit)} <span style="color:var(--text-dim)">→</span> ${r.lastS != null ? minToStr(r.lastS) : '<span style="color:var(--alert)">—</span>'}</div>
+        ${r.exitCls.diff != null ? `<span class="diff ${r.exitCls.diffClass}">${r.exitCls.diff >= 0 ? '+' : ''}${r.exitCls.diff} min</span>` : (r.exitCls.tag === 'absent' ? '<span class="diff alert">ausente</span>' : '')}
+      ` : (r.lastS != null ? `<div class="time" style="color:var(--text-dim)">${minToStr(r.lastS)}</div>` : '<span class="time" style="color:var(--text-dim)">—</span>');
+    const workedH = Math.floor(r.worked / 60), workedM = r.worked % 60;
+    return `<tr>
+      <td><span class="time">${dt}</span> <span style="color:var(--text-dim);font-size:11px">${r.dia || ''}</span></td>
+      <td class="emp-cell"><div class="emp-name">${r.nombre || '—'}</div><div class="emp-code">#${r.codigo || '—'}</div></td>
+      <td>${entryCell}</td>
+      <td>${exitCell}</td>
+      <td><span class="time">${workedH}:${String(workedM).padStart(2,'0')}</span></td>
+      <td>${marcas || '<span style="color:var(--text-dim);font-size:11px">sin marcas</span>'}</td>
+      <td>${justTag}${carryOverTag}${internalTag}${noPlanTag}${discrepantTag}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('resultsContainer').innerHTML = `<table><thead><tr><th>Fecha</th><th>Empleado</th><th>Entrada (plan → real)</th><th>Salida (plan → real)</th><th>Trabajado</th><th>Marcas del día</th><th>Notas</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderAll() {
+  renderSummary(); renderFilters(); renderTable();
+  const fechas = state.fichadas.map(f => f.fecha).filter(Boolean);
+  if (fechas.length) {
+    const min = new Date(Math.min(...fechas.map(d => d.getTime())));
+    const max = new Date(Math.max(...fechas.map(d => d.getTime())));
+    document.getElementById('rangeLabel').textContent = `${formatDate(min)} → ${formatDate(max)}`;
+  }
+}
+
+// ========== EXPORT ==========
+function exportarResultados() {
+  const rows = [['Fecha','Día','Legajo','Empleado','Plan Entrada','Real Entrada','Δ Entrada (min)','Estado Entrada','Plan Salida','Real Salida','Δ Salida (min)','Estado Salida','Horas trabajadas','Severidad','Ausencia','Nota interna','Marcas','# Turnos']];
+  state.results.forEach(r => {
+    rows.push([
+      r.fecha ? formatDate(r.fecha) : '', r.dia, r.codigo || '', r.nombre || '',
+      r.planEntry != null ? minToStr(r.planEntry) : '', r.firstE != null ? minToStr(r.firstE) : '',
+      r.entryCls.diff != null ? r.entryCls.diff : '', r.entryCls.tag,
+      r.planExit != null ? minToStr(r.planExit) : '', r.lastS != null ? minToStr(r.lastS) : '',
+      r.exitCls.diff != null ? r.exitCls.diff : '', r.exitCls.tag,
+      `${Math.floor(r.worked/60)}:${String(r.worked%60).padStart(2,'0')}`,
+      r.severity, r.ausencia || '', r.internalFlag?.desc || '',
+      r.marcas.map(m => `${m.hora}${m.tipo}`).join(' '), r.planTurnos?.length || 0
+    ]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Control fichadas');
+  const fechas = state.results.map(r => r.fecha).filter(Boolean);
+  let suffix = '';
+  if (fechas.length) {
+    const min = new Date(Math.min(...fechas.map(d => d.getTime())));
+    const max = new Date(Math.max(...fechas.map(d => d.getTime())));
+    suffix = `_${dateToISO(min)}_a_${dateToISO(max)}`;
+  }
+  XLSX.writeFile(wb, `Control_Fichadas${suffix}.xlsx`);
+}
+
+// ========== FILE LOAD ==========
+function readFile(file, onDone) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, { type: 'array', cellDates: true });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    onDone(XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null }));
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function setupDropzone(dzId, inputId, handleFile) {
+  const dz = document.getElementById(dzId), input = document.getElementById(inputId);
+  input.addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('active'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('active'));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('active'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+}
+
+setupDropzone('dzFichadas', 'fileFichadas', (file) => {
+  readFile(file, (rows) => {
+    try {
+      state.fichadas = parseFichadasFile(rows);
+      const n = state.fichadas.length;
+      const emps = new Set(state.fichadas.map(f => f.codigo));
+      const fechas = state.fichadas.map(f => f.fecha).filter(Boolean);
+      const fmin = fechas.length ? new Date(Math.min(...fechas.map(d => d.getTime()))) : null;
+      const fmax = fechas.length ? new Date(Math.max(...fechas.map(d => d.getTime()))) : null;
+      document.getElementById('dzFichadas').classList.add('loaded');
+      document.getElementById('fichadasInfo').style.display = '';
+      document.getElementById('fichadasInfo').innerHTML = `✓ ${file.name} · ${n} filas · ${emps.size} empleados · ${fmin ? formatDate(fmin) : ''} → ${fmax ? formatDate(fmax) : ''}`;
+      checkReady();
+    } catch (err) { alert('Error leyendo fichadas: ' + err.message); }
+  });
+});
+
+function checkReady() {
+  document.getElementById('btnRun').disabled = !(state.fichadas.length > 0 && state.authReady);
+}
+
+// ========== FIREBASE AUTH ==========
+function setFbStatus(st, msg) {
+  document.getElementById('fbStatus').innerHTML = msg;
+  const dot = document.getElementById('fbDot');
+  dot.className = 'dot';
+  if (st === 'ok') dot.classList.add('ok');
+  else if (st === 'err') dot.classList.add('err');
+}
+
+auth.onAuthStateChanged(user => {
+  state.currentUser = user;
+  state.authReady = !!user;
+  if (user) {
+    document.getElementById('userLabel').textContent = user.email || user.uid;
+    setFbStatus('ok', `
+      <div class="ok-line">✓ Conectado a Firebase</div>
+      <div class="hint">Colección <code style="color:var(--accent)">turnos</code> · filtro <code style="color:var(--accent)">area == "TAPE"</code></div>
+      <div class="hint">Los turnos se leen automáticamente al apretar <strong>"Cruzar datos"</strong>, usando las fechas detectadas en la planilla.</div>
+    `);
+  } else {
+    document.getElementById('userLabel').textContent = 'no autenticado';
+    setFbStatus('err', `
+      <div class="err-line">✗ Sin sesión activa</div>
+      <div class="hint">Usa la sesión de <code style="color:var(--accent)">operaciones-746b5.web.app</code>. Abrilo desde el dashboard o loggeate en otra pestaña del mismo dominio.</div>
+    `);
+  }
+  checkReady();
+});
+
+document.getElementById('btnRun').addEventListener('click', cruzar);
+document.getElementById('btnExport').addEventListener('click', exportarResultados);
+document.getElementById('chipGroup').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  state.filter = chip.dataset.f; renderAll();
+});
+document.getElementById('searchBox').addEventListener('input', (e) => { state.search = e.target.value; renderTable(); });
+document.getElementById('modeAll').addEventListener('click', () => {
+  state.mode = 'all';
+  document.getElementById('modeAll').classList.add('on');
+  document.getElementById('modePlanned').classList.remove('on');
+  renderTable();
+});
+document.getElementById('modePlanned').addEventListener('click', () => {
+  state.mode = 'planned';
+  document.getElementById('modePlanned').classList.add('on');
+  document.getElementById('modeAll').classList.remove('on');
+  renderTable();
+});
+</script>
+</body>
+</html>
