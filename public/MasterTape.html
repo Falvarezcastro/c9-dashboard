@@ -256,20 +256,66 @@
 
 <!-- ===== SALDOS ===== -->
 <div class="tab-pane" id="tabSaldos">
-  <div class="sal-wrap">
-    <div class="sal-panel">
-      <h3>Saldos de vacaciones</h3>
-      <table class="sal-tbl">
-        <thead><tr><th>Operador</th><th>Días 2025</th><th>Días 2026</th><th>Tomadas</th><th>Restan</th><th>FCO pendientes</th></tr></thead>
-        <tbody id="saldosBody"><tr><td colspan="6" style="color:#8d96a6">Cargando…</td></tr></tbody>
-      </table>
+  <div style="margin:14px 28px 32px;display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+    <!-- columna izquierda -->
+    <div style="flex:3 1 500px;min-width:0;display:flex;flex-direction:column;gap:16px">
+      <div class="sal-panel">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          <h3 style="margin:0">Vacaciones</h3>
+          <span style="font:400 12px Barlow,sans-serif;color:#6b7486">"Tomadas" se cuenta solo desde la grilla (días V)</span>
+        </div>
+        <table class="sal-tbl">
+          <thead><tr>
+            <th>Operador</th><th style="text-align:right">2024</th><th style="text-align:right">2025</th><th style="text-align:right">2026</th>
+            <th style="text-align:right">Pend. ant.</th><th style="text-align:right">Ajuste</th>
+            <th style="text-align:right">Tomadas</th><th style="text-align:right">Restan</th>
+          </tr></thead>
+          <tbody id="vacBody"><tr><td colspan="8" style="color:#8d96a6">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="sal-panel">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          <h3 style="margin:0">Feriados trabajados 2026</h3>
+          <span style="font:400 12px Barlow,sans-serif;color:#6b7486">Calculado: turno de trabajo en fecha feriado</span>
+        </div>
+        <table class="sal-tbl" id="ferTbl">
+          <thead id="ferHead"></thead>
+          <tbody id="ferBody"><tr><td style="color:#8d96a6">Cargando…</td></tr></tbody>
+        </table>
+      </div>
     </div>
-    <div class="sal-panel">
-      <h3>Feriados trabajados 2025</h3>
-      <table class="sal-tbl">
-        <thead><tr><th>Fecha</th><th>Operadores</th><th>Notas</th></tr></thead>
-        <tbody id="feriadosBody"><tr><td colspan="3" style="color:#8d96a6">Cargando…</td></tr></tbody>
-      </table>
+    <!-- columna derecha -->
+    <div style="flex:1 1 260px;min-width:240px;display:flex;flex-direction:column;gap:16px">
+      <div class="sal-panel">
+        <h3 style="margin-bottom:14px">Compensatorios (FCO X)</h3>
+        <p style="font:400 12px Barlow,sans-serif;color:#6b7486;margin-bottom:14px">Pendientes = feriados trabajados + ajuste − FCO X tomados</p>
+        <div id="compBody" style="display:flex;flex-direction:column;gap:14px"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
+      </div>
+      <div class="sal-panel">
+        <h3 style="margin-bottom:14px">Cargar ajuste</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Operador
+            <select id="ajOp" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif">
+              <option value="">—</option>
+            </select>
+          </label>
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Tipo
+            <select id="ajTipo" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif">
+              <option value="vac">Vacaciones</option>
+              <option value="fco">Compensatorios</option>
+              <option value="pend">Pend. anteriores</option>
+            </select>
+          </label>
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Días (+/−)
+            <input id="ajDias" type="number" placeholder="Ej.: −1 ó 4" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"/>
+          </label>
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Motivo (obligatorio)
+            <input id="ajMotivo" type="text" placeholder="Ej.: corrección planilla 2025" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"/>
+          </label>
+          <button class="btn-sm btn-primary" style="width:100%;margin-top:4px" onclick="guardarAjuste()">Guardar ajuste</button>
+          <p style="font:400 11px Barlow,sans-serif;color:#6b7486">Queda registrado quién lo cargó y cuándo.</p>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -717,35 +763,155 @@ function irHoy(){
 
 async function cargarSaldos(){
   try{
-    const snap=await db.collection('master_tape_config').get();
-    const cfg={};snap.docs.forEach(d=>{cfg[d.id]=d.data();});
-    renderSaldos(cfg);
-  }catch(e){renderSaldos({});}
+    // 1. Config (entitlements + ajustes)
+    const cfgSnap=await db.collection('master_tape_config').get();
+    const cfg={};cfgSnap.docs.forEach(d=>{cfg[d.id]=d.data();});
+
+    // 2. Feriados 2026: leer turnos solo en fechas de feriado
+    const ferDates=[...FERIADOS].filter(f=>f.startsWith('2026-'));
+    const ferIds=[];
+    OPS.forEach(op=>ferDates.forEach(fecha=>ferIds.push(`MASTER_TAPE_${op.legajo}_${fecha}`)));
+    const ferSnaps=await Promise.all(ferIds.map(id=>db.collection('turnos').doc(id).get()));
+    const ferCache={};
+    ferSnaps.forEach(s=>{if(s.exists)ferCache[s.id]=s.data();});
+
+    // 3. VAC tomadas 2026 — query
+    let vacTurnos=[];
+    try{
+      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','VAC').where('fecha','>=','2026-01-01').where('fecha','<=','2026-12-31').get();
+      vacTurnos=q.docs.map(d=>d.data());
+    }catch(e){}
+
+    // 4. FCOX tomados 2026 — query
+    let fcoxTurnos=[];
+    try{
+      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','FCOX').where('fecha','>=','2026-01-01').where('fecha','<=','2026-12-31').get();
+      fcoxTurnos=q.docs.map(d=>d.data());
+    }catch(e){}
+
+    renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos);
+  }catch(e){renderSaldos({},{},[],[],[]);}
 }
-function renderSaldos(cfg){
-  let h='';
-  OPS.forEach(op=>{
-    const s=cfg[op.legajo]||{};
-    h+=`<tr>
-      <td><strong>${esc(op.nombre)}</strong> <span style="color:#8d96a6;font-size:11px">${esc(op.leg_txt)}</span></td>
-      <td>${s.vac_2025??'—'}</td><td>${s.vac_2026??'—'}</td>
-      <td>${s.vac_tomadas??'—'}</td><td><strong style="color:#5fe08f">${s.vac_restan??'—'}</strong></td>
-      <td>${s.fco_pendientes??'—'}</td></tr>`;
-  });
-  document.getElementById('saldosBody').innerHTML=h||'<tr><td colspan="6" style="color:#8d96a6">Sin datos — corré el script de migración.</td></tr>';
-  const fer=cfg['_feriados_all']||{};
-  if(Object.keys(fer).length){
-    let f='';
-    Object.entries(fer).sort(([a],[b])=>a.localeCompare(b)).forEach(([fecha,info])=>{
-      const ops=info?.operadores||info||[];
-      const nota=info?.nota||'';
-      const[,mm,dd]=fecha.split('-');
-      f+=`<tr><td style="color:#c4cad5">${dd}/${mm}</td><td>${esc(Array.isArray(ops)?ops.join(', '):String(ops))}</td><td style="color:#8d96a6;font-size:12px">${esc(nota)}</td></tr>`;
+
+function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
+  const TRABAJADOS_TIPOS=new Set(['M','T','N','12-20']); // turnos que implican trabajo en feriado
+  const opsMain=OPS.filter(op=>op.legajo!=='RELEVO');
+
+  // --- Poblar select de ajuste ---
+  const ajOp=document.getElementById('ajOp');
+  ajOp.innerHTML='<option value="">—</option>'+opsMain.map(op=>`<option value="${op.legajo}">${op.nombre}</option>`).join('');
+
+  // --- VAC tomadas por legajo ---
+  const vacPorOp={};
+  vacTurnos.forEach(t=>{vacPorOp[t.legajo]=(vacPorOp[t.legajo]||0)+1;});
+
+  // --- FCOX tomados por legajo ---
+  const fcoxPorOp={};
+  fcoxTurnos.forEach(t=>{fcoxPorOp[t.legajo]=(fcoxPorOp[t.legajo]||0)+1;});
+
+  // --- Feriados trabajados por legajo (2026) ---
+  const ferPorOp={};
+  OPS.forEach(op=>{ferPorOp[op.legajo]=0;});
+  ferDates.forEach(fecha=>{
+    OPS.forEach(op=>{
+      const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+      const t=ferCache[id];
+      if(t && TRABAJADOS_TIPOS.has(t.tipo)) ferPorOp[op.legajo]=(ferPorOp[op.legajo]||0)+1;
     });
-    document.getElementById('feriadosBody').innerHTML=f;
-  }else{
-    document.getElementById('feriadosBody').innerHTML='<tr><td colspan="3" style="color:#8d96a6">Sin datos — corré el script de migración.</td></tr>';
-  }
+  });
+
+  // --- VACACIONES table ---
+  let vh='';
+  opsMain.forEach(op=>{
+    const s=cfg[op.legajo]||{};
+    const v24=s.vac_2024??null, v25=s.vac_2025??null, v26=s.vac_2026??null;
+    const pend=s.vac_pend_ant??null, aj=s.ajuste_vac??null;
+    const tomadas=vacPorOp[op.legajo]||0;
+    const base=(v24??0)+(v25??0)+(v26??0)+(pend??0)+(aj??0);
+    const restan=base-tomadas;
+    const restanClr=restan<=0?'#ff8592':restan<=5?'#f2b84b':'#5fe08f';
+    const fmtAj=aj===null?'<span style="color:#f2b84b">—</span>':(aj>0?`<span style="color:#5fe08f">+${aj}</span>`:`<span style="color:#ff8592">${aj}</span>`);
+    const fmtPend=pend===null?'<span style="color:#6b7486">—</span>':`${pend}`;
+    vh+=`<tr>
+      <td><strong>${esc(op.nombre)}</strong></td>
+      <td style="text-align:right;color:#c4cad5">${v24??'<span style="color:#6b7486">—</span>'}</td>
+      <td style="text-align:right;color:#c4cad5">${v25??'<span style="color:#6b7486">—</span>'}</td>
+      <td style="text-align:right;color:#c4cad5">${v26??'<span style="color:#6b7486">—</span>'}</td>
+      <td style="text-align:right">${fmtPend}</td>
+      <td style="text-align:right">${fmtAj}</td>
+      <td style="text-align:right;color:#c4cad5">${tomadas}</td>
+      <td style="text-align:right"><strong style="color:${restanClr}">${restan}</strong></td>
+    </tr>`;
+  });
+  document.getElementById('vacBody').innerHTML=vh;
+
+  // --- FERIADOS TRABAJADOS table ---
+  const allOps=[...opsMain,OPS.find(o=>o.legajo==='RELEVO')];
+  const totales={};allOps.forEach(op=>{totales[op.legajo]=0;});
+  document.getElementById('ferHead').innerHTML=`<tr>
+    <th>Fecha</th>${allOps.map(op=>`<th style="text-align:center">${op.nombre.toUpperCase()}</th>`).join('')}
+  </tr>`;
+  let fh='';
+  ferDates.sort().forEach(fecha=>{
+    const[,mm,dd]=fecha.split('-');
+    let row=`<td style="color:#c4cad5;white-space:nowrap">${dd}/${mm}/${fecha.slice(0,4)}</td>`;
+    allOps.forEach(op=>{
+      const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+      const t=ferCache[id];
+      const trab=t&&TRABAJADOS_TIPOS.has(t.tipo);
+      if(trab)totales[op.legajo]=(totales[op.legajo]||0)+1;
+      row+=`<td style="text-align:center">${trab?'<span style="color:#e8193a;font-size:16px">●</span>':'<span style="color:#2a3040">·</span>'}</td>`;
+    });
+    fh+=`<tr>${row}</tr>`;
+  });
+  // Fila TOTAL
+  fh+=`<tr style="border-top:1px solid #2a3040;font-weight:700"><td>TOTAL</td>${allOps.map(op=>`<td style="text-align:center;color:#e9ecf2">${totales[op.legajo]||0}</td>`).join('')}</tr>`;
+  document.getElementById('ferBody').innerHTML=fh;
+
+  // --- COMPENSATORIOS ---
+  let ch='';
+  opsMain.forEach(op=>{
+    const s=cfg[op.legajo]||{};
+    const ferTrab=ferPorOp[op.legajo]||0;
+    const ajFco=s.ajuste_fco||0;
+    const fcoxTom=fcoxPorOp[op.legajo]||0;
+    const pend=ferTrab+ajFco-fcoxTom;
+    const pendClr=pend>0?'#f2b84b':pend<0?'#ff8592':'#8d96a6';
+    const ajStr=ajFco>0?`+${ajFco}`:ajFco<0?`${ajFco}`:'';
+    ch+=`<div style="border-bottom:1px solid #1e2230;padding-bottom:12px;margin-bottom:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+        <strong style="font:700 15px 'Barlow Condensed',sans-serif">${esc(op.nombre)}</strong>
+        <span style="font:700 14px Barlow,sans-serif;color:${pendClr}">${pend===0?'0 pendientes':pend>0?`${pend} pendientes`:`${pend}`}</span>
+      </div>
+      <div style="font:400 12px Barlow,sans-serif;color:#6b7486">
+        Feriados trabajados ${ferTrab}${ajStr?' · ajuste '+ajStr:''} · FCO X tomados ${fcoxTom}
+      </div>
+    </div>`;
+  });
+  document.getElementById('compBody').innerHTML=ch;
+}
+
+async function guardarAjuste(){
+  const legajo=document.getElementById('ajOp').value;
+  const tipo=document.getElementById('ajTipo').value;
+  const dias=parseInt(document.getElementById('ajDias').value);
+  const motivo=document.getElementById('ajMotivo').value.trim();
+  if(!legajo||isNaN(dias)||!motivo){showMsg('Completá todos los campos',true);return;}
+  const field=tipo==='vac'?'ajuste_vac':tipo==='fco'?'ajuste_fco':'vac_pend_ant';
+  const snap=await db.collection('master_tape_config').doc(legajo).get();
+  const actual=snap.exists?(snap.data()[field]||0):0;
+  const nuevo=actual+dias;
+  const log={dias,motivo,por:currentUser?.email||'',en:new Date().toISOString()};
+  try{
+    await db.collection('master_tape_config').doc(legajo).set({
+      [field]:nuevo,
+      [`${field}_log`]:firebase.firestore.FieldValue.arrayUnion(log)
+    },{merge:true});
+    document.getElementById('ajDias').value='';
+    document.getElementById('ajMotivo').value='';
+    showMsg(`Ajuste guardado: ${dias>0?'+':''}${dias} → ${nuevo} ✓`);
+    cargarSaldos();
+  }catch(e){showMsg('Error: '+e.message,true);}
 }
 
 function abrirPubModal(){
