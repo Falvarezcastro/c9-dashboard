@@ -636,7 +636,33 @@ async function guardarTurno(){
     ...(!ex?{created_at:firebase.firestore.FieldValue.serverTimestamp(),created_by:currentUser?.email||''}:{}),
   };
   try{
-    await db.collection('turnos').doc(id).set(data,{merge:true});
+    const batch=db.batch();
+    batch.set(db.collection('turnos').doc(id),data,{merge:true});
+
+    // Auto-relevo: si es ausencia, asignar a Relevo el turno de rotación del operador
+    const AUSENCIAS=['VAC','ENF','LI','FDO'];
+    if(AUSENCIAS.includes(tipo) && op.legajo!=='RELEVO'){
+      const rotTipo=getRotacion(opIdx,fecha);
+      if(rotTipo && rotTipo!=='-'){
+        const relevId=`MASTER_TAPE_RELEVO_${fecha}`;
+        const HORAS2={M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],'12-20':['12:00','20:00']};
+        const[ri,rf]=HORAS2[rotTipo]||['',''];
+        const relevData={
+          fecha,area:AREA,legajo:'RELEVO',nombre:'RELEVO',
+          tipo:rotTipo,origen:'auto_relevo',hora_ini:ri,hora_fin:rf,ini:ri,fin:rf,
+          nota:`Cubre a ${op.nombre} (${NAME[tipo]||tipo})`,
+          planificado:rotTipo,
+          updated_at:firebase.firestore.FieldValue.serverTimestamp(),
+          updated_by:currentUser?.email||'',
+          created_at:firebase.firestore.FieldValue.serverTimestamp(),
+          created_by:currentUser?.email||'',
+        };
+        batch.set(db.collection('turnos').doc(relevId),relevData,{merge:true});
+        turnosCache[relevId]={id:relevId,...relevData};
+      }
+    }
+
+    await batch.commit();
     turnosCache[id]={id,...data};
     delete edits[opIdx+'_'+day0];
     renderGrilla();
