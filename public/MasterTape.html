@@ -239,8 +239,6 @@
       </div>
       <button class="btn-sm btn-primary" id="btnAplicarRot" onclick="aplicarRotacion()">Aplicar rotación al mes</button>
     </div>
-    <!-- leyenda ciclos -->
-    <div id="rotLegenda" style="display:flex;flex-direction:column;gap:6px"></div>
     <!-- tabla -->
     <div style="overflow-x:auto;background:#151820;border:1px solid #222734;border-radius:12px;padding:14px">
       <table id="tablaRot" style="border-collapse:collapse;min-width:100%"></table>
@@ -372,24 +370,6 @@ function renderRotaciones(){
   const tbl=document.getElementById('tablaRot');
   if(!tbl)return;
 
-  // Leyenda de ciclos
-  const leg=document.getElementById('rotLegenda');
-  if(leg){
-    leg.innerHTML=ROTACIONES.map(r=>{
-      const lc=r.dias.length;
-      const muestra=r.dias.map(t=>{
-        const bg=({M:'#f2b84b',T:'#5aa9ff',N:'#8b7cf6','12-20':'#3ccfbe',FCO:'#232733'})[t]||'#232733';
-        const fg=({M:'#1d1400',T:'#001a33',N:'#0d0826','12-20':'#00201c',FCO:'#a3acbb'})[t]||'#a3acbb';
-        return `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:5px;background:${bg};color:${fg};font:700 11px Barlow,sans-serif">${LBL[t]||t}</span>`;
-      }).join('');
-      return `<div style="background:#1b1f29;border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span style="font:600 14px 'Barlow Condensed',sans-serif;color:#e9ecf2;min-width:140px">${r.label}</span>
-        <div style="display:flex;gap:3px;flex-wrap:nowrap">${muestra}</div>
-        <span style="font:500 11px Barlow,sans-serif;color:#4b5263">${lc} días</span>
-      </div>`;
-    }).join('');
-  }
-
   // Cabecera
   let html='<thead><tr><th style="text-align:left;padding:4px 10px 4px 4px;font:600 13px \'Barlow Condensed\',sans-serif;color:#9aa3b2;white-space:nowrap">Operador</th>';
   for(let d=1;d<=nd;d++){
@@ -406,8 +386,10 @@ function renderRotaciones(){
     for(let d=1;d<=nd;d++){
       const fechaStr=toYMD(y,mo,d);
       const rot=getRotacion(oi,fechaStr);
-      const cl=CLS[rot]||'k-';
-      html+=`<td style="padding:2px"><div class="k ${cl}" style="height:30px;width:36px;display:flex;align-items:center;justify-content:center;font:600 11px Barlow,sans-serif;border-radius:5px">${LBL[rot]||rot}</div></td>`;
+      const bg=({M:'#f2b84b',T:'#5aa9ff',N:'#8b7cf6','12-20':'#3ccfbe',FCO:'#1c1f28',VAC:'#3fbf6f',ENF:'#ff8a3d'})[rot]||'#1c1f28';
+      const fg=({M:'#1d1400',T:'#001a33',N:'#0d0826','12-20':'#00201c',FCO:'#5a6478',VAC:'#04210f',ENF:'#2a1000'})[rot]||'#5a6478';
+      const lbl=rot==='-'?'':LBL[rot]||rot;
+      html+=`<td style="padding:2px"><div style="height:30px;width:36px;display:flex;align-items:center;justify-content:center;font:700 11px Barlow,sans-serif;border-radius:5px;background:${bg};color:${fg}">${lbl}</div></td>`;
     }
     html+='</tr>';
   });
