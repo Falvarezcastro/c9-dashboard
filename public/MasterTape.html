@@ -275,7 +275,11 @@
       </div>
       <div class="sal-panel">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-          <h3 style="margin:0">Feriados trabajados 2026</h3>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn-sm" onclick="cambiarFerAnio(-1)" style="padding:2px 10px;font-size:16px;line-height:1">◂</button>
+            <h3 id="ferAnioLabel" style="margin:0">Feriados trabajados 2026</h3>
+            <button class="btn-sm" onclick="cambiarFerAnio(1)" style="padding:2px 10px;font-size:16px;line-height:1">▸</button>
+          </div>
           <span style="font:400 12px Barlow,sans-serif;color:#6b7486">Calculado: turno de trabajo en fecha feriado</span>
         </div>
         <table class="sal-tbl" id="ferTbl">
@@ -359,29 +363,51 @@ const ROTACIONES=[
 ];
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
-const FERIADOS=new Set([
-  // 2026 — fuente: argentina.gob.ar/feriados
-  '2026-01-01', // Año Nuevo
-  '2026-02-16','2026-02-17', // Carnaval
-  '2026-03-23', // Puente turístico
-  '2026-03-24', // Día de la Memoria
-  '2026-04-02', // Veteranos Malvinas + Jueves Santo
-  '2026-04-03', // Viernes Santo
-  '2026-05-01', // Día del Trabajador
-  '2026-05-25', // Revolución de Mayo
-  '2026-06-15', // Güemes (trasladado)
-  '2026-06-20', // Belgrano
-  '2026-07-09', // Independencia
-  '2026-07-10', // Puente turístico
-  '2026-08-17', // San Martín
-  '2026-10-12', // Día de la Raza
-  '2026-11-09', // Visita Papa León XIV
-  '2026-11-23', // Soberanía Nacional (trasladado)
-  '2026-12-07', // Puente turístico
-  '2026-12-08', // Inmaculada Concepción
-  '2026-12-25', // Navidad
-]);
-function esFeriado(f){return FERIADOS.has(f);}
+const FERIADOS_X_ANIO={
+  2025:new Set([
+    '2025-01-01', // Año Nuevo
+    '2025-03-03','2025-03-04', // Carnaval
+    '2025-03-24', // Día de la Memoria
+    '2025-04-02', // Veteranos Malvinas
+    '2025-04-18', // Viernes Santo
+    '2025-05-01', // Día del Trabajador
+    '2025-05-02', // Puente turístico
+    '2025-05-25', // Revolución de Mayo
+    '2025-06-16', // Güemes (trasladado de 17/6)
+    '2025-06-20', // Belgrano
+    '2025-07-09', // Independencia
+    '2025-08-15', // Puente turístico
+    '2025-08-17', // San Martín
+    '2025-10-10', // Día de la Raza (trasladado de 12/10)
+    '2025-11-21', // Puente turístico
+    '2025-11-24', // Soberanía Nacional (trasladado de 20/11)
+    '2025-12-08', // Inmaculada Concepción
+    '2025-12-25', // Navidad
+  ]),
+  2026:new Set([
+    '2026-01-01', // Año Nuevo
+    '2026-02-16','2026-02-17', // Carnaval
+    '2026-03-23', // Puente turístico
+    '2026-03-24', // Día de la Memoria
+    '2026-04-02', // Veteranos Malvinas + Jueves Santo
+    '2026-04-03', // Viernes Santo
+    '2026-05-01', // Día del Trabajador
+    '2026-05-25', // Revolución de Mayo
+    '2026-06-15', // Güemes (trasladado)
+    '2026-06-20', // Belgrano
+    '2026-07-09', // Independencia
+    '2026-07-10', // Puente turístico
+    '2026-08-17', // San Martín
+    '2026-10-12', // Día de la Raza
+    '2026-11-09', // Visita Papa León XIV
+    '2026-11-23', // Soberanía Nacional (trasladado)
+    '2026-12-07', // Puente turístico
+    '2026-12-08', // Inmaculada Concepción
+    '2026-12-25', // Navidad
+  ]),
+};
+function esFeriado(f){return (FERIADOS_X_ANIO[2026]||new Set()).has(f);}
+let ferAnio=2026;
 
 let currentUser=null, _authChecked=false;
 let mesActual=new Date(), mesActual_y=mesActual.getFullYear(), mesActual_m=mesActual.getMonth();
@@ -761,31 +787,39 @@ function irHoy(){
 }
 
 
+function cambiarFerAnio(dir){
+  const nuevo=ferAnio+dir;
+  if(!FERIADOS_X_ANIO[nuevo])return;
+  ferAnio=nuevo;
+  document.getElementById('ferAnioLabel').textContent=`Feriados trabajados ${ferAnio}`;
+  cargarSaldos();
+}
+
 async function cargarSaldos(){
   try{
     // 1. Config (entitlements + ajustes)
     const cfgSnap=await db.collection('master_tape_config').get();
     const cfg={};cfgSnap.docs.forEach(d=>{cfg[d.id]=d.data();});
 
-    // 2. Feriados 2026: leer turnos solo en fechas de feriado
-    const ferDates=[...FERIADOS].filter(f=>f.startsWith('2026-'));
+    // 2. Feriados del año seleccionado: leer turnos solo en fechas de feriado
+    const ferDates=[...(FERIADOS_X_ANIO[ferAnio]||[])];
     const ferIds=[];
     OPS.forEach(op=>ferDates.forEach(fecha=>ferIds.push(`MASTER_TAPE_${op.legajo}_${fecha}`)));
     const ferSnaps=await Promise.all(ferIds.map(id=>db.collection('turnos').doc(id).get()));
     const ferCache={};
     ferSnaps.forEach(s=>{if(s.exists)ferCache[s.id]=s.data();});
 
-    // 3. VAC tomadas 2026 — query
+    // 3. VAC tomadas año seleccionado — query
     let vacTurnos=[];
     try{
-      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','VAC').where('fecha','>=','2026-01-01').where('fecha','<=','2026-12-31').get();
+      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','VAC').where('fecha','>=',`${ferAnio}-01-01`).where('fecha','<=',`${ferAnio}-12-31`).get();
       vacTurnos=q.docs.map(d=>d.data());
     }catch(e){}
 
-    // 4. FCOX tomados 2026 — query
+    // 4. FCOX tomados año seleccionado — query
     let fcoxTurnos=[];
     try{
-      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','FCOX').where('fecha','>=','2026-01-01').where('fecha','<=','2026-12-31').get();
+      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','FCOX').where('fecha','>=',`${ferAnio}-01-01`).where('fecha','<=',`${ferAnio}-12-31`).get();
       fcoxTurnos=q.docs.map(d=>d.data());
     }catch(e){}
 
@@ -846,6 +880,7 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
   document.getElementById('vacBody').innerHTML=vh;
 
   // --- FERIADOS TRABAJADOS table ---
+  document.getElementById('ferAnioLabel').textContent=`Feriados trabajados ${ferAnio}`;
   const allOps=[...opsMain,OPS.find(o=>o.legajo==='RELEVO')];
   const totales={};allOps.forEach(op=>{totales[op.legajo]=0;});
   document.getElementById('ferHead').innerHTML=`<tr>
