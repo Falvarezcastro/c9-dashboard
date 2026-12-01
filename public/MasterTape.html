@@ -171,7 +171,8 @@
       <button class="month-btn" onclick="navMes(1)">›</button>
     </div>
     <div class="month-actions">
-      <span class="pub-pill" id="pubPill" style="display:none"></span>
+      <span class="pub-pill" id="pubPill" style="display:none;cursor:pointer" onclick="abrirPubModal()" title="Cambiar fecha de publicación"></span>
+      <button class="btn-sm" onclick="abrirPubModal()">Publicar hasta…</button>
       <button class="btn-sm" onclick="irHoy()">Hoy</button>
       <button class="btn-sm" onclick="cargarMes()">↺ Recargar</button>
     </div>
@@ -565,6 +566,32 @@ function renderSaldos(cfg){
   }else{
     document.getElementById('feriadosBody').innerHTML='<tr><td colspan="3" style="color:#8d96a6">Sin datos — corré el script de migración.</td></tr>';
   }
+}
+
+function abrirPubModal(){
+  const y=mesActual_y, mo=mesActual_m;
+  const nd=diasEnMes(y,mo);
+  // Día actual publicado
+  let curDia=nd;
+  if(pubHasta){const pp=pubHasta.split('-');if(+pp[0]===y&&+pp[1]===mo+1)curDia=+pp[2];}
+  const nuevo=prompt(`Publicar hasta qué día de ${MESES[mo]} ${y}?\n(1–${nd}, actualmente: ${curDia})`,curDia);
+  if(nuevo===null)return;
+  const dia=parseInt(nuevo);
+  if(isNaN(dia)||dia<1||dia>nd){showMsg('Día inválido',true);return;}
+  const fechaStr=toYMD(y,mo,dia);
+  guardarPubHasta(fechaStr);
+}
+
+async function guardarPubHasta(fechaStr){
+  try{
+    await db.collection('master_tape_config').doc('_meta').set({pub_hasta:fechaStr},{merge:true});
+    pubHasta=fechaStr;
+    const[,mm,dd]=fechaStr.split('-');
+    const pill=document.getElementById('pubPill');
+    pill.style.display=''; pill.textContent=`Publicado hasta ${+dd}/${+mm}`;
+    renderGrilla();
+    showMsg(`Publicado hasta ${+dd}/${+mm} ✓`);
+  }catch(e){showMsg('Error: '+e.message,true);}
 }
 
 function showTab(nombre){
