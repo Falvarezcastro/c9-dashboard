@@ -154,7 +154,8 @@
   </div>
   <nav class="tab-nav">
     <button class="tab-link active" id="tabBtnGrilla"     onclick="showTab('Grilla')">GRILLA</button>
-    <button class="tab-link"        id="tabBtnSaldos"     onclick="showTab('Saldos')">SALDOS Y FERIADOS</button>
+    <button class="tab-link"        id="tabBtnSaldos"      onclick="showTab('Saldos')">SALDOS Y FERIADOS</button>
+    <button class="tab-link"        id="tabBtnRotaciones"  onclick="showTab('Rotaciones')">ROTACIONES</button>
     <button class="tab-link"        style="background:#1a1d25;color:#9aa3b2" onclick="window.location='/'">← Panel</button>
   </nav>
 </div>
@@ -227,6 +228,19 @@
 </div>
 
 
+<!-- ===== ROTACIONES ===== -->
+<div class="tab-pane" id="tabRotaciones">
+  <div style="margin:14px 28px 32px">
+    <div style="background:#151820;border:1px solid #222734;border-radius:12px;padding:16px;margin-bottom:14px">
+      <p style="font:600 13px Barlow,sans-serif;color:#9aa3b2;margin-bottom:8px">Rotación proyectada — generada automáticamente por ciclo. Los turnos cargados en la grilla tienen prioridad sobre esta proyección.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="rotLegenda"></div>
+    </div>
+    <div style="overflow-x:auto;background:#151820;border:1px solid #222734;border-radius:12px;padding:14px">
+      <table id="tablaRot" style="border-collapse:collapse;min-width:100%"></table>
+    </div>
+  </div>
+</div>
+
 <!-- ===== SALDOS ===== -->
 <div class="tab-pane" id="tabSaldos">
   <div class="sal-wrap">
@@ -276,6 +290,14 @@ const LBL={M:'06',T:'14',N:'22','12-20':'12',R:'R',FCO:'F',FCOX:'FX',FCOA:'FA',F
 const NAME={M:'06:00 a 14:00',T:'14:00 a 22:00',N:'22:00 a 06:00','12-20':'12:00 a 20:00',R:'Relevo',FCO:'Franco',FCOX:'FCO X',FCOA:'FCO A',FDO:'FDO',VAC:'Vacaciones',ENF:'Enfermedad',LI:'Licencia','-':'Sin asignar'};
 const CLS={M:'kM',T:'kT',N:'kN','12-20':'k1220',R:'kR',FCO:'kF',FCOX:'kFX',FCOA:'kFA',FDO:'kFD',VAC:'kV',ENF:'kE',LI:'kLI','-':'k-'};
 const OPTS=['M','T','N','12-20','FCO','FCOX','FCOA','FDO','VAC','ENF','LI'];
+
+const ROTACIONES=[
+  {legajo:'2749', label:'Diego · Noche',       dias:['N','N','N','N','FCO','FCO'],                                           refDate:'2025-11-04'},
+  {legajo:'1022', label:'Daniel · Noche/Tarde', dias:['N','N','T','T','FCO','FCO'],                                           refDate:'2025-11-02'},
+  {legajo:'2929', label:'Alejandro · Mañ/Tard', dias:['M','M','M','M','FCO','FCO','T','T','T','T','FCO','FCO'],              refDate:'2026-11-01'},
+  {legajo:'1378', label:'Marcelo · Mañ/T/12',   dias:['M','M','M','M','FCO','FCO','T','T','12-20','12-20','FCO','FCO'],      refDate:'2025-11-02'},
+  {legajo:'2824', label:'Federico · T/M/12',    dias:['M','M','M','M','FCO','FCO','12-20','12-20','T','T','FCO','FCO'],      refDate:'2025-10-29'},
+];
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 
@@ -325,6 +347,57 @@ function getTipo(opIdx,day0){
   const fecha=toYMD(mesActual_y,mesActual_m,day0+1);
   const id=`MASTER_TAPE_${OPS[opIdx].legajo}_${fecha}`;
   return turnosCache[id]?.tipo||'-';
+}
+
+function getRotacion(opIdx, fechaStr){
+  const rot=ROTACIONES.find(r=>r.legajo===OPS[opIdx].legajo);
+  if(!rot)return '-';
+  const ref=new Date(rot.refDate+'T00:00:00');
+  const f=new Date(fechaStr+'T00:00:00');
+  const diff=Math.round((f-ref)/86400000);
+  const ciclo=rot.dias.length;
+  const day=((diff%ciclo)+ciclo)%ciclo;
+  return rot.dias[day];
+}
+
+function renderRotaciones(){
+  const y=mesActual_y, mo=mesActual_m, nd=diasEnMes(y,mo);
+  const tbl=document.getElementById('tablaRot');
+  if(!tbl)return;
+
+  // Leyenda de ciclos
+  const leg=document.getElementById('rotLegenda');
+  if(leg){
+    leg.innerHTML=ROTACIONES.map(r=>{
+      const lc=r.dias.length;
+      const muestra=r.dias.map(t=>`<span class="k ${CLS[t]||'k-'}" style="display:inline-block;padding:1px 6px;border-radius:4px;font:600 11px Barlow,sans-serif;margin:1px">${LBL[t]||t}</span>`).join('');
+      return `<div style="background:#1b1f29;border-radius:8px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:600 13px 'Barlow Condensed',sans-serif;color:#e9ecf2;min-width:120px">${r.label}</span>${muestra}<span style="font:500 11px Barlow,sans-serif;color:#6b7486">${lc}d</span></div>`;
+    }).join('');
+  }
+
+  // Cabecera
+  let html='<thead><tr><th style="text-align:left;padding:4px 10px 4px 4px;font:600 13px \'Barlow Condensed\',sans-serif;color:#9aa3b2;white-space:nowrap">Operador</th>';
+  for(let d=1;d<=nd;d++){
+    const dow=DOW[new Date(y,mo,d).getDay()];
+    const wknd=(new Date(y,mo,d).getDay()===0||new Date(y,mo,d).getDay()===6);
+    html+=`<th style="text-align:center;padding:2px;min-width:36px"><div style="display:flex;flex-direction:column;align-items:center;font-size:9px;text-transform:uppercase;color:${wknd?'#e9ecf2':'#6b7486'};background:${wknd?'#1b1f29':'transparent'};border-radius:4px;padding:2px 1px"><span>${dow}</span><b style="font:700 13px 'Barlow Condensed',sans-serif">${d}</b></div></th>`;
+  }
+  html+='</tr></thead><tbody>';
+
+  // Filas por operador
+  OPS.forEach((op,oi)=>{
+    if(op.legajo==='RELEVO')return;
+    html+=`<tr><td style="padding:4px 10px 4px 4px;white-space:nowrap"><strong style="font:600 15px 'Barlow Condensed',sans-serif">${op.nombre}</strong><br><small style="font-size:11px;color:#6b7486">${op.leg_txt}</small></td>`;
+    for(let d=1;d<=nd;d++){
+      const fechaStr=toYMD(y,mo,d);
+      const rot=getRotacion(oi,fechaStr);
+      const cl=CLS[rot]||'k-';
+      html+=`<td style="padding:2px"><div class="k ${cl}" style="height:30px;display:flex;align-items:center;justify-content:center;font:600 11px Barlow,sans-serif;border-radius:5px">${LBL[rot]||rot}</div></td>`;
+    }
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  tbl.innerHTML=html;
 }
 
 function renderGrilla(){
@@ -569,6 +642,7 @@ function showTab(nombre){
     document.getElementById('tabBtn'+t).classList.toggle('active',t===nombre);
     document.getElementById('tab'+t).classList.toggle('active',t===nombre);
   });
+  if(nombre==='Rotaciones')renderRotaciones();
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function showMsg(txt,isErr){
