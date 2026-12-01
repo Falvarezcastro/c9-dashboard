@@ -155,7 +155,7 @@
   </div>
   <nav class="tab-nav">
     <button class="tab-link active" id="tabBtnGrilla"     onclick="showTab('Grilla')">GRILLA</button>
-    <button class="tab-link"        id="tabBtnSaldos"      onclick="showTab('Saldos')">SALDOS Y FERIADOS</button>
+    <button class="tab-link"        id="tabBtnSaldos"      onclick="showTab('Saldos')">FRANCOS Y VACACIONES</button>
     <button class="tab-link"        id="tabBtnRotaciones"  onclick="showTab('Rotaciones')">ROTACIONES</button>
     <button class="tab-link"        style="background:#1a1d25;color:#9aa3b2" onclick="window.location='/'">← Panel</button>
   </nav>
@@ -509,7 +509,8 @@ function toggleFila(oi){
 }
 function updateDeleteBar(){
   const bar=document.getElementById('deleteBar');
-  if(!deleteModeOn){bar.style.display='none';return;}
+  const grillaActiva=document.getElementById('tabGrilla')?.classList.contains('active');
+  if(!deleteModeOn||!grillaActiva){bar.style.display='none';return;}
   bar.style.display='flex';
   document.getElementById('deleteCount').textContent=`${deleteSet.size} turno${deleteSet.size!==1?'s':''}`;
   document.getElementById('btnBorrarConf').disabled=deleteSet.size===0;
