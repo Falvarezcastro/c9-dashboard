@@ -1017,6 +1017,7 @@ async function aplicarRotacion(){
 }
 
 function showTab(nombre){
+  if(nombre!=='Grilla' && deleteModeOn) cancelDeleteMode();
   ['Grilla','Rotaciones','Saldos'].forEach(t=>{
     document.getElementById('tabBtn'+t).classList.toggle('active',t===nombre);
     document.getElementById('tab'+t).classList.toggle('active',t===nombre);
