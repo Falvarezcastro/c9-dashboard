@@ -173,6 +173,7 @@
       <select id="filterArea" onchange="renderOperadores()">
         <option value="">Todas las áreas</option>
         <option value="TAPE">TAPE</option>
+        <option value="MASTER_TAPE">MASTER TAPE</option>
         <option value="CAMARAS">CAMARAS</option>
         <option value="SONIDO">SONIDO</option>
         <option value="ILUMINACION">ILUMINACIÓN</option>
@@ -526,7 +527,8 @@
     <div class="form-group"><label>Nombre y apellido</label><input type="text" id="opNombreCompleto" placeholder="Ej: Juan Pérez"></div>
     <div class="form-group"><label>Área</label>
       <select id="opArea">
-        <option value="TAPE">TAPE</option><option value="CAMARAS">CAMARAS</option>
+        <option value="TAPE">TAPE</option><option value="MASTER_TAPE">MASTER TAPE</option>
+        <option value="CAMARAS">CAMARAS</option>
         <option value="SONIDO">SONIDO</option><option value="ILUMINACION">ILUMINACIÓN</option>
         <option value="VIDEO">VIDEO</option>
         <option value="PAÑOL">PAÑOL</option><option value="EXTERIORES">EXTERIORES</option>
@@ -1415,7 +1417,7 @@ function escapeAttr(text){
 
 // ===== HELPERS =====
 function areaTag(area){
-  const cls = {'TAPE':'tag-tape','CAMARAS':'tag-camaras','SONIDO':'tag-sonido','ILUMINACION':'tag-iluminacion','VIDEO':'tag-video','PAÑOL':'tag-panol','EXTERIORES':'tag-exteriores'}[area] || '';
+  const cls = {'TAPE':'tag-tape','MASTER_TAPE':'tag-tape','CAMARAS':'tag-camaras','SONIDO':'tag-sonido','ILUMINACION':'tag-iluminacion','VIDEO':'tag-video','PAÑOL':'tag-panol','EXTERIORES':'tag-exteriores'}[area] || '';
   return `<span class="tag ${cls}">${area||'-'}</span>`;
 }
 function escapeHtml(text){
