@@ -233,7 +233,10 @@
   <div style="margin:14px 28px 32px">
     <div style="background:#151820;border:1px solid #222734;border-radius:12px;padding:16px;margin-bottom:14px">
       <p style="font:600 13px Barlow,sans-serif;color:#9aa3b2;margin-bottom:8px">Rotación proyectada — generada automáticamente por ciclo. Los turnos cargados en la grilla tienen prioridad sobre esta proyección.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px" id="rotLegenda"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <div style="flex:1;min-width:200px" id="rotLegenda"></div>
+        <button class="btn-sm btn-primary" id="btnAplicarRot" onclick="aplicarRotacion()">Aplicar rotación al mes</button>
+      </div>
     </div>
     <div style="overflow-x:auto;background:#151820;border:1px solid #222734;border-radius:12px;padding:14px">
       <table id="tablaRot" style="border-collapse:collapse;min-width:100%"></table>
@@ -635,6 +638,47 @@ async function guardarPubHasta(fechaStr){
     renderGrilla();
     showMsg(`Publicado hasta ${+dd}/${+mm} ✓`);
   }catch(e){showMsg('Error: '+e.message,true);}
+}
+
+async function aplicarRotacion(){
+  if(!currentUser){showMsg('No autenticado',true);return;}
+  const btn=document.getElementById('btnAplicarRot');
+  btn.disabled=true; btn.textContent='Aplicando…';
+  const y=mesActual_y, mo=mesActual_m, nd=diasEnMes(y,mo);
+  try{
+    const batch=db.batch();
+    let n=0;
+    for(let d=1;d<=nd;d++){
+      const fechaStr=toYMD(y,mo,d);
+      OPS.forEach((op,oi)=>{
+        if(op.legajo==='RELEVO')return;
+        const id=`MASTER_TAPE_${op.legajo}_${fechaStr}`;
+        // Solo escribe si no hay turno cargado
+        if(turnosCache[id])return;
+        const rot=getRotacion(oi,fechaStr);
+        if(rot==='-')return;
+        const ref=db.collection('turnos').doc(id);
+        batch.set(ref,{
+          area:'MASTER_TAPE', legajo:op.legajo,
+          fecha:fechaStr, tipo:rot,
+          planificado:rot, origen:'rotacion',
+          publicado:false,
+          creadoPor:currentUser.email,
+          creadoEn:firebase.firestore.FieldValue.serverTimestamp()
+        });
+        turnosCache[id]={id,area:'MASTER_TAPE',legajo:op.legajo,fecha:fechaStr,tipo:rot,planificado:rot,origen:'rotacion',publicado:false};
+        n++;
+      });
+    }
+    await batch.commit();
+    btn.disabled=false; btn.textContent='Aplicar rotación al mes';
+    showMsg(`Rotación aplicada: ${n} turnos cargados ✓`);
+    renderGrilla();
+    renderRotaciones();
+  }catch(e){
+    btn.disabled=false; btn.textContent='Aplicar rotación al mes';
+    showMsg('Error: '+e.message,true);
+  }
 }
 
 function showTab(nombre){
