@@ -230,9 +230,9 @@
 <!-- ===== ROTACIONES ===== -->
 <div class="tab-pane" id="tabRotaciones">
   <div class="rot-wrap">
-    <h3 style="font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:16px">Ciclo de rotación (6 días · 2 ciclos)</h3>
+    <h3 style="font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:16px">Ciclo de rotación · por operador</h3>
     <table class="rot-tbl" id="tablaRot"></table>
-    <p style="font-size:12px;color:#8d96a6;margin-top:14px">M=06–14 · T=14–22 · N=22–06 · FCO=Franco. Ciclo de 6 días se repite. P5 incluye turno 12–20.</p>
+    <p style="font-size:12px;color:#8d96a6;margin-top:14px">M=06–14 · T=14–22 · N=22–06 · 12=12–20 · F=Franco. Diego y Daniel: ciclo 6 días. Alejandro, Marcelo, Federico: ciclo 12 días. La columna <strong style="color:#7eb3ff">HOY</strong> muestra el turno calculado para hoy.</p>
   </div>
 </div>
 
@@ -285,12 +285,15 @@ const LBL={M:'06',T:'14',N:'22','12-20':'12',R:'R',FCO:'F',FCOX:'FX',FCOA:'FA',F
 const NAME={M:'06:00 a 14:00',T:'14:00 a 22:00',N:'22:00 a 06:00','12-20':'12:00 a 20:00',R:'Relevo',FCO:'Franco',FCOX:'FCO X',FCOA:'FCO A',FDO:'FDO',VAC:'Vacaciones',ENF:'Enfermedad',LI:'Licencia','-':'Sin asignar'};
 const CLS={M:'kM',T:'kT',N:'kN','12-20':'k1220',R:'kR',FCO:'kF',FCOX:'kFX',FCOA:'kFA',FDO:'kFD',VAC:'kV',ENF:'kE',LI:'kLI','-':'k-'};
 const OPTS=['M','T','N','12-20','FCO','FCOX','FCOA','FDO','VAC','ENF','LI'];
+// Ciclos reales derivados del Excel OK MASTER TAPE 2025 (Nov 2025)
+// Diego/Daniel: ciclo 6 días. Alejandro/Marcelo/Federico: ciclo 12 días.
+// refDate = fecha conocida correspondiente al día 0 del ciclo
 const ROTACIONES=[
-  {pos:1,label:'P1 · Noche',   dias:['N','N','N','N','FCO','FCO']},
-  {pos:2,label:'P2 · Mañana',  dias:['FCO','FCO','M','M','M','M']},
-  {pos:3,label:'P3 · Tarde',   dias:['T','T','FCO','FCO','T','T']},
-  {pos:4,label:'P4 · Mixto',   dias:['FCO','FCO','T','T','N','N']},
-  {pos:5,label:'P5 · 12-20/R', dias:['M','M','12-20','12-20','FCO','FCO']},
+  {legajo:'2749',label:'Diego · Noche',       dias:['N','N','N','N','FCO','FCO'],                                            refDate:'2025-11-10'},
+  {legajo:'1022',label:'Daniel · Noche/Tarde',dias:['N','N','T','T','FCO','FCO'],                                            refDate:'2025-11-02'},
+  {legajo:'2929',label:'Alejandro · Tarde/Mañ',dias:['T','T','T','T','FCO','FCO','M','M','M','M','FCO','FCO'],              refDate:'2025-11-01'},
+  {legajo:'1378',label:'Marcelo · Mañ/T/12',  dias:['M','M','M','M','FCO','FCO','T','T','12-20','12-20','FCO','FCO'],       refDate:'2025-11-02'},
+  {legajo:'2824',label:'Federico · Mañ/12/T', dias:['M','M','M','M','FCO','FCO','12-20','12-20','T','T','FCO','FCO'],       refDate:'2025-10-29'},
 ];
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
@@ -335,12 +338,23 @@ async function cargarMes(){
   renderGrilla();
 }
 
+function getRotacion(opIdx,fechaStr){
+  const rot=ROTACIONES.find(r=>r.legajo===OPS[opIdx].legajo);
+  if(!rot||!rot.refDate)return '-';
+  const ref=new Date(rot.refDate+'T00:00:00');
+  const f=new Date(fechaStr+'T00:00:00');
+  const diff=Math.round((f-ref)/86400000);
+  const ciclo=rot.dias.length;
+  const day=((diff%ciclo)+ciclo)%ciclo;
+  return rot.dias[day];
+}
+
 function getTipo(opIdx,day0){
   const key=opIdx+'_'+day0;
   if(edits[key])return edits[key];
   const fecha=toYMD(mesActual_y,mesActual_m,day0+1);
   const id=`MASTER_TAPE_${OPS[opIdx].legajo}_${fecha}`;
-  return turnosCache[id]?.tipo||'-';
+  return turnosCache[id]?.tipo||getRotacion(opIdx,fecha);
 }
 
 function renderGrilla(){
@@ -421,8 +435,8 @@ function selectCell(opIdx,day0){
   document.getElementById('selNombre').textContent=op.nombre;
   const dw=new Date(y,mo,d-1).getDay();
   document.getElementById('selFecha').textContent=`${DOW[dw]} ${d} de ${MESES[mo].toLowerCase()}`;
-  const plan=turno?.planificado||null;
-  if(plan){document.getElementById('selPlanBox').style.display='';document.getElementById('selPlan').textContent=NAME[plan]||plan;}
+  const plan=turno?.planificado||getRotacion(opIdx,fecha);
+  if(plan&&plan!=='-'){document.getElementById('selPlanBox').style.display='';document.getElementById('selPlan').textContent=NAME[plan]||plan;}
   else document.getElementById('selPlanBox').style.display='none';
   // Cargar nota
   document.getElementById('notaInput').value=edits[opIdx+'_'+day0]?'':(turno?.nota||'');
@@ -521,17 +535,36 @@ function irHoy(){
 }
 
 function renderRotaciones(){
-  const COLS=12;
+  const hoy=new Date();
+  const hoyStr=toYMD(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
   const h_rows=ROTACIONES.map(r=>{
+    const ciclo=r.dias.length;
+    let todayIdx=-1;
+    if(r.refDate){
+      const ref=new Date(r.refDate+'T00:00:00');
+      const hoyD=new Date(hoyStr+'T00:00:00');
+      const diff=Math.round((hoyD-ref)/86400000);
+      todayIdx=((diff%ciclo)+ciclo)%ciclo;
+    }
     let td=`<td>${esc(r.label)}</td>`;
-    for(let d=0;d<COLS;d++){
-      const t=r.dias[d%6], cl=CLS[t]||'k-';
-      td+=`<td><span class="rd ${cl}">${LBL[t]||t}</span></td>`;
+    for(let d=0;d<ciclo;d++){
+      const t=r.dias[d], cl=CLS[t]||'k-';
+      const isHoy=d===todayIdx;
+      const st=isHoy?' style="outline:2px solid #7eb3ff;outline-offset:1px"':'';
+      td+=`<td><span class="rd ${cl}"${st}>${LBL[t]||t}</span>${isHoy?'<br><span style="font-size:9px;color:#7eb3ff">hoy</span>':''}</td>`;
+    }
+    if(todayIdx>=0){
+      const t=r.dias[todayIdx], cl=CLS[t]||'k-';
+      td+=`<td><span class="rd ${cl}" style="outline:2px solid #7eb3ff;outline-offset:1px">${LBL[t]||t}</span></td>`;
+    }else{
+      td+=`<td>—</td>`;
     }
     return`<tr>${td}</tr>`;
   }).join('');
-  let th='<th>Posición</th>';
-  for(let d=1;d<=COLS;d++)th+=`<th>D${d}</th>`;
+  let th='<th>Operador</th>';
+  const maxCiclo=Math.max(...ROTACIONES.map(r=>r.dias.length));
+  for(let d=1;d<=maxCiclo;d++)th+=`<th>D${d}</th>`;
+  th+=`<th style="color:#7eb3ff">HOY</th>`;
   document.getElementById('tablaRot').innerHTML=`<thead><tr>${th}</tr></thead><tbody>${h_rows}</tbody>`;
 }
 
