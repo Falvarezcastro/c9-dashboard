@@ -552,7 +552,7 @@ function renderSaldos(cfg){
       <td>${s.fco_pendientes??'—'}</td></tr>`;
   });
   document.getElementById('saldosBody').innerHTML=h||'<tr><td colspan="6" style="color:#8d96a6">Sin datos — corré el script de migración.</td></tr>';
-  const fer=cfg['_feriados_2025']||{};
+  const fer=cfg['_feriados_all']||{};
   if(Object.keys(fer).length){
     let f='';
     Object.entries(fer).sort(([a],[b])=>a.localeCompare(b)).forEach(([fecha,info])=>{
