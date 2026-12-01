@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Master Tape · Grilla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0e1014;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:100vh}
+    a{color:#ff5a6e;text-decoration:none}
+    /* ---- turno buttons ---- */
+    .k{border:0;border-radius:6px;height:34px;min-width:0;padding:0;
+      font:600 12px Barlow,sans-serif;cursor:pointer;transition:.1s;width:100%}
+    .kM {background:#f2b84b;color:#1d1400}
+    .kT {background:#5aa9ff;color:#001a33}
+    .kN {background:#8b7cf6;color:#0d0826}
+    .k1220{background:#3ccfbe;color:#00201c}
+    .kR {background:#3ccfbe;color:#00201c}
+    .kF {background:#232733;color:#a3acbb}
+    .kFCO{background:#232733;color:#a3acbb}
+    .kFX,.kFCOX{background:#2c3140;color:#dbe2ee;box-shadow:inset 0 0 0 1px #6b7486}
+    .kFA,.kFCOA{background:#2c3140;color:#dbe2ee;box-shadow:inset 0 0 0 1px #6b7486}
+    .kV,.kVAC{background:#3fbf6f;color:#04210f}
+    .kE,.kENF{background:#ff8a3d;color:#2a1000}
+    .kFD,.kFDO{background:#e8193a;color:#fff}
+    .kLI {background:#c850a0;color:#fff}
+    .k-  {background:transparent;color:#4b5263;box-shadow:inset 0 0 0 1px #262b36}
+    .sel {outline:2px solid #fff;outline-offset:2px}
+    .unpub{opacity:.45}
+    .chg {box-shadow:inset 0 -3px 0 #ffffff}
+    /* header */
+    .topbar{padding:20px 28px 0;display:flex;flex-wrap:wrap;align-items:center;
+      gap:14px;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:40px;height:40px;border-radius:8px;background:#c8102e;
+      display:flex;align-items:center;justify-content:center;
+      font:700 20px 'Barlow Condensed',sans-serif;color:#fff;flex-shrink:0}
+    .brand-info{display:flex;flex-direction:column}
+    .brand-sup{font:500 12px Barlow,sans-serif;color:#9aa3b2;letter-spacing:.08em;text-transform:uppercase}
+    .brand-title{font:700 28px 'Barlow Condensed',sans-serif;letter-spacing:.02em}
+    .tab-nav{display:flex;flex-wrap:wrap;gap:6px}
+    .tab-link{padding:9px 15px;border-radius:8px;background:#1a1d25;color:#d3d8e1;
+      font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.04em;cursor:pointer;border:0;transition:.12s}
+    .tab-link.active{background:#e8193a;color:#fff}
+    .tab-link:hover:not(.active){background:#222633;color:#fff}
+    /* month bar */
+    .month-bar{margin:16px 28px 0;background:#151820;border:1px solid #222734;
+      border-radius:12px;padding:12px 16px;
+      display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+    .month-nav{display:flex;align-items:center;gap:10px}
+    .month-btn{width:36px;height:36px;border-radius:8px;border:1px solid #2a3040;
+      background:#1b1f29;color:#e9ecf2;cursor:pointer;font-size:18px;
+      display:flex;align-items:center;justify-content:center}
+    .month-label{font:700 22px 'Barlow Condensed',sans-serif;min-width:200px;
+      text-align:center;text-transform:uppercase;letter-spacing:.04em}
+    .month-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    .pub-pill{padding:7px 12px;border-radius:999px;background:#2a1218;
+      color:#ff8592;font:600 13px Barlow,sans-serif}
+    .btn-sm{height:38px;padding:0 14px;border-radius:8px;border:1px solid #2a3040;
+      background:#1b1f29;color:#e9ecf2;font:600 14px Barlow,sans-serif;cursor:pointer;transition:.12s}
+    .btn-sm:hover{border-color:#4a5260;background:#222633}
+    .btn-primary{background:#e8193a;border-color:#e8193a;color:#fff}
+    .btn-primary:hover{background:#c8102e;border-color:#c8102e}
+    /* layout */
+    .content{margin:14px 28px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+    .grid-panel{flex:999 1 680px;min-width:0;display:flex;flex-direction:column;gap:14px}
+    .grid-wrap{overflow-x:auto;background:#151820;border:1px solid #222734;border-radius:12px;padding:14px}
+    .grid-inner{display:flex;flex-direction:column;gap:6px}
+    /* grilla */
+    .g-row{display:grid;gap:4px;align-items:center}
+    .g-name{display:flex;flex-direction:column;line-height:1.1;padding-right:8px}
+    .g-name strong{font:600 16px 'Barlow Condensed',sans-serif}
+    .g-name small{font-size:11px;color:#8d96a6}
+    /* header días */
+    .day-hdr{display:flex;flex-direction:column;align-items:center;gap:1px;
+      padding:4px 0;border-radius:6px;font-size:10px;text-transform:uppercase}
+    .day-hdr b{font:700 14px 'Barlow Condensed',sans-serif}
+    .day-wknd{background:#1b1f29;color:#e9ecf2}
+    .day-fer{background:#3a1019;color:#ff8592}
+    .day-pub-mark{box-shadow:inset 0 -3px 0 #e8193a}
+    /* cobertura */
+    .cov-cell{height:26px;border-radius:6px;display:flex;align-items:center;
+      justify-content:center;font:700 11px Barlow,sans-serif}
+    .cov-ok{background:#12301f;color:#5fe08f}
+    .cov-err{background:#e8193a;color:#fff}
+    /* leyenda */
+    .leyenda{display:flex;flex-wrap:wrap;gap:12px 18px;font-size:13px;color:#b7bfcc;align-items:center}
+    .leg-item{display:inline-flex;gap:6px;align-items:center}
+    .leg-badge{display:inline-flex;width:26px;height:20px;align-items:center;
+      justify-content:center;border-radius:4px;font:600 11px Barlow,sans-serif}
+    /* panel lateral */
+    .side-panel{flex:1 1 300px;min-width:280px;max-width:380px;
+      background:#151820;border:1px solid #222734;border-radius:12px;
+      padding:18px;display:flex;flex-direction:column;gap:16px;position:sticky;top:16px}
+    .side-oper{display:flex;flex-direction:column;gap:2px}
+    .side-oper .s-name{font:700 24px 'Barlow Condensed',sans-serif}
+    .side-oper .s-date{font-size:15px;color:#c4cad5}
+    .side-plan{display:flex;flex-direction:column;gap:4px;background:#1b1f29;
+      border-radius:8px;padding:10px 12px;font-size:14px}
+    .side-plan span:first-child{color:#8d96a6}
+    .side-plan strong{font-weight:600}
+    .side-label{font:600 13px Barlow,sans-serif;color:#b7bfcc}
+    .opts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .opts-grid .k{height:40px;font-size:13px}
+    .side-nota label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b7bfcc}
+    .side-nota input{height:38px;border-radius:8px;border:1px solid #2a3040;
+      background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif;width:100%}
+    .side-nota input:focus{outline:0;border-color:#e8193a}
+    .side-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .side-stat{border-top:1px solid #262b36;padding-top:14px;display:flex;flex-direction:column;gap:8px}
+    .side-stat .s-lbl{font:600 13px Barlow,sans-serif;color:#b7bfcc}
+    .side-stat span{font-size:14px;color:#c4cad5}
+    /* tabs panes */
+    .tab-pane{display:none}
+    .tab-pane.active{display:block}
+    /* rotaciones */
+    .rot-wrap{margin:14px 28px 32px;background:#151820;border:1px solid #222734;
+      border-radius:12px;padding:20px;overflow-x:auto}
+    .rot-tbl{border-collapse:collapse;white-space:nowrap}
+    .rot-tbl th,.rot-tbl td{padding:7px 10px;border:1px solid #222734;font-size:12px;text-align:center}
+    .rot-tbl th{background:#1b1f29;font:600 11px 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#9aa3b2}
+    .rot-tbl td:first-child{font:600 14px 'Barlow Condensed',sans-serif;text-align:left;white-space:nowrap;color:#e9ecf2}
+    .rd{display:inline-flex;width:34px;height:26px;align-items:center;justify-content:center;border-radius:5px;font:700 11px Barlow,sans-serif}
+    /* saldos */
+    .sal-wrap{margin:14px 28px 32px;display:flex;flex-direction:column;gap:16px}
+    .sal-panel{background:#151820;border:1px solid #222734;border-radius:12px;padding:20px}
+    .sal-panel h3{font:700 20px 'Barlow Condensed',sans-serif;margin-bottom:14px;text-transform:uppercase;color:#e9ecf2}
+    .sal-tbl{width:100%;border-collapse:collapse}
+    .sal-tbl th,.sal-tbl td{padding:9px 12px;border-bottom:1px solid #1e2230;font-size:13px;text-align:left}
+    .sal-tbl th{font:600 11px 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#8d96a6;letter-spacing:.05em}
+    .sal-tbl tr:last-child td{border-bottom:0}
+    /* msg */
+    .msg-bar{margin:0 28px;padding:9px 14px;border-radius:9px;font-weight:700;font-size:13px;display:none}
+    .msg-bar.ok{display:block;background:#12301f;color:#5fe08f}
+    .msg-bar.err{display:block;background:#3a1019;color:#ff8592}
+    @media(max-width:700px){
+      .topbar,.month-bar,.content,.rot-wrap,.sal-wrap,.msg-bar{margin-left:14px;margin-right:14px}
+      .content{flex-direction:column}
+      .side-panel{max-width:none;position:static}
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">9</div>
+    <div class="brand-info">
+      <span class="brand-sup">Operaciones · Área</span>
+      <span class="brand-title">MASTER TAPE</span>
+    </div>
+  </div>
+  <nav class="tab-nav">
+    <button class="tab-link active" id="tabBtnGrilla"     onclick="showTab('Grilla')">GRILLA</button>
+    <button class="tab-link"        id="tabBtnRotaciones" onclick="showTab('Rotaciones')">ROTACIONES</button>
+    <button class="tab-link"        id="tabBtnSaldos"     onclick="showTab('Saldos')">SALDOS Y FERIADOS</button>
+    <button class="tab-link"        style="background:#1a1d25;color:#9aa3b2" onclick="window.location='/'">← Panel</button>
+  </nav>
+</div>
+
+<div class="msg-bar" id="msgBar"></div>
+
+<!-- ===== GRILLA ===== -->
+<div class="tab-pane active" id="tabGrilla">
+  <div class="month-bar">
+    <div class="month-nav">
+      <button class="month-btn" onclick="navMes(-1)">‹</button>
+      <span class="month-label" id="mesLabel">…</span>
+      <button class="month-btn" onclick="navMes(1)">›</button>
+    </div>
+    <div class="month-actions">
+      <span class="pub-pill" id="pubPill" style="display:none"></span>
+      <button class="btn-sm" onclick="irHoy()">Hoy</button>
+      <button class="btn-sm" onclick="cargarMes()">↺ Recargar</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="grid-panel">
+      <div class="grid-wrap">
+        <div class="grid-inner" id="gridInner">
+          <p style="color:#9aa3b2;padding:16px">Cargando…</p>
+        </div>
+      </div>
+      <div class="leyenda">
+        <span class="leg-item"><span class="leg-badge kM">06</span>06–14</span>
+        <span class="leg-item"><span class="leg-badge kT">14</span>14–22</span>
+        <span class="leg-item"><span class="leg-badge kN">22</span>22–06</span>
+        <span class="leg-item"><span class="leg-badge k1220">12</span>12–20</span>
+        <span class="leg-item"><span class="leg-badge kF">F</span>Franco</span>
+        <span class="leg-item"><span class="leg-badge kFX">FX</span>FCO X</span>
+        <span class="leg-item"><span class="leg-badge kV">V</span>Vac.</span>
+        <span class="leg-item"><span class="leg-badge kE">E</span>Enf.</span>
+        <span class="leg-item"><span class="leg-badge kFD">FD</span>FDO</span>
+        <span style="color:#8d96a6">Subrayado blanco = cambio manual · Atenuado = sin publicar</span>
+      </div>
+    </div>
+    <aside class="side-panel">
+      <div class="side-oper">
+        <span class="brand-sup">Editar día</span>
+        <span class="s-name" id="selNombre">—</span>
+        <span class="s-date" id="selFecha">Seleccioná una celda</span>
+      </div>
+      <div class="side-plan" id="selPlanBox" style="display:none">
+        <span>La rotación planificó</span>
+        <strong id="selPlan"></strong>
+      </div>
+      <div>
+        <div class="side-label" style="margin-bottom:8px">Cambiar a</div>
+        <div class="opts-grid" id="optsGrid"></div>
+      </div>
+      <div class="side-nota">
+        <label>Nota<input type="text" id="notaInput" placeholder="Ej.: cubre a Diego por ENF"/></label>
+      </div>
+      <div class="side-actions">
+        <button class="btn-sm" style="flex:1" id="btnReset" onclick="resetTurno()" disabled>Volver a rotación</button>
+        <button class="btn-sm btn-primary" id="btnGuardar" onclick="guardarTurno()" disabled>Guardar</button>
+      </div>
+      <div class="side-stat">
+        <span class="s-lbl">Estado del mes</span>
+        <span id="covText" style="color:#8d96a6">—</span>
+        <span id="nChanges" style="color:#c4cad5"></span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ===== ROTACIONES ===== -->
+<div class="tab-pane" id="tabRotaciones">
+  <div class="rot-wrap">
+    <h3 style="font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:16px">Ciclo de rotación (6 días · 2 ciclos)</h3>
+    <table class="rot-tbl" id="tablaRot"></table>
+    <p style="font-size:12px;color:#8d96a6;margin-top:14px">M=06–14 · T=14–22 · N=22–06 · FCO=Franco. Ciclo de 6 días se repite. P5 incluye turno 12–20.</p>
+  </div>
+</div>
+
+<!-- ===== SALDOS ===== -->
+<div class="tab-pane" id="tabSaldos">
+  <div class="sal-wrap">
+    <div class="sal-panel">
+      <h3>Saldos de vacaciones</h3>
+      <table class="sal-tbl">
+        <thead><tr><th>Operador</th><th>Días 2025</th><th>Días 2026</th><th>Tomadas</th><th>Restan</th><th>FCO pendientes</th></tr></thead>
+        <tbody id="saldosBody"><tr><td colspan="6" style="color:#8d96a6">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="sal-panel">
+      <h3>Feriados trabajados 2025</h3>
+      <table class="sal-tbl">
+        <thead><tr><th>Fecha</th><th>Operadores</th><th>Notas</th></tr></thead>
+        <tbody id="feriadosBody"><tr><td colspan="3" style="color:#8d96a6">Cargando…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="c9-rrhh.js"></script>
+<script src="c9-feriado-banner.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain:"operaciones-746b5.firebaseapp.com",
+  projectId:"operaciones-746b5",
+  storageBucket:"operaciones-746b5.firebasestorage.app",
+  messagingSenderId:"259817619945",
+  appId:"1:259817619945:web:3fb7d890e4a491e6774b78"
+});
+const db=firebase.firestore(), auth=firebase.auth();
+const AREA='MASTER_TAPE';
+
+const OPS=[
+  {legajo:'2749',   nombre:'Diego',     leg_txt:'Leg. 2749'},
+  {legajo:'1022',   nombre:'Daniel',    leg_txt:'Leg. 1022'},
+  {legajo:'2929',   nombre:'Alejandro', leg_txt:'Leg. 2929'},
+  {legajo:'1378',   nombre:'Marcelo',   leg_txt:'Leg. 1378'},
+  {legajo:'2824',   nombre:'Federico',  leg_txt:'Leg. 2824'},
+  {legajo:'RELEVO', nombre:'Relevo',    leg_txt:'Puesto'},
+];
+const LBL={M:'06',T:'14',N:'22','12-20':'12',R:'R',FCO:'F',FCOX:'FX',FCOA:'FA',FDO:'FD',VAC:'V',ENF:'E',LI:'LI','-':'·'};
+const NAME={M:'06:00 a 14:00',T:'14:00 a 22:00',N:'22:00 a 06:00','12-20':'12:00 a 20:00',R:'Relevo',FCO:'Franco',FCOX:'FCO X',FCOA:'FCO A',FDO:'FDO',VAC:'Vacaciones',ENF:'Enfermedad',LI:'Licencia','-':'Sin asignar'};
+const CLS={M:'kM',T:'kT',N:'kN','12-20':'k1220',R:'kR',FCO:'kF',FCOX:'kFX',FCOA:'kFA',FDO:'kFD',VAC:'kV',ENF:'kE',LI:'kLI','-':'k-'};
+const OPTS=['M','T','N','12-20','FCO','FCOX','FCOA','FDO','VAC','ENF','LI'];
+const ROTACIONES=[
+  {pos:1,label:'P1 · Noche',   dias:['N','N','N','N','FCO','FCO']},
+  {pos:2,label:'P2 · Mañana',  dias:['FCO','FCO','M','M','M','M']},
+  {pos:3,label:'P3 · Tarde',   dias:['T','T','FCO','FCO','T','T']},
+  {pos:4,label:'P4 · Mixto',   dias:['FCO','FCO','T','T','N','N']},
+  {pos:5,label:'P5 · 12-20/R', dias:['M','M','12-20','12-20','FCO','FCO']},
+];
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+
+let currentUser=null, _authChecked=false;
+let mesActual=new Date(), mesActual_y=mesActual.getFullYear(), mesActual_m=mesActual.getMonth();
+let turnosCache={}, pubHasta=null;
+let selState=null; // {opIdx, day0} day0=0-indexed
+let edits={}; // key="opIdx_day0" → tipo
+
+auth.onAuthStateChanged(u=>{
+  if(_authChecked)return; _authChecked=true;
+  if(u){currentUser=u;inicializar();}
+  else setTimeout(()=>{if(!currentUser)window.location.replace('/');},1200);
+});
+
+async function inicializar(){
+  renderRotaciones();
+  await cargarMes();
+  await cargarSaldos();
+}
+
+function diasEnMes(y,m){return new Date(y,m+1,0).getDate();}
+function primerDow(y,m){return new Date(y,m,1).getDay();}
+function toYMD(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function formatDow(y,m,d){return DOW[new Date(y,m,d-1).getDay()];}
+
+async function cargarMes(){
+  const y=mesActual_y, mo=mesActual_m;
+  document.getElementById('mesLabel').textContent=`${MESES[mo]} ${y}`;
+  document.getElementById('gridInner').innerHTML='<p style="color:#9aa3b2;padding:16px">Cargando…</p>';
+  const nd=diasEnMes(y,mo);
+  const ids=[];
+  for(let d=1;d<=nd;d++) OPS.forEach(op=>ids.push(`MASTER_TAPE_${op.legajo}_${toYMD(y,mo,d)}`));
+  try{
+    turnosCache={};
+    const snaps=await Promise.all(ids.map(id=>db.collection('turnos').doc(id).get()));
+    snaps.forEach(s=>{if(s.exists)turnosCache[s.id]={id:s.id,...s.data()};});
+    // pub hasta
+    try{const cfg=await db.collection('master_tape_config').doc('_meta').get();pubHasta=cfg.exists?cfg.data().pub_hasta||null:null;}catch(e){}
+  }catch(e){showMsg('Error cargando: '+e.message,true);}
+  renderGrilla();
+}
+
+function getTipo(opIdx,day0){
+  const key=opIdx+'_'+day0;
+  if(edits[key])return edits[key];
+  const fecha=toYMD(mesActual_y,mesActual_m,day0+1);
+  const id=`MASTER_TAPE_${OPS[opIdx].legajo}_${fecha}`;
+  return turnosCache[id]?.tipo||'-';
+}
+
+function renderGrilla(){
+  const y=mesActual_y, mo=mesActual_m, nd=diasEnMes(y,mo);
+  const hoy=new Date(), hoyStr=toYMD(hoy.getFullYear(),hoy.getMonth(),hoy.getDate().toString().replace(/^(\d)$/,'0$1')||(hoy.getDate()));
+  // pub hasta como día número
+  let pubDia=nd;
+  if(pubHasta){const pp=pubHasta.split('-');if(+pp[0]===y&&+pp[1]===mo+1)pubDia=+pp[2];}
+  // Update pill
+  if(pubHasta){const el=document.getElementById('pubPill');el.style.display='';el.textContent=`Publicado hasta ${pubDia}/${mo+1}`;}
+
+  // Grid template: nombre + nd días
+  const cols=`150px repeat(${nd},minmax(0,1fr))`;
+
+  let html='';
+
+  // Fila header días
+  html+=`<div class="g-row" style="grid-template-columns:${cols}">`;
+  html+='<span style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.06em">Operador</span>';
+  for(let d=1;d<=nd;d++){
+    const dw=new Date(y,mo,d).getDay();
+    const fStr=toYMD(y,mo,d), esHoy=fStr===hoyStr;
+    const we=dw===0||dw===6;
+    // feriados (simplificado — puede expandirse)
+    let cls='day-hdr'+(we?' day-wknd':'')+(d===pubDia?' day-pub-mark':'');
+    let st=esHoy?';background:#1e2a4a;color:#7eb3ff':'';
+    html+=`<div class="${cls}" style="${st}"><span>${DOW[dw]}</span><b>${d}</b></div>`;
+  }
+  html+='</div>';
+
+  // Filas operadores
+  OPS.forEach((op,oi)=>{
+    html+=`<div class="g-row" style="grid-template-columns:${cols}">`;
+    html+=`<div class="g-name"><strong>${esc(op.nombre)}</strong><small>${esc(op.leg_txt)}</small></div>`;
+    for(let d=1;d<=nd;d++){
+      const day0=d-1, key=oi+'_'+day0;
+      const fecha=toYMD(y,mo,d);
+      const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+      const turno=turnosCache[id], editado=!!edits[key];
+      const tipo=getTipo(oi,day0), cl=CLS[tipo]||'k-';
+      const sel=(selState&&selState.opIdx===oi&&selState.day0===day0)?' sel':'';
+      const cambio=(turno&&turno.origen==='manual')||editado?' chg':'';
+      const noPubl=d>pubDia?' unpub':'';
+      html+=`<button class="k ${cl}${sel}${cambio}${noPubl}" onclick="selectCell(${oi},${day0})" title="${esc(op.nombre)} ${d}/${mo+1}: ${esc(NAME[tipo]||tipo)}">${LBL[tipo]||tipo}</button>`;
+    }
+    html+='</div>';
+  });
+
+  // Fila cobertura
+  html+=`<div class="g-row" style="grid-template-columns:${cols};border-top:1px solid #262b36;padding-top:8px;margin-top:4px">`;
+  html+='<span style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.06em">Cobertura</span>';
+  let badDays=0;
+  for(let d=1;d<=nd;d++){
+    const day0=d-1;
+    const tipos=OPS.map((_,oi)=>getTipo(oi,day0));
+    const ok=['M','T','N'].every(t=>tipos.includes(t));
+    if(!ok)badDays++;
+    const miss=ok?'✓':['M','T','N'].filter(t=>!tipos.includes(t)).map(t=>LBL[t]).join(' ');
+    html+=`<div class="cov-cell ${ok?'cov-ok':'cov-err'}">${miss}</div>`;
+  }
+  html+='</div>';
+
+  document.getElementById('gridInner').innerHTML=html;
+
+  // Estado
+  const nCh=Object.keys(edits).length;
+  document.getElementById('covText').style.color=badDays?'#ff8592':'#5fe08f';
+  document.getElementById('covText').textContent=badDays?`${badDays} día(s) sin cobertura completa`:`Los ${nd} días tienen 06, 14 y 22 cubiertos`;
+  document.getElementById('nChanges').textContent=`Cambios pendientes: ${nCh}`;
+}
+
+function selectCell(opIdx,day0){
+  selState={opIdx,day0};
+  const op=OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
+  const fecha=toYMD(y,mo,d);
+  const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+  const turno=turnosCache[id];
+  document.getElementById('selNombre').textContent=op.nombre;
+  const dw=new Date(y,mo,d-1).getDay();
+  document.getElementById('selFecha').textContent=`${DOW[dw]} ${d} de ${MESES[mo].toLowerCase()}`;
+  const plan=turno?.planificado||null;
+  if(plan){document.getElementById('selPlanBox').style.display='';document.getElementById('selPlan').textContent=NAME[plan]||plan;}
+  else document.getElementById('selPlanBox').style.display='none';
+  // Cargar nota
+  document.getElementById('notaInput').value=edits[opIdx+'_'+day0]?'':(turno?.nota||'');
+  renderOpts(getTipo(opIdx,day0));
+  document.getElementById('btnGuardar').disabled=false;
+  document.getElementById('btnReset').disabled=!(turno?.tipo);
+  renderGrilla();
+}
+
+function renderOpts(curTipo){
+  let html='';
+  OPTS.forEach(t=>{
+    const sel=t===curTipo?' sel':'', cl=CLS[t]||'k-';
+    const short=NAME[t].replace(':00 a ','-').replace(':00','');
+    html+=`<button class="k ${cl}${sel}" onclick="pickTipo('${t}')" style="height:40px;font-size:13px">${LBL[t]}</button>`;
+  });
+  document.getElementById('optsGrid').innerHTML=html;
+}
+
+function pickTipo(tipo){
+  if(!selState)return;
+  const{opIdx,day0}=selState;
+  edits[opIdx+'_'+day0]=tipo;
+  renderOpts(tipo);
+  renderGrilla();
+}
+
+async function guardarTurno(){
+  if(!selState)return;
+  const{opIdx,day0}=selState;
+  const op=OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
+  const fecha=toYMD(y,mo,d);
+  const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+  const tipo=getTipo(opIdx,day0);
+  const nota=document.getElementById('notaInput').value.trim();
+  const ex=turnosCache[id];
+  const HORAS={M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],'12-20':['12:00','20:00']};
+  const [hi,hf]=HORAS[tipo]||['',''];
+  const data={
+    fecha,area:AREA,legajo:op.legajo,operador:op.legajo,nombre:op.nombre.toUpperCase(),
+    tipo,origen:'manual',hora_ini:hi,hora_fin:hf,ini:hi,fin:hf,nota,
+    ...(ex?.planificado?{planificado:ex.planificado}:{planificado:tipo}),
+    updated_at:firebase.firestore.FieldValue.serverTimestamp(),
+    updated_by:currentUser?.email||'',
+    ...(!ex?{created_at:firebase.firestore.FieldValue.serverTimestamp(),created_by:currentUser?.email||''}:{}),
+  };
+  try{
+    await db.collection('turnos').doc(id).set(data,{merge:true});
+    turnosCache[id]={id,...data};
+    delete edits[opIdx+'_'+day0];
+    renderGrilla();
+    showMsg('Guardado ✓');
+  }catch(e){showMsg('Error: '+e.message,true);}
+}
+
+async function resetTurno(){
+  if(!selState)return;
+  const{opIdx,day0}=selState;
+  const op=OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
+  const fecha=toYMD(y,mo,d);
+  const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+  const ex=turnosCache[id];
+  if(!ex)return;
+  const plan=ex.planificado||ex.tipo;
+  if(!plan)return;
+  if(!confirm(`¿Volver a rotación (${plan}) para ${op.nombre} el ${d}/${mo+1}?`))return;
+  try{
+    await db.collection('turnos').doc(id).update({
+      tipo:plan,origen:'rotacion',
+      updated_at:firebase.firestore.FieldValue.serverTimestamp(),
+      updated_by:currentUser?.email||''
+    });
+    turnosCache[id]={...turnosCache[id],tipo:plan,origen:'rotacion'};
+    delete edits[opIdx+'_'+day0];
+    renderGrilla();
+    showMsg('Revertido a rotación ✓');
+  }catch(e){showMsg('Error: '+e.message,true);}
+}
+
+function navMes(dir){
+  mesActual_m+=dir;
+  if(mesActual_m<0){mesActual_m=11;mesActual_y--;}
+  else if(mesActual_m>11){mesActual_m=0;mesActual_y++;}
+  edits={}; selState=null;
+  document.getElementById('selNombre').textContent='—';
+  document.getElementById('selFecha').textContent='Seleccioná una celda';
+  document.getElementById('selPlanBox').style.display='none';
+  document.getElementById('btnGuardar').disabled=true;
+  document.getElementById('btnReset').disabled=true;
+  cargarMes();
+}
+function irHoy(){
+  const h=new Date();
+  mesActual_y=h.getFullYear(); mesActual_m=h.getMonth();
+  edits={}; selState=null; cargarMes();
+}
+
+function renderRotaciones(){
+  const COLS=12;
+  const h_rows=ROTACIONES.map(r=>{
+    let td=`<td>${esc(r.label)}</td>`;
+    for(let d=0;d<COLS;d++){
+      const t=r.dias[d%6], cl=CLS[t]||'k-';
+      td+=`<td><span class="rd ${cl}">${LBL[t]||t}</span></td>`;
+    }
+    return`<tr>${td}</tr>`;
+  }).join('');
+  let th='<th>Posición</th>';
+  for(let d=1;d<=COLS;d++)th+=`<th>D${d}</th>`;
+  document.getElementById('tablaRot').innerHTML=`<thead><tr>${th}</tr></thead><tbody>${h_rows}</tbody>`;
+}
+
+async function cargarSaldos(){
+  try{
+    const snap=await db.collection('master_tape_config').get();
+    const cfg={};snap.docs.forEach(d=>{cfg[d.id]=d.data();});
+    renderSaldos(cfg);
+  }catch(e){renderSaldos({});}
+}
+function renderSaldos(cfg){
+  let h='';
+  OPS.forEach(op=>{
+    const s=cfg[op.legajo]||{};
+    h+=`<tr>
+      <td><strong>${esc(op.nombre)}</strong> <span style="color:#8d96a6;font-size:11px">${esc(op.leg_txt)}</span></td>
+      <td>${s.vac_2025??'—'}</td><td>${s.vac_2026??'—'}</td>
+      <td>${s.vac_tomadas??'—'}</td><td><strong style="color:#5fe08f">${s.vac_restan??'—'}</strong></td>
+      <td>${s.fco_pendientes??'—'}</td></tr>`;
+  });
+  document.getElementById('saldosBody').innerHTML=h||'<tr><td colspan="6" style="color:#8d96a6">Sin datos — corré el script de migración.</td></tr>';
+  const fer=cfg['_feriados_2025']||{};
+  if(Object.keys(fer).length){
+    let f='';
+    Object.entries(fer).sort(([a],[b])=>a.localeCompare(b)).forEach(([fecha,info])=>{
+      const ops=info?.operadores||info||[];
+      const nota=info?.nota||'';
+      const[,mm,dd]=fecha.split('-');
+      f+=`<tr><td style="color:#c4cad5">${dd}/${mm}</td><td>${esc(Array.isArray(ops)?ops.join(', '):String(ops))}</td><td style="color:#8d96a6;font-size:12px">${esc(nota)}</td></tr>`;
+    });
+    document.getElementById('feriadosBody').innerHTML=f;
+  }else{
+    document.getElementById('feriadosBody').innerHTML='<tr><td colspan="3" style="color:#8d96a6">Sin datos — corré el script de migración.</td></tr>';
+  }
+}
+
+function showTab(nombre){
+  ['Grilla','Rotaciones','Saldos'].forEach(t=>{
+    document.getElementById('tabBtn'+t).classList.toggle('active',t===nombre);
+    document.getElementById('tab'+t).classList.toggle('active',t===nombre);
+  });
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showMsg(txt,isErr){
+  const el=document.getElementById('msgBar');
+  el.textContent=txt; el.className='msg-bar '+(isErr?'err':'ok');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.className='msg-bar',3500);
+}
+</script>
+</body>
+</html>

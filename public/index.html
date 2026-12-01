@@ -195,7 +195,8 @@
       { id:"Control_Fichadas_Tape", aliases:["Control_Fichadas_Tape","Control_Fichadas","Tape_Fichadas"], file:"Control_Fichadas_Tape.html", title:"Tape", icon:"🕒", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de TAPE." },
       { id:"Control_Fichadas_Sonido", aliases:["Control_Fichadas_Sonido","Sonido_Fichadas"], file:"Control_Fichadas_Sonido.html", title:"Sonido", icon:"🎧", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de SONIDO." },
       { id:"Control_Fichadas_Camaras", aliases:["Control_Fichadas_Camaras","Camaras_Fichadas","Control_Fichadas_Camera"], file:"Control_Fichadas_Camaras.html", title:"Cámaras", icon:"📷", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de CAMARAS." },
-      { id:"Control_Fichadas_Video", aliases:["Control_Fichadas_Video","Video_Fichadas"], file:"Control_Fichadas_Video.html", title:"Video", icon:"🎬", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de VIDEO." }
+      { id:"Control_Fichadas_Video", aliases:["Control_Fichadas_Video","Video_Fichadas"], file:"Control_Fichadas_Video.html", title:"Video", icon:"🎬", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de VIDEO." },
+      { id:"MasterTape", aliases:["MasterTape","Master_Tape"], file:"MasterTape.html", title:"Master Tape", icon:"🎞️", group:"Operación diaria", desc:"Planificación y carga diaria de Master Tape." }
     ];
 
     let currentUser = null;
@@ -230,7 +231,8 @@
       Exteriores:{area:"Exteriores",parte:"Abrir"}, Exteriores_vista:{area:"Exteriores",parte:"Vista"},
       Panol:{area:"Pañol",parte:"Abrir"}, Panol_vista:{area:"Pañol",parte:"Vista"},
       Estudios:{lista:"Consultas"}, Empleados_consulta:{lista:"Consultas"}, Asignaciones:{lista:"Consultas"},
-      Estudios_admin:{lista:"Administración"}, Base_de_datos:{lista:"Administración"}, Limpieza:{lista:"Administración"}
+      Estudios_admin:{lista:"Administración"}, Base_de_datos:{lista:"Administración"}, Limpieza:{lista:"Administración"},
+      MasterTape:{area:"Master Tape",parte:"Abrir"}
     };
 
     const AREAS = [
@@ -240,7 +242,8 @@
       { nombre:"Iluminación", icono:"luz", color:"#8f6a00", desc:"Control diario y distribución" },
       { nombre:"Video", icono:"monitor", color:"#2b68bd", desc:"Gestión diaria y bloques" },
       { nombre:"Exteriores", icono:"camion", color:"#7445b0", desc:"Entradas, salidas y ausencias" },
-      { nombre:"Pañol", icono:"caja", color:"#a8226e", desc:"Entradas, salidas y ausencias" }
+      { nombre:"Pañol", icono:"caja", color:"#a8226e", desc:"Entradas, salidas y ausencias" },
+      { nombre:"Master Tape", icono:"mastape", color:"#0e7490", desc:"Planificación y carga diaria" }
     ];
 
     const ICONOS = {
@@ -251,6 +254,7 @@
       monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
       camion:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
       caja:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+      mastape:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="11.5" r="2"/><circle cx="15.5" cy="11.5" r="2"/><path d="M10.5 11.5h3M6 18l2-2h8l2 2"/>',
       Estudios:'<path d="M4 21V5l8-2 8 2v16M4 21h16M9 8h1M14 8h1M9 12h1M14 12h1M10.5 21v-4h3v4"/>',
       Empleados_consulta:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>',
       Asignaciones:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2.5V6M16 2.5V6M4 10h16M8 14h3M8 17h6"/>',
