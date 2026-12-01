@@ -313,6 +313,29 @@ const ROTACIONES=[
 ];
 const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const FERIADOS=new Set([
+  // 2026 — fuente: argentina.gob.ar/feriados
+  '2026-01-01', // Año Nuevo
+  '2026-02-16','2026-02-17', // Carnaval
+  '2026-03-23', // Puente turístico
+  '2026-03-24', // Día de la Memoria
+  '2026-04-02', // Veteranos Malvinas + Jueves Santo
+  '2026-04-03', // Viernes Santo
+  '2026-05-01', // Día del Trabajador
+  '2026-05-25', // Revolución de Mayo
+  '2026-06-15', // Güemes (trasladado)
+  '2026-06-20', // Belgrano
+  '2026-07-09', // Independencia
+  '2026-07-10', // Puente turístico
+  '2026-08-17', // San Martín
+  '2026-10-12', // Día de la Raza
+  '2026-11-09', // Visita Papa León XIV
+  '2026-11-23', // Soberanía Nacional (trasladado)
+  '2026-12-07', // Puente turístico
+  '2026-12-08', // Inmaculada Concepción
+  '2026-12-25', // Navidad
+]);
+function esFeriado(f){return FERIADOS.has(f);}
 
 let currentUser=null, _authChecked=false;
 let mesActual=new Date(), mesActual_y=mesActual.getFullYear(), mesActual_m=mesActual.getMonth();
@@ -454,7 +477,10 @@ function renderRotaciones(){
   for(let d=1;d<=nd;d++){
     const dow=DOW[new Date(y,mo,d).getDay()];
     const wknd=(new Date(y,mo,d).getDay()===0||new Date(y,mo,d).getDay()===6);
-    html+=`<th style="text-align:center;padding:2px;min-width:36px"><div style="display:flex;flex-direction:column;align-items:center;font-size:9px;text-transform:uppercase;color:${wknd?'#e9ecf2':'#6b7486'};background:${wknd?'#1b1f29':'transparent'};border-radius:4px;padding:2px 1px"><span>${dow}</span><b style="font:700 13px 'Barlow Condensed',sans-serif">${d}</b></div></th>`;
+    const fStr2=toYMD(y,mo,d), fer=esFeriado(fStr2);
+    const hdrBg=fer?'#3a1019':wknd?'#1b1f29':'transparent';
+    const hdrFg=fer?'#ff8592':wknd?'#e9ecf2':'#6b7486';
+    html+=`<th style="text-align:center;padding:2px;min-width:36px"><div style="display:flex;flex-direction:column;align-items:center;font-size:9px;text-transform:uppercase;color:${hdrFg};background:${hdrBg};border-radius:4px;padding:2px 1px"><span>${dow}</span><b style="font:700 13px 'Barlow Condensed',sans-serif">${d}</b></div></th>`;
   }
   html+='</tr></thead><tbody>';
 
@@ -498,7 +524,7 @@ function renderGrilla(){
     const fStr=toYMD(y,mo,d), esHoy=fStr===hoyStr;
     const we=dw===0||dw===6;
     // feriados (simplificado — puede expandirse)
-    let cls='day-hdr'+(we?' day-wknd':'')+(d===pubDia?' day-pub-mark':'');
+    let cls='day-hdr'+(we?' day-wknd':'')+(esFeriado(fStr)?' day-fer':'')+(d===pubDia?' day-pub-mark':'');
     let st=esHoy?';background:#1e2a4a;color:#7eb3ff':'';
     const dclk=deleteModeOn?` onclick="toggleColumna(${d})" style="${st};cursor:pointer"`:` style="${st}"`;
     html+=`<div class="${cls}"${dclk}><span>${DOW[dw]}</span><b>${d}</b></div>`;
