@@ -1,156 +1,109 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>C9 · Consulta por Programa</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C9 · Asignaciones por programa</title>
+<link rel="icon" href="C9.jpeg">
+<script src="c9-tema.js"></script>
+<link rel="stylesheet" href="c9-estilo.css">
 <style>
-:root{
-  --bg:#0c0f17;--bg2:#121726;--bg3:#182033;--line:#29324b;--line2:#1e2840;
-  --text:#cfd8f6;--muted:#6c7aa8;--bright:#f1f5ff;
-  --blue:#4f8eff;--green:#43d97b;--red:#ff6b6b;--yellow:#f5c542;--orange:#ff9f43;
-  --shadow:0 8px 24px rgba(0,0,0,.25);
-}
-body.light{
-  --bg:#f3f5f9;--bg2:#ffffff;--bg3:#eef3fb;--line:#d7dde8;--line2:#e8edf5;
-  --text:#162033;--muted:#66748a;--bright:#0f172a;
-  --blue:#2563eb;--green:#16a34a;--red:#dc2626;--yellow:#ca8a04;--orange:#ea580c;
-  --shadow:0 8px 18px rgba(17,24,39,.06);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;min-height:100vh}
-
-/* TOPBAR */
-.topbar{height:54px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
-.brand{display:flex;align-items:center;gap:10px}
-.c9{font-weight:900;font-size:18px;color:var(--blue);letter-spacing:1px}
-.brand-title{font-weight:700;font-size:15px;color:var(--bright)}
-.pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(79,142,255,.15);color:var(--blue);border:1px solid rgba(79,142,255,.25)}
-.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-.clock{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.theme-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted);cursor:pointer;font-size:13px}
-.theme-btn:hover{background:var(--bg3)}
-
-/* STATUS */
-.status-bar{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg2)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
-.dot.ok{background:var(--green)}
-.dot.err{background:var(--red)}
-.dot.sync{background:var(--yellow);animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
-/* WRAP */
-.wrap{max-width:1100px;margin:0 auto;padding:20px}
-
-/* SEARCH PANEL */
-.search-panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
-.search-grid{display:grid;grid-template-columns:180px 1fr auto;gap:12px;align-items:end}
-.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
-.field input,.field select{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:14px;outline:none}
-.field input:focus{border-color:var(--blue)}
-.btn-search{padding:11px 28px;background:var(--blue);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-.btn-search:hover{background:#3b7aff}
-.btn-search:disabled{opacity:.5;cursor:not-allowed}
-
-/* SUMMARY CARDS */
-.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
-.card .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
-.card .v{font-size:20px;font-weight:700;color:var(--bright)}
-
-/* RESULT GRID */
-.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
-.panel h3{font-size:14px;font-weight:700;color:var(--bright);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-
-/* BLOQUE INFO */
-.info-row{display:flex;padding:9px 0;border-bottom:1px solid var(--line2)}
-.info-row:last-child{border-bottom:none}
-.info-row .lab{width:130px;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0}
-.info-row .val{font-size:14px;color:var(--bright);font-weight:600}
-
-/* OPERADORES */
-.area-block{margin-bottom:16px}
-.area-block:last-child{margin-bottom:0}
-.area-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);padding:6px 10px;background:rgba(79,142,255,.1);border-radius:8px;margin-bottom:8px}
-.subarea-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin:8px 0 4px 2px}
-.op-list{display:grid;gap:6px}
-.op-item{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--bg3);font-size:13px}
-.op-item strong{color:var(--bright)}
-.op-item .op-detail{font-size:12px;color:var(--muted);margin-top:3px}
-.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;margin-left:6px}
-.badge-pend{background:rgba(79,142,255,.15);color:var(--blue)}
-.badge-curso{background:rgba(245,197,66,.15);color:var(--yellow)}
-.badge-listo{background:rgba(67,217,123,.15);color:var(--green)}
-.badge-cancel{background:rgba(255,107,107,.15);color:var(--red)}
-.badge-aus{background:rgba(156,163,175,.15);color:var(--muted)}
-
-/* MSG */
-.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:700;display:none}
-.msg.ok{display:block;background:rgba(67,217,123,.1);color:var(--green);border:1px solid rgba(67,217,123,.25)}
-.msg.err{display:block;background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.25)}
-.empty{text-align:center;color:var(--muted);padding:28px;font-size:13px}
-
-@media(max-width:900px){
-  .search-grid,.summary,.result-grid{grid-template-columns:1fr}
-}
+main{max-width:1200px;margin:0 auto;padding:24px 24px 56px}
+.filtros{background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:22px;display:grid;
+  grid-template-columns:minmax(160px,220px) minmax(220px,1fr) auto auto;gap:16px;align-items:end}
+.filtros.cargando{opacity:.65;pointer-events:none}
+.pie{grid-column:1/-1;display:flex;gap:10px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.status{display:flex;align-items:center;gap:8px;color:var(--suave)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--suave);flex:none}
+.dot.ok{background:#22a06b}.dot.err{background:#d92d3a}.dot.sync{background:#d99a12}
+.enlace{background:none;border:0;padding:8px 0;min-height:44px;font-weight:600;color:var(--marca);text-decoration:underline;text-underline-offset:3px}
+.msg{display:none;grid-column:1/-1;padding:11px 15px;border-radius:12px;font-weight:600}
+.msg.ok{display:block;background:var(--ok-suave);color:var(--ok)}
+.msg.err{display:block;background:var(--error-suave);color:var(--error)}
+.cab{display:flex;justify-content:space-between;align-items:end;gap:10px 24px;flex-wrap:wrap;margin:34px 0 16px}
+.cab h2{font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.2;margin:0}
+.resumen{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linea);border-radius:18px;background:var(--sup);margin:0 0 20px}
+.resumen div{padding:16px 22px;min-width:0}.resumen div+div{border-left:1px solid var(--linea)}
+.resumen dt{color:var(--suave)}.resumen dd{margin:2px 0 0;font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.resumen .alerta dd{color:var(--marca)}
+.lista{background:var(--sup);border:1px solid var(--linea);border-radius:18px;overflow:hidden}
+details+details{border-top:1px solid var(--linea)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:132px minmax(0,1fr) auto 24px;gap:18px;align-items:center;padding:16px 20px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--sup2)}
+summary:focus-visible{outline-offset:-3px}
+.hora{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2}
+.hora small{display:block;font-weight:400;font-size:15px;color:var(--suave)}
+.nombre{font-weight:800;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.donde{color:var(--suave)}
+.cuantos{color:var(--suave);white-space:nowrap}
+.cuantos.cero{background:var(--marca-suave);color:var(--marca);font-weight:600;border-radius:99px;padding:4px 12px}
+.flecha{color:var(--suave);transition:transform .15s}
+details[open] .flecha{transform:rotate(90deg)}
+.cuerpo{padding:4px 20px 22px 170px}
+.bloques{margin:0 0 16px;padding:0;list-style:none;color:var(--suave)}
+.bloques b{color:var(--texto);font-weight:600;font-variant-numeric:tabular-nums}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px 28px}
+.area h3{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;gap:9px;align-items:center}
+.area h3::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+.area h4{margin:12px 0 4px;font-size:15px;font-weight:600;color:var(--suave)}
+.persona{padding:8px 0;border-top:1px solid var(--linea);line-height:1.4}
+.persona b{font-weight:600}.persona .leg{color:var(--suave)}
+.persona .det{color:var(--suave);font-size:15px}
+.estado{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:99px;font-size:14px;font-weight:600;background:var(--info-suave);color:var(--info)}
+.estado.listo{background:var(--ok-suave);color:var(--ok)}.estado.cancelado{background:var(--error-suave);color:var(--error)}
+.empty{padding:38px 20px;text-align:center;color:var(--suave)}
+.destacado{margin-top:28px}
+.destacado .cab{margin-top:0}
+.destacado .lista{border-color:var(--marca);border-width:2px}
+.vivo{display:inline-flex;align-items:center;gap:9px}
+.vivo::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--marca);flex:none}
+.etq{display:inline-block;margin-left:10px;padding:1px 10px;border-radius:99px;background:var(--marca);color:#fff;font-size:14px;font-weight:600;vertical-align:2px}
+:root[data-tema="oscuro"] .etq{color:#2a0a12}
+.proximo{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:14px 20px;background:var(--sup);border:1px solid var(--linea);border-radius:14px;margin-top:12px}
+.proximo b{font-weight:800}.proximo span{color:var(--suave)}
+.persona.ahora b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22a06b;margin-right:8px}
+.leyenda{color:var(--suave);margin:0 0 14px}
+.leyenda i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22a06b;margin-right:7px}
+.etq.pronto{background:var(--info-suave);color:var(--info)}
+:root[data-tema="oscuro"] .etq.pronto{color:var(--info)}
+.proximo button{background:none;border:0;padding:6px 0;font-weight:800;color:var(--marca);text-decoration:underline;text-underline-offset:3px}
+.pasado summary{opacity:.62}
+.mostrar{margin-top:16px}
+.otras{margin-top:16px}
+@media(max-width:900px){.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.resumen{grid-template-columns:1fr 1fr}.resumen div:nth-child(3){border-left:0}.resumen div:nth-child(n+3){border-top:1px solid var(--linea)}.cuerpo{padding-left:20px}}
+@media(max-width:640px){main{padding:16px 16px 40px}.filtros{padding:16px}.filtros .c9-campo{grid-column:1/-1}.resumen div{padding:12px 16px}.resumen dd{font-size:20px}
+  summary{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 16px}.hora{grid-column:1}.hora small{display:inline;margin-left:6px}.flecha{grid-column:2;grid-row:1;justify-self:end}.nombre,.donde{grid-column:1/-1}.cuantos{grid-column:1/-1;justify-self:start;margin-top:4px}.cuerpo{padding:0 16px 18px}}
+@media(prefers-reduced-motion:reduce){.flecha{transition:none}}
+@media print{.filtros,.cab button{display:none}}
 </style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="brand">
-    <div class="c9">C9</div>
-    <div class="brand-title">Consulta por Programa</div>
-    <div class="pill">DÍA · ESTUDIO · CONTROL · OPERADORES</div>
+<header class="c9-barra">
+  <img src="C9.jpeg" alt="elnueve">
+  <h1>Asignaciones por programa</h1>
+  <div class="c9-hora" id="clock">--:--:--</div>
+  <button class="c9-plano" data-c9-tema></button>
+  <a class="c9-plano" href="index.html">Panel</a>
+</header>
+<main>
+  <div class="filtros" id="filtros">
+    <div class="c9-campo"><label for="fecha">Fecha</label><input type="date" id="fecha"></div>
+    <div class="c9-campo"><label for="programa">Programa</label><input type="text" id="programa" list="listaProgramas" placeholder="Elegí uno para verlo arriba" autocomplete="off"><datalist id="listaProgramas"></datalist></div>
+    <button class="c9-btn principal" id="btnBuscar">Buscar</button>
+    <button class="c9-btn" id="btnVivo">En curso</button>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="pie"><div class="status"><span class="dot" id="statusDot"></span><span id="statusMsg">Conectando...</span></div></div>
   </div>
-  <div class="topbar-right">
-    <div class="clock" id="clock">--:--:--</div>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
-  </div>
-</div>
-
-<div class="status-bar">
-  <div class="dot" id="statusDot"></div>
-  <span id="statusMsg">Conectando...</span>
-</div>
-
-<div class="wrap">
-  <div class="search-panel">
-    <div class="search-grid">
-      <div class="field">
-        <label>Fecha</label>
-        <input type="date" id="fecha"/>
-      </div>
-      <div class="field">
-        <label>Programa</label>
-        <input type="text" id="programa" list="listaProgramas" placeholder="Ej: Implacables" autocomplete="off"/>
-        <datalist id="listaProgramas"></datalist>
-      </div>
-      <button class="btn-search" id="btnBuscar" onclick="buscarProgramaDia()">BUSCAR</button>
-    </div>
-    <div class="msg" id="msg"></div>
-  </div>
-
-  <div class="summary">
-    <div class="card"><div class="k">Programa</div><div class="v" id="sumPrograma">-</div></div>
-    <div class="card"><div class="k">Fecha</div><div class="v" id="sumFecha">-</div></div>
-    <div class="card"><div class="k">Estudio</div><div class="v" id="sumEstudio">-</div></div>
-    <div class="card"><div class="k">Control</div><div class="v" id="sumControl">-</div></div>
-  </div>
-
-  <div class="result-grid">
-    <div class="panel">
-      <h3>📋 Datos del bloque</h3>
-      <div id="bloqueInfo" class="empty">Esperando búsqueda.</div>
-    </div>
-    <div class="panel">
-      <h3>👥 Operadores asignados</h3>
-      <div id="operadoresInfo" class="empty">Esperando búsqueda.</div>
-    </div>
-  </div>
-</div>
-
+  <section class="destacado" id="destacado" hidden>
+    <div class="cab"><h2 id="tituloDestacado"></h2><button class="enlace" id="btnVolver" hidden>Volver a lo que está en curso</button></div>
+    <div id="cuerpoDestacado"></div>
+  </section>
+  <div class="cab"><h2 id="titulo">Asignaciones</h2><button class="enlace" id="btnTodos" hidden>Abrir todos</button></div>
+  <dl class="resumen" id="resumen" hidden></dl>
+  <div class="lista" id="lista"><div class="empty">Cargando...</div></div>
+  <div class="lista otras" id="otras" hidden></div>
+</main>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -169,6 +122,52 @@ const auth = firebase.auth();
 const $ = id => document.getElementById(id);
 
 const state = { programas: [] };
+const STATIC_CACHE_KEY = 'asignaciones-programas-static-cache-v1';
+const STATIC_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
+const staticCache = { programas: null, operadores: null };
+
+function getStaticCacheFromStorage(){
+  try {
+    const raw = localStorage.getItem(STATIC_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.timestamp || Date.now() - parsed.timestamp > STATIC_CACHE_TTL_MS){
+      localStorage.removeItem(STATIC_CACHE_KEY);
+      return null;
+    }
+    return parsed.data;
+  } catch(e){
+    localStorage.removeItem(STATIC_CACHE_KEY);
+    return null;
+  }
+}
+
+function saveStaticCacheToStorage(){
+  localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({
+    timestamp: Date.now(),
+    data: {
+      programas: staticCache.programas,
+      operadores: staticCache.operadores
+    }
+  }));
+}
+
+function clearStaticCacheStorage(){
+  localStorage.removeItem(STATIC_CACHE_KEY);
+}
+
+async function getOperadores(){
+  const stored = getStaticCacheFromStorage();
+  if(stored && stored.operadores){
+    staticCache.operadores = stored.operadores;
+  }
+  if(!staticCache.operadores){
+    const opsSnap = await db.collection('operadores').limit(500).get();
+    staticCache.operadores = opsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    saveStaticCacheToStorage();
+  }
+  return staticCache.operadores;
+}
 
 // ===== HELPERS =====
 function todayIso(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -187,320 +186,333 @@ function showMsg(text, isErr){
 }
 function hideMsg(){ $('msg').className = 'msg'; }
 
-function badgeClass(estado){
-  if(estado==='listo') return 'badge-listo';
-  if(estado==='en_curso') return 'badge-curso';
-  if(estado==='cancelado') return 'badge-cancel';
-  if(estado==='ausente') return 'badge-aus';
-  return 'badge-pend';
-}
-
 // ===== CLOCK =====
 function tick(){ const d=new Date(); $('clock').textContent=d.toLocaleTimeString('es-AR',{hour12:false}); }
 setInterval(tick,1000); tick();
 
-// ===== THEME =====
-function toggleTheme(){
-  document.body.classList.toggle('light');
-  const isLight = document.body.classList.contains('light');
-  $('themeBtn').textContent = isLight ? '🌙' : '☀️';
-  localStorage.setItem('c9_consulta_theme', isLight ? 'light' : 'dark');
-}
-if(localStorage.getItem('c9_consulta_theme')==='light'){ document.body.classList.add('light'); $('themeBtn').textContent='🌙'; }
-
-// ===== AUTH ANÓNIMO =====
-auth.signInAnonymously()
-  .then(() => {
+// ===== AUTH (sesión del dashboard) =====
+let _authChecked = false;
+auth.onAuthStateChanged(user => {
+  if(_authChecked) return;
+  _authChecked = true;
+  if(user){
     setStatus('ok', 'Firebase conectado');
     loadPrograms();
-    setTimeout(() => buscarTodosLosPrograms(), 500);
-  })
-  .catch(err => setStatus('err', 'Error: ' + err.message));
+    verFecha();
+  } else {
+    setStatus('err', 'Sin sesión. Redirigiendo al login...');
+    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+  }
+});
 
 // ===== CARGAR LISTA DE PROGRAMAS =====
 async function loadPrograms(){
   try {
-    const snap = await db.collection('programas').orderBy('nombre').get();
-    state.programas = snap.docs.map(d => cleanStr(d.data().nombre)).filter(Boolean);
-    $('listaProgramas').innerHTML = state.programas
-      .map(p => `<option value="${escapeHtml(p)}"></option>`)
-      .join('');
+    const stored = getStaticCacheFromStorage();
+    if(stored && stored.programas){
+      staticCache.programas = stored.programas;
+    }
+    if(!staticCache.programas){
+      const snap = await db.collection('programas').orderBy('nombre').limit(200).get();
+      staticCache.programas = snap.docs.map(d => cleanStr(d.data().nombre)).filter(Boolean);
+      saveStaticCacheToStorage();
+    }
+    state.programas = staticCache.programas;
+    pintarListaProgramas();
   } catch(err){ console.error('Error cargando programas:', err); }
 }
 
-// ===== BUSCAR =====
-async function buscarProgramaDia(){
-  hideMsg();
+// ===== DATOS DEL DÍA, EN VIVO =====
+// Escucha los cambios de la fecha elegida: lee el día una vez y después solo lo que cambia.
+const dia = { fecha:'', estudios:null, turnos:null, operadores:[], cambio:0 };
+let cortar = [];
+let elegido = '';          // Programa que se fijó arriba; vacío = lo que está en curso
+let diaSeq = 0;
+function verFecha(){
   const fecha = $('fecha').value;
-  const programa = cleanStr($('programa').value);
-  if(!fecha || !programa){ showMsg('Completá fecha y programa.', true); return; }
-
-  $('btnBuscar').disabled = true;
-  showMsg('Buscando...', false);
+  hideMsg();
+  if(!fecha){ showMsg('Elegí una fecha.', true); return; }
+  cortar.forEach(f => f());
+  cortar = [];
+  const seq = ++diaSeq;
+  Object.assign(dia, { fecha, estudios:null, turnos:null });
   setStatus('sync', 'Consultando...');
-
-  try {
-    const programaNorm = normalizeText(programa);
-
-    // Cargar en paralelo: estudios del día, turnos del día, operadores
-    const [estSnap, turnosSnap, opsSnap] = await Promise.all([
-      db.collection('estudios_diario').where('fecha','==',fecha).get(),
-      db.collection('turnos').where('fecha','==',fecha).get(),
-      db.collection('operadores').get()
-    ]);
-
-    const estudios = estSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const turnos   = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const operadores = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
-
-    // Filtrar por programa
-    const estudiosP = estudios.filter(e => normalizeText(e.programa) === programaNorm);
-    const tareasP   = turnos.filter(t =>
-      normalizeText(t.programa) === programaNorm && t.estado !== 'ausente'
-    );
-
-    renderResultado(fecha, programa, estudiosP, tareasP, operadores);
-    setStatus('ok', `Consulta OK · ${tareasP.length} operador(es)`);
-    showMsg(`Consulta realizada correctamente.`, false);
-
-  } catch(err){
-    renderEmpty();
-    showMsg('Error: ' + (err.message||err), true);
-    setStatus('err', 'Error en consulta');
+  renderEmpty('Cargando...');
+  const fallo = err => {
+    if(seq !== diaSeq) return;
     console.error(err);
-  } finally {
-    $('btnBuscar').disabled = false;
-  }
+    renderEmpty('No se pudieron cargar los datos.');
+    showMsg('Error: ' + (err.message || err), true);
+    setStatus('err', 'Error en consulta');
+  };
+  const escuchar = (coleccion, campo) => cortar.push(db.collection(coleccion).where('fecha','==',fecha).limit(1000).onSnapshot(snap => {
+    if(seq !== diaSeq) return;
+    dia[campo] = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    dia.cambio = Date.now();
+    dibujar();
+  }, fallo));
+  getOperadores().then(ops => {
+    if(seq !== diaSeq) return;
+    dia.operadores = ops;
+    escuchar('estudios_diario', 'estudios');
+    escuchar('turnos', 'turnos');
+  }).catch(fallo);
 }
 
-// ===== RENDER =====
-function renderResultado(fecha, programa, estudiosP, tareasP, operadores){
-  let estudio='-', control='-', modalidad='-', horaIni='-', horaFin='-', observaciones='-';
+// ===== ARMADO =====
+const NO_PROGRAMAS = ['ausente','vacaciones','franco compensatorio','franco por examen','licencia familiar','duelo','licencia médica'];
+const AREAS = {
+  TAPE:['Tape','#c81e38'], CAMARAS:['Cámaras','#c2570f'], SONIDO:['Sonido','#1f7f56'], ILUMINACION:['Iluminación','#8f6a00'],
+  VIDEO:['Video','#2b68bd'], EXTERIORES:['Exteriores','#7445b0'], 'PAÑOL':['Pañol','#a8226e']
+};
+function nombreArea(a){ return (AREAS[a] || [a])[0]; }
+function colorArea(a){ return (AREAS[a] || [a,'#68667e'])[1]; }
 
+function armarPrograma(programa, estudios, turnos){
+  const norm = normalizeText(programa);
+  const estudiosP = estudios.filter(e => normalizeText(e.programa) === norm)
+    .sort((a,b) => cleanStr(a.hora_ini).localeCompare(cleanStr(b.hora_ini)));
+  const tareasP = turnos.filter(t => normalizeText(t.programa) === norm && t.estado !== 'ausente');
+  const p = { programa, norm, tareas: tareasP, bloques: [], conEstudio: estudiosP.length > 0 };
   if(estudiosP.length){
-    estudio      = cleanStr(estudiosP[0].estudio) || '-';
-    control      = cleanStr(estudiosP[0].control) || '-';
-    modalidad    = cleanStr(estudiosP[0].modalidad) || '-';
-    horaIni      = cleanStr(estudiosP[0].hora_ini) || '-';
-    horaFin      = cleanStr(estudiosP[0].hora_fin) || '-';
-    observaciones= cleanStr(estudiosP[0].observaciones) || '-';
+    p.bloques = estudiosP.map(e => ({ estudio:cleanStr(e.estudio), control:cleanStr(e.control), modalidad:cleanStr(e.modalidad),
+      ini:cleanStr(e.hora_ini), fin:cleanStr(e.hora_fin), obs:cleanStr(e.observaciones) }));
   } else if(tareasP.length){
-    const sala = cleanStr(tareasP[0].sala);
-    const partes = sala.split(/·|-/).map(s=>cleanStr(s)).filter(Boolean);
-    estudio = partes[0] || sala || '-';
-    control = partes[1] || cleanStr(tareasP[0].control) || '-';
-    horaIni = cleanStr(tareasP[0].ini||tareasP[0].hora_ini) || '-';
-    horaFin = cleanStr(tareasP[0].fin||tareasP[0].hora_fin) || '-';
+    const t = tareasP[0], sala = cleanStr(t.sala), partes = sala.split(/·|-/).map(cleanStr).filter(Boolean);
+    p.bloques = [{ estudio:partes[0] || sala, control:partes[1] || cleanStr(t.control), modalidad:'',
+      ini:cleanStr(t.ini||t.hora_ini), fin:cleanStr(t.fin||t.hora_fin), obs:'' }];
   }
-
-  $('sumPrograma').textContent = programa;
-  $('sumFecha').textContent    = fecha;
-  $('sumEstudio').textContent  = estudio;
-  $('sumControl').textContent  = control;
-
-  // Bloque info
-  $('bloqueInfo').innerHTML = `
-    <div class="info-row"><div class="lab">Programa</div><div class="val">${escapeHtml(programa)}</div></div>
-    <div class="info-row"><div class="lab">Fecha</div><div class="val">${escapeHtml(fecha)}</div></div>
-    <div class="info-row"><div class="lab">Estudio</div><div class="val">${escapeHtml(estudio)}</div></div>
-    <div class="info-row"><div class="lab">Control</div><div class="val">${escapeHtml(control)}</div></div>
-    <div class="info-row"><div class="lab">Horario</div><div class="val">${escapeHtml(horaIni)}${horaFin!=='-'?' → '+escapeHtml(horaFin):''}</div></div>
-    <div class="info-row"><div class="lab">Modalidad</div><div class="val">${escapeHtml(modalidad)}</div></div>
-    <div class="info-row"><div class="lab">Observaciones</div><div class="val">${escapeHtml(observaciones)}</div></div>
-    <div class="info-row"><div class="lab">Asignaciones</div><div class="val">${tareasP.length}</div></div>
-  `;
-
-  renderOperadores(tareasP, operadores);
+  return p;
 }
 
-function renderOperadores(tareas, operadores){
-  if(!tareas.length){
-    $('operadoresInfo').innerHTML = '<div class="empty">No se encontraron operadores asignados para ese programa en esa fecha.</div>';
-    return;
-  }
-
-  // Mapa de operadores por nombre y legajo
+function agruparOperadores(tareas, operadores){
   const opMap = {};
   operadores.forEach(op => {
     opMap['N|' + normalizeText(op.nombre)] = op;
     if(op.legajo) opMap['L|' + cleanStr(op.legajo)] = op;
   });
-
-  // Agrupar por área → subárea
   const agrupado = {};
   tareas.forEach(t => {
-    const byLeg = opMap['L|' + cleanStr(t.legajo)];
-    const byNom = opMap['N|' + normalizeText(t.nombre||t.operador)];
-    const op = byLeg || byNom || null;
+    const op = opMap['L|' + cleanStr(t.legajo)] || opMap['N|' + normalizeText(t.nombre||t.operador)] || null;
     const area    = cleanStr(t.area) || (op ? cleanStr(op.area) : 'SIN ÁREA');
     const subarea = cleanStr(t.subarea) || (op ? cleanStr(op.subarea) : '-');
-    if(!agrupado[area]) agrupado[area] = {};
-    if(!agrupado[area][subarea]) agrupado[area][subarea] = [];
-    agrupado[area][subarea].push({
-      nombre:  cleanStr(t.nombre||t.operador),
-      legajo:  cleanStr(t.legajo),
-      ini:     cleanStr(t.ini||t.hora_ini),
-      fin:     cleanStr(t.fin||t.hora_fin),
-      sala:    cleanStr(t.sala||t.estudio),
-      estado:  cleanStr(t.estado),
-      notas:   cleanStr(t.notas)
+    ((agrupado[area] = agrupado[area] || {})[subarea] = agrupado[area][subarea] || []).push({
+      nombre: cleanStr(t.nombre||t.operador), legajo: cleanStr(t.legajo),
+      ini: cleanStr(t.ini||t.hora_ini), fin: cleanStr(t.fin||t.hora_fin),
+      sala: cleanStr(t.sala||t.estudio), estado: cleanStr(t.estado), notas: cleanStr(t.notas)
     });
   });
+  return agrupado;
+}
 
-  let html = '';
-  Object.keys(agrupado).sort((a,b)=>a.localeCompare(b,'es')).forEach(area => {
-    html += `<div class="area-block"><div class="area-title">${escapeHtml(area)}</div>`;
-    Object.keys(agrupado[area]).sort((a,b)=>a.localeCompare(b,'es')).forEach(sub => {
-      if(sub && sub!=='-') html += `<div class="subarea-title">${escapeHtml(sub)}</div>`;
-      html += '<div class="op-list">';
-      agrupado[area][sub].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(op => {
-        const badge = `<span class="badge ${badgeClass(op.estado)}">${escapeHtml(op.estado||'pendiente')}</span>`;
-        html += `<div class="op-item">
-          <strong>${escapeHtml(op.nombre)}</strong>${op.legajo?' · '+escapeHtml(op.legajo):''}${badge}
-          <div class="op-detail">
-            ${op.ini||op.fin ? '🕐 '+escapeHtml(op.ini)+(op.fin?' → '+escapeHtml(op.fin):'') : ''}
-            ${op.sala ? ' · 📍 '+escapeHtml(op.sala) : ''}
-            ${op.notas ? '<br>💬 '+escapeHtml(op.notas) : ''}
-          </div>
-        </div>`;
-      });
-      html += '</div>';
-    });
-    html += '</div>';
+// ===== HORA =====
+function aMin(t){ const m = /^(\d{1,2}):(\d{2})/.exec(cleanStr(t)); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function tramo(ini, fin){
+  const a = aMin(ini); let b = aMin(fin);
+  if(a === null || b === null) return null;
+  if(b <= a) b += 1440;  // termina a las 00:00 o después
+  return { a, b };
+}
+function minutoActual(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function esHoy(){ return dia.fecha === todayIso(); }
+function enTramo(ini, fin, min){ const t = tramo(ini, fin); return !!t && min >= t.a && min < t.b; }
+function bloqueEnCurso(p, min){ return p.bloques.find(b => enTramo(b.ini, b.fin, min)); }
+// Los programas se muestran arriba desde 15 minutos antes de empezar.
+const ANTICIPO_MIN = 15;
+function bloquePorEmpezar(p, min){ return p.bloques.find(b => { const t = tramo(b.ini, b.fin); return t && t.a > min && t.a - min <= ANTICIPO_MIN; }); }
+function yaTermino(p, min){ return p.bloques.length > 0 && p.bloques.every(b => { const t = tramo(b.ini, b.fin); return t && t.b <= min; }); }
+
+// ===== DIBUJO =====
+function rango(ini, fin){ return ini || fin ? escapeHtml(ini) + (fin ? ' a ' + escapeHtml(fin) : '') : ''; }
+function htmlOperadores(tareas, operadores, min){
+  if(!tareas.length) return '<p class="donde" style="margin:0">No hay operadores asignados.</p>';
+  const g = agruparOperadores(tareas, operadores), orden = (a,b) => a.localeCompare(b,'es');
+  return '<div class="areas">' + Object.keys(g).sort(orden).map(area => `<section class="area" data-area="${escapeHtml(area)}" style="--c:${colorArea(area)}"><h3>${escapeHtml(nombreArea(area))}</h3>` +
+    Object.keys(g[area]).sort(orden).map(sub => (sub && sub !== '-' ? `<h4>${escapeHtml(sub)}</h4>` : '') +
+      g[area][sub].sort((a,b) => a.nombre.localeCompare(b.nombre,'es')).map(op => {
+        const det = [rango(op.ini, op.fin), escapeHtml(op.sala)].filter(Boolean).join(', ');
+        const estado = op.estado && op.estado !== 'pendiente' ? `<span class="estado ${op.estado === 'listo' ? 'listo' : op.estado === 'cancelado' ? 'cancelado' : ''}">${escapeHtml(op.estado.replace(/_/g,' '))}</span>` : '';
+        const ahora = min !== null && enTramo(op.ini, op.fin, min) && op.estado !== 'cancelado';
+        return `<div class="persona ${ahora ? 'ahora' : ''}"><b>${escapeHtml(op.nombre)}</b>${op.legajo ? ` <span class="leg">${escapeHtml(op.legajo)}</span>` : ''}${estado}${det ? `<div class="det">${det}</div>` : ''}${op.notas ? `<div class="det notas">${escapeHtml(op.notas)}</div>` : ''}</div>`;
+      }).join('')).join('') + '</section>').join('') + '</div>';
+}
+function htmlPrograma(p, operadores, abierto, opciones){
+  const { arriba = false } = opciones || {}, min = esHoy() ? minutoActual() : null;
+  const actual = min === null || !p.conEstudio ? null : bloqueEnCurso(p, min);
+  const pronto = min === null || !p.conEstudio || actual ? null : bloquePorEmpezar(p, min);
+  const b = (arriba && (actual || pronto)) || p.bloques[0] || {}, n = p.tareas.length;
+  const donde = [b.estudio, b.control, b.modalidad].filter(Boolean).map(escapeHtml).join(', ');
+  const extra = p.bloques.length > 1 ? ` y ${p.bloques.length - 1} bloque${p.bloques.length > 2 ? 's' : ''} más` : '';
+  const conDetalle = p.bloques.length > 1 || p.bloques.some(x => x.obs);
+  const bloques = conDetalle ? `<ul class="bloques">${p.bloques.map(x => `<li><b>${rango(x.ini, x.fin) || 'Sin horario'}</b> ${[x.estudio, x.control, x.modalidad].filter(Boolean).map(escapeHtml).join(', ')}${x.obs ? `. ${escapeHtml(x.obs)}` : ''}</li>`).join('')}</ul>` : '';
+  return `<details data-programa="${escapeHtml(p.programa)}" class="${!arriba && min !== null && p.conEstudio && yaTermino(p, min) ? 'pasado' : ''}" ${abierto ? 'open' : ''}><summary>
+    <div class="hora">${escapeHtml(b.ini || '--:--')}${b.fin ? `<small>a ${escapeHtml(b.fin)}</small>` : ''}</div>
+    <div><div class="nombre">${escapeHtml(p.programa)}${actual ? '<span class="etq">En curso</span>' : pronto ? `<span class="etq pronto">Empieza en ${aMin(pronto.ini) - min} min</span>` : ''}</div><div class="donde">${donde || 'Sin estudio cargado'}${extra}</div></div>
+    <div class="cuantos ${n ? '' : 'cero'}">${n ? n + (n === 1 ? ' asignación' : ' asignaciones') : 'Sin operadores'}</div>
+    <svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </summary><div class="cuerpo">${bloques}${arriba && min !== null && p.tareas.some(t => enTramo(t.ini||t.hora_ini, t.fin||t.hora_fin, min)) ? '<p class="leyenda"><i></i>En su horario ahora</p>' : ''}${htmlOperadores(p.tareas, operadores, arriba ? min : null)}${arriba ? '' : '<button class="c9-btn mostrar" data-fijar="' + escapeHtml(p.programa) + '">Mostrar arriba</button>'}</div></details>`;
+}
+function fechaLarga(iso){
+  const t = new Date(iso + 'T12:00:00').toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  return t[0].toUpperCase() + t.slice(1);
+}
+function dibujarResumen(items){
+  $('resumen').hidden = !items.length;
+  $('resumen').innerHTML = items.map(([k,v,alerta]) => `<div class="${alerta ? 'alerta' : ''}"><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
+}
+function renderEmpty(texto){
+  dibujarResumen([]);
+  $('destacado').hidden = true;
+  $('otras').hidden = true;
+  $('btnTodos').hidden = true;
+  $('lista').innerHTML = `<div class="empty">${texto || 'Sin resultados.'}</div>`;
+}
+
+let programasDia = [];
+function pintarListaProgramas(){
+  // Primero los del día elegido, después el resto.
+  const nombres = new Map();
+  programasDia.map(p => p.programa).concat(state.programas).forEach(x => { const k = normalizeText(x); if(k && !nombres.has(k)) nombres.set(k, x); });
+  $('listaProgramas').innerHTML = [...nombres.values()].map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+}
+
+function armarDia(){
+  // Un programa por nombre, sin distinguir mayúsculas ni acentos.
+  const unicos = new Map();
+  dia.estudios.map(e => cleanStr(e.programa)).concat(dia.turnos.map(t => cleanStr(t.programa)).filter(x => !NO_PROGRAMAS.includes(x.toLowerCase())))
+    .filter(Boolean).forEach(x => { const k = normalizeText(x); if(!unicos.has(k)) unicos.set(k, x); });
+  const clave = p => (p.bloques[0] && p.bloques[0].ini) || '99:99';
+  programasDia = [...unicos.values()].map(x => armarPrograma(x, dia.estudios, dia.turnos))
+    .sort((a,b) => clave(a).localeCompare(clave(b)) || a.programa.localeCompare(b.programa,'es'));
+}
+
+// Vuelve a poner el HTML solo si cambió, y conserva qué estaba abierto.
+function ponerHtml(el, html){
+  if(el._html === html) return;
+  const abiertos = new Set([...el.querySelectorAll('details[open]')].map(d => d.dataset.programa));
+  const cerrados = new Set([...el.querySelectorAll('details:not([open])')].map(d => d.dataset.programa));
+  el.innerHTML = el._html = html;
+  el.querySelectorAll('details').forEach(d => {
+    if(abiertos.has(d.dataset.programa)) d.open = true;
+    else if(cerrados.has(d.dataset.programa)) d.open = false;
   });
-
-  $('operadoresInfo').innerHTML = html;
 }
 
-function renderEmpty(){
-  ['sumPrograma','sumFecha','sumEstudio','sumControl'].forEach(id => $(id).textContent='-');
-  $('bloqueInfo').innerHTML = '<div class="empty">Sin resultados.</div>';
-  $('operadoresInfo').innerHTML = '<div class="empty">Sin resultados.</div>';
+function dibujarDestacado(){
+  const min = esHoy() ? minutoActual() : null;
+  $('btnVolver').hidden = !elegido;
+  $('btnVolver').textContent = min === null ? 'Quitar de arriba' : 'Volver a lo que está en curso';
+  if(elegido){
+    const p = programasDia.find(x => x.norm === normalizeText(elegido));
+    $('destacado').hidden = false;
+    $('tituloDestacado').textContent = p ? p.programa : elegido;
+    let html = p ? `<div class="lista">${htmlPrograma(p, dia.operadores, true, { arriba:true })}</div>`
+      : '<div class="lista"><div class="empty">Ese programa no tiene bloque ni operadores en esta fecha.</div></div>';
+    const otros = min === null ? [] : programasDia.filter(x => x.conEstudio && x !== p && (bloqueEnCurso(x, min) || bloquePorEmpezar(x, min)));
+    if(otros.length) html += `<div class="proximo"><span>Mientras tanto</span>${otros.map(x => `<button data-fijar="${escapeHtml(x.programa)}">${escapeHtml(x.programa)}</button><span>${bloqueEnCurso(x, min) ? 'en curso' : 'por empezar'}</span>`).join('')}</div>`;
+    ponerHtml($('cuerpoDestacado'), html);
+    return;
+  }
+  if(min === null){ $('destacado').hidden = true; $('cuerpoDestacado')._html = null; return; }
+  const deEstudio = programasDia.filter(p => p.conEstudio);
+  const curso = deEstudio.filter(p => bloqueEnCurso(p, min));
+  const pronto = deEstudio.filter(p => !bloqueEnCurso(p, min) && bloquePorEmpezar(p, min));
+  const arriba = curso.concat(pronto);
+  const futuros = deEstudio.flatMap(p => p.bloques.map(b => ({ p, b, t: tramo(b.ini, b.fin) }))).filter(x => x.t && x.t.a - min > ANTICIPO_MIN).sort((a,b) => a.t.a - b.t.a);
+  const prox = futuros.filter(x => x.t.a === futuros[0].t.a);
+  $('destacado').hidden = !deEstudio.length;
+  $('tituloDestacado').innerHTML = `<span class="vivo">${curso.length ? 'En curso ahora' : pronto.length ? 'Por empezar' : 'Nada en curso ahora'}</span>`;
+  ponerHtml($('cuerpoDestacado'), (arriba.length ? `<div class="lista">${arriba.map(p => htmlPrograma(p, dia.operadores, true, { arriba:true })).join('')}</div>` : '')
+    + prox.map(x => `<div class="proximo"><span>Próximo</span><b>${escapeHtml(x.p.programa)}</b><span>${rango(x.b.ini, x.b.fin)}${[x.b.estudio, x.b.control].filter(Boolean).map(v => ', ' + escapeHtml(v)).join('')}${x.p.tareas.length ? '' : ', sin operadores'}</span></div>`).join(''));
 }
+
+function dibujar(){
+  if(!dia.estudios || !dia.turnos) return;
+  armarDia();
+  pintarListaProgramas();
+  $('titulo').textContent = esHoy() ? 'Todo el día' : fechaLarga(dia.fecha);
+  const d = new Date(dia.cambio);
+  if(!programasDia.length){
+    $('lista')._html = null;
+    renderEmpty('No hay programas cargados para este día.');
+    setStatus('ok', 'Sin programas para este día');
+    return;
+  }
+  const conEstudio = programasDia.filter(p => p.conEstudio), otras = programasDia.filter(p => !p.conEstudio);
+  dibujarDestacado();
+  const tareas = programasDia.flatMap(p => p.tareas), sin = conEstudio.filter(p => !p.tareas.length).length;
+  const personas = new Set(tareas.map(t => normalizeText(t.nombre||t.operador)).filter(Boolean)).size;
+  dibujarResumen([['Programas', String(conEstudio.length)], ['Personas', String(personas)], ['Asignaciones', String(tareas.length)], ['Sin operadores', String(sin), sin > 0]]);
+  ponerHtml($('lista'), conEstudio.map(p => htmlPrograma(p, dia.operadores, false)).join('') || '<div class="empty">No hay bloques de estudio en este día.</div>');
+  $('otras').hidden = !otras.length;
+  ponerHtml($('otras'), otras.length ? `<details data-programa="(otras)"><summary><div class="hora">Otras</div><div><div class="nombre">Tareas sin bloque de estudio</div><div class="donde">${otras.slice(0,5).map(p => escapeHtml(p.programa)).join(', ')}${otras.length > 5 ? ' y otras' : ''}</div></div><div class="cuantos">${otras.length}</div><svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></summary>${otras.map(p => htmlPrograma(p, dia.operadores, false)).join('')}</details>` : '');
+  $('btnTodos').hidden = conEstudio.length < 2;
+  if(navigator.onLine === false) sinConexion();
+  else setStatus('ok', `En vivo, último cambio recibido ${d.toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit', hour12:false })}`);
+}
+
+// ===== ELEGIR PROGRAMA =====
+function elegir(programa){
+  hideMsg();
+  elegido = cleanStr(programa);
+  $('programa').value = elegido;
+  if(!dia.estudios || !dia.turnos) return;
+  dibujarDestacado();
+  if(elegido) $('destacado').scrollIntoView({ block:'nearest' });
+}
+function buscar(){
+  if(!cleanStr($('programa').value)){ elegir(''); return; }
+  // Si no coincide entero pero hay uno solo que lo contiene, se usa ese.
+  const q = normalizeText($('programa').value);
+  const exacto = programasDia.find(p => p.norm === q), parecidos = programasDia.filter(p => p.norm.includes(q));
+  elegir(exacto ? exacto.programa : parecidos.length === 1 ? parecidos[0].programa : $('programa').value);
+  if(!exacto && parecidos.length > 1) showMsg(`Hay ${parecidos.length} que coinciden: ${parecidos.slice(0,6).map(p => p.programa).join(', ')}.`, true);
+}
+function volverAlVivo(){
+  $('programa').value = '';
+  elegido = '';
+  if($('fecha').value !== todayIso()){ $('fecha').value = todayIso(); verFecha(); }
+  else elegir('');
+}
+
+// ===== RELOJ Y CONEXIÓN =====
+let hoyVisto = todayIso();
+setInterval(() => {
+  const hoy = todayIso();
+  // A medianoche, si se estaba mirando hoy, pasa al día nuevo.
+  if(hoy !== hoyVisto){
+    const seguia = dia.fecha === hoyVisto;
+    hoyVisto = hoy;
+    if(seguia){ $('fecha').value = hoy; verFecha(); return; }
+  }
+  if(esHoy()) dibujar();
+}, 30000);
+function sinConexion(){ setStatus('err', 'Sin conexión: lo que se ve puede estar desactualizado.'); }
+window.addEventListener('offline', sinConexion);
+window.addEventListener('online', () => dibujar());
 
 // ===== INIT =====
 $('fecha').value = todayIso();
-$('btnBuscar').addEventListener('click', buscarTodosLosPrograms);
-$('programa').addEventListener('keydown', e => { if(e.key==='Enter') buscarProgramaDia(); });
-$('fecha').addEventListener('keydown', e => { if(e.key==='Enter') buscarTodosLosPrograms(); });
-$('fecha').addEventListener('change', () => buscarTodosLosPrograms());
-
-async function buscarTodosLosPrograms(){
-  const programa = cleanStr($('programa').value);
-  if(programa){ buscarProgramaDia(); return; }
-  // Sin programa: mostrar todos los del día
-  hideMsg();
-  const fecha = $('fecha').value;
-  if(!fecha) return;
-  $('btnBuscar').disabled = true;
-  setStatus('sync', 'Cargando...');
-  try {
-    const [estSnap, turnosSnap, opsSnap] = await Promise.all([
-      db.collection('estudios_diario').where('fecha','==',fecha).get(),
-      db.collection('turnos').where('fecha','==',fecha).get(),
-      db.collection('operadores').get()
-    ]);
-    const estudios = estSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const turnos   = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const operadores = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
-
-    // Obtener lista de programas únicos del día
-    const programasEstudios = estudios.map(e => cleanStr(e.programa)).filter(Boolean);
-    const programasTurnos   = turnos.map(t => cleanStr(t.programa)).filter(p => p && !['ausente','vacaciones','franco compensatorio','franco por examen','licencia familiar','duelo','licencia médica'].includes(p.toLowerCase()));
-    const todosPrograms = [...new Set([...programasEstudios, ...programasTurnos])].sort((a,b)=>a.localeCompare(b,'es'));
-
-    if(!todosPrograms.length){
-      renderEmpty();
-      setStatus('ok', 'Sin programas para este día');
-      return;
-    }
-
-    // Mostrar todos en el panel de resultados
-    renderTodosLosPrograms(fecha, todosPrograms, estudios, turnos, operadores);
-    setStatus('ok', `${todosPrograms.length} programa(s) · ${fecha}`);
-  } catch(err){
-    setStatus('err', 'Error: ' + err.message);
-    console.error(err);
-  } finally {
-    $('btnBuscar').disabled = false;
-  }
-}
-
-function renderTodosLosPrograms(fecha, programas, estudios, turnos, operadores){
-  // Limpiar cards resumen
-  ['sumPrograma','sumFecha','sumEstudio','sumControl'].forEach(id => $(id).textContent='-');
-  $('sumFecha').textContent = fecha;
-  $('sumPrograma').textContent = programas.length + ' programas';
-
-  // Mostrar todos en bloqueInfo como acordeón
-  let htmlBloques = '';
-  let htmlOps = '';
-
-  programas.forEach(programa => {
-    const pNorm = normalizeText(programa);
-    const estudiosP = estudios.filter(e => normalizeText(e.programa) === pNorm);
-    const tareasP   = turnos.filter(t => normalizeText(t.programa) === pNorm && t.estado !== 'ausente');
-
-    let estudio='-', control='-', modalidad='-', horaIni='-', horaFin='-';
-    if(estudiosP.length){
-      estudio   = cleanStr(estudiosP[0].estudio)||'-';
-      control   = cleanStr(estudiosP[0].control)||'-';
-      modalidad = cleanStr(estudiosP[0].modalidad)||'-';
-      horaIni   = cleanStr(estudiosP[0].hora_ini)||'-';
-      horaFin   = cleanStr(estudiosP[0].hora_fin)||'-';
-    } else if(tareasP.length){
-      const sala = cleanStr(tareasP[0].sala);
-      const p = sala.split(/·|-/).map(s=>cleanStr(s)).filter(Boolean);
-      estudio = p[0]||sala||'-';
-      control = p[1]||cleanStr(tareasP[0].control)||'-';
-      horaIni = cleanStr(tareasP[0].ini||tareasP[0].hora_ini)||'-';
-      horaFin = cleanStr(tareasP[0].fin||tareasP[0].hora_fin)||'-';
-    }
-
-    htmlBloques += `
-      <div class="prog-block">
-        <div class="prog-header">
-          <span class="prog-name">${escapeHtml(programa)}</span>
-          <span class="prog-meta">${escapeHtml(estudio)} · ${escapeHtml(control)} · ${escapeHtml(horaIni)}${horaFin!=='-'?' → '+escapeHtml(horaFin):''}</span>
-          <span class="prog-modal">${escapeHtml(modalidad)}</span>
-        </div>
-      </div>`;
-
-    // Operadores por programa
-    if(tareasP.length){
-      const opMap = {};
-      operadores.forEach(op => {
-        opMap['N|'+normalizeText(op.nombre)] = op;
-        if(op.legajo) opMap['L|'+cleanStr(op.legajo)] = op;
-      });
-      const agrupado = {};
-      tareasP.forEach(t => {
-        const op = opMap['L|'+cleanStr(t.legajo)] || opMap['N|'+normalizeText(t.nombre||t.operador)] || null;
-        const area = cleanStr(t.area)||(op?cleanStr(op.area):'SIN ÁREA');
-        const sub  = cleanStr(t.subarea)||(op?cleanStr(op.subarea):'-');
-        if(!agrupado[area]) agrupado[area]={};
-        if(!agrupado[area][sub]) agrupado[area][sub]=[];
-        agrupado[area][sub].push({ nombre:cleanStr(t.nombre||t.operador), legajo:cleanStr(t.legajo), ini:cleanStr(t.ini||t.hora_ini), fin:cleanStr(t.fin||t.hora_fin), sala:cleanStr(t.sala||t.estudio), estado:cleanStr(t.estado), notas:cleanStr(t.notas) });
-      });
-      htmlOps += `<div class="prog-block"><div class="prog-header"><span class="prog-name">${escapeHtml(programa)}</span><span class="prog-meta">${tareasP.length} operador(es)</span></div>`;
-      Object.keys(agrupado).sort((a,b)=>a.localeCompare(b,'es')).forEach(area => {
-        htmlOps += `<div class="area-title">${escapeHtml(area)}</div>`;
-        Object.keys(agrupado[area]).sort((a,b)=>a.localeCompare(b,'es')).forEach(sub => {
-          if(sub&&sub!=='-') htmlOps+=`<div class="subarea-title">${escapeHtml(sub)}</div>`;
-          htmlOps+='<div class="op-list">';
-          agrupado[area][sub].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).forEach(op=>{
-            htmlOps+=`<div class="op-item"><strong>${escapeHtml(op.nombre)}</strong>${op.legajo?' · '+escapeHtml(op.legajo):''}<span class="badge ${badgeClass(op.estado)}">${escapeHtml(op.estado||'pendiente')}</span><div class="op-detail">${op.ini||op.fin?'🕐 '+escapeHtml(op.ini)+(op.fin?' → '+escapeHtml(op.fin):''):''}${op.sala?' · 📍 '+escapeHtml(op.sala):''}${op.notas?'<br>💬 '+escapeHtml(op.notas):''}</div></div>`;
-          });
-          htmlOps+='</div>';
-        });
-      });
-      htmlOps+='</div>';
-    }
-  });
-
-  $('bloqueInfo').innerHTML = htmlBloques || '<div class="empty">Sin datos de estudio.</div>';
-  $('operadoresInfo').innerHTML = htmlOps || '<div class="empty">Sin operadores asignados.</div>';
-}
+$('btnBuscar').addEventListener('click', buscar);
+$('btnVivo').addEventListener('click', volverAlVivo);
+$('btnVolver').addEventListener('click', () => elegir(''));
+$('programa').addEventListener('keydown', e => { if(e.key === 'Enter') buscar(); });
+$('programa').addEventListener('input', e => {
+  // Al elegir de la lista desplegable se muestra sin tocar Buscar.
+  if(e.inputType === 'insertReplacementText' || e.inputType === undefined) buscar();
+});
+$('fecha').addEventListener('change', verFecha);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fijar]');
+  if(!b) return;
+  elegir(b.dataset.fijar);
+  $('destacado').scrollIntoView({ block:'start', behavior:'smooth' });
+});
+$('btnTodos').addEventListener('click', () => {
+  const todos = [...document.querySelectorAll('#lista details')], abrir = todos.some(d => !d.open);
+  todos.forEach(d => { d.open = abrir; });
+  $('btnTodos').textContent = abrir ? 'Cerrar todos' : 'Abrir todos';
+});
 </script>
 </body>
 </html>

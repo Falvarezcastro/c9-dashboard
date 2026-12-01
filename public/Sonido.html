@@ -208,7 +208,7 @@
     .g-head > div{padding:6px 4px;border-right:1px solid var(--line2);font-size:10px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.06em}
     .g-head .name-col{text-align:left;padding-left:14px;font-size:13px;position:sticky;left:0;z-index:300;background:var(--gantt-head);box-shadow:2px 0 0 var(--line2)}
     .group-title{padding:4px 10px;background:var(--gantt-head);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--muted);transition:background .2s}
-    .g-row{min-height:90px;border-bottom:2px solid var(--line2);position:relative;background:var(--gantt-cell);transition:background .2s}
+    .g-row{min-height:90px;border-bottom:3px solid var(--line);position:relative;background:var(--gantt-cell);transition:background .2s}
     .g-row > div{border-right:1px solid var(--line2)}
     .name-cell{position:sticky;left:0;z-index:150;background:var(--gantt-cell);padding:8px 10px;display:flex;flex-direction:column;justify-content:center;box-shadow:2px 0 0 var(--line2)}
     .name-cell .name{font-weight:800;font-size:19px;line-height:1.1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -287,6 +287,14 @@
     .vac-periodo-item .dias{color:var(--muted);font-size:11px}
     .vac-periodo-item .notas{color:var(--muted);font-size:11px;font-style:italic}
     .vac-periodo-item .acciones{margin-left:auto;display:flex;gap:5px}
+    .mail-import-modal{max-width:860px;width:95vw}
+    .mail-import-preview{width:100%;border-collapse:collapse;font-size:12px}
+    .mail-import-preview th{background:var(--blue);color:#fff;padding:6px 10px;text-align:left;font-size:11px;font-weight:700;white-space:nowrap}
+    .mail-import-preview td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    .mail-import-preview tr.sin-match td{background:#fff9e6}
+    .mail-import-preview tr.con-match td{background:transparent}
+    .mail-import-preview .nombre-match{font-weight:700;font-size:12px}
+    .mail-import-preview .nombre-no-match{color:#b45309;font-weight:700;font-size:11px}
     .prog-checklist{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px}
     .prog-item{display:grid;grid-template-columns:22px 1fr 45px 45px 80px 80px;gap:4px;align-items:center;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
     .prog-item .prog-est,.prog-item .prog-ctrl{font-size:11px;color:var(--sub);text-align:center;font-weight:500}
@@ -397,6 +405,18 @@
 .est-ref-grabado{border:2px dashed rgba(255,255,255,.55);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.14),rgba(255,255,255,.14) 3px,rgba(0,0,0,.14) 3px,rgba(0,0,0,.14) 6px)}
 .est-ref-especial{border:2px solid #f59e0b;box-shadow:0 0 8px rgba(245,158,11,.45)}
 
+  /* ===== PRINT / PDF ===== */
+  @media print {
+    @page { size: A3 landscape; margin: 6mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .topbar, .tabs, .wrap > .panel:not(#ganttPanelBody), .fd-date { display: none !important; }
+    .wrap { padding: 0 !important; max-width: 100% !important; }
+    #ganttPanelBody { display: block !important; overflow: visible !important; padding: 4px !important; }
+    .gantt-wrap { max-height: none !important; overflow: visible !important; height: auto !important; }
+    #estudiosGanttWrap { overflow: visible !important; }
+    #print-header { display: flex !important; }
+  }
+  #print-header { display: none; align-items: center; gap: 10px; padding: 4px 0 8px; font-size: 13px; font-weight: 700; color: var(--text); border-bottom: 2px solid var(--line); margin-bottom: 8px; }
 </style>
 </head>
 <body class="theme-claro">
@@ -471,6 +491,7 @@
         <button class="btn primary" id="btnActualizar">ACTUALIZAR</button>
         <button class="btn" id="btnRecargarBase" title="Recarga operadores, programas y ausencias">↺ RECARGAR BASE</button>
         <button class="btn" id="btnEnviarPdf">ENVIAR PDF A MI MAIL</button>
+        <button class="btn" id="btnWhatsApp" onclick="compartirGanttWA()" title="Genera PDF del Gantt" style="background:#e53935;border-color:#e53935;color:#fff">📄 PDF</button>
       </div>
     </div>
 
@@ -507,6 +528,7 @@
     </div>
 
     <div class="panel" id="ganttPanelBody">
+      <div id="print-header"></div>
       <!-- Aviso de programas sin operador asignado -->
       <div id="alertaSinOperador" style="display:none;margin-bottom:8px;padding:10px 14px;background:#fff4e5;border:1px solid #f0c97a;border-left:4px solid #d97706;border-radius:10px;color:#7a4f00;font-size:13px;line-height:1.5"></div>
       <!-- Sección fija: Controles y Estudios -->
@@ -672,6 +694,7 @@
         <span style="font-size:20px;font-weight:700;color:var(--blue);min-width:55px;text-align:center" id="vacAñoLabel">2026</span>
         <button class="btn" id="vacBtnNext">AÑO →</button>
         <button class="btn" id="vacBtnRecargar">↺ Recargar</button>
+        <button class="btn" onclick="mailImportAbrir()" style="background:var(--blue);color:#fff;border-color:var(--blue)">📧 Importar mail</button>
         <div class="vac-leyenda" id="vacLeyenda" style="margin-left:auto"></div>
       </div>
       <div class="vac-gantt-wrap">
@@ -680,6 +703,43 @@
     </div>
 
   </div><!-- /wrap -->
+
+  <!-- MODAL IMPORTAR LICENCIAS DESDE MAIL -->
+  <div class="vac-modal-overlay" id="modalImportMail">
+    <div class="vac-modal mail-import-modal">
+      <h3>📧 Importar licencias desde mail</h3>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Pegá el texto del mail del jefe de área. El sistema detecta nombres, legajos y fechas automáticamente.</div>
+      <textarea id="mailImportTexto" style="width:100%;height:130px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;background:var(--panel);color:var(--text);resize:vertical;font-family:monospace;box-sizing:border-box" placeholder="Pegá el contenido del mail aquí..."></textarea>
+      <div style="display:flex;gap:8px;margin:10px 0">
+        <button class="btn primary" onclick="mailImportInterpretar()">🔍 Interpretar</button>
+        <button class="btn" onclick="mailImportCerrar()">✕ Cancelar</button>
+      </div>
+      <div id="mailImportMsg" style="display:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:10px"></div>
+      <div id="mailImportPreviewWrap" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px" id="mailImportPreviewTitle"></div>
+        <div style="overflow-x:auto;border:1px solid var(--line);border-radius:8px">
+          <table class="mail-import-preview">
+            <thead>
+              <tr>
+                <th style="width:28px"></th>
+                <th>Operador</th>
+                <th>Legajo</th>
+                <th>Tipo</th>
+                <th>Desde</th>
+                <th>Hasta</th>
+                <th style="width:32px"></th>
+              </tr>
+            </thead>
+            <tbody id="mailImportPreviewBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn primary" style="flex:1" onclick="mailImportConfirmar()">💾 Confirmar e importar</button>
+          <button class="btn" onclick="mailImportCerrar()">✕ Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL LICENCIAS -->
   <div class="vac-modal-overlay" id="modalVacaciones">
@@ -1250,17 +1310,21 @@ function sndTapeBindProgramaSelectReal(){
 
     // ========== FIREBASE AUTH ==========
     let currentUser = null;
+    let _authStateChecked = false;
 
     // Este módulo usa la sesión ya abierta desde el index.
     // No inicia sesión anónima y no toca la sesión existente.
     auth.onAuthStateChanged(user => {
+      if (_authStateChecked) return;
+      _authStateChecked = true;
       if (user) {
         currentUser = user;
         try { localStorage.setItem('c9_user_email', user.email); } catch(e){}
         loadData();
-      } else {
+      }
+      else {
         console.log('[Auth] Sin sesión activa, redirigiendo al panel principal...');
-        window.location.replace('/');
+        setTimeout(() => { if (!currentUser) window.location.replace('/'); }, 1200);
       }
     });
 
@@ -1884,17 +1948,21 @@ function sndTapeBindProgramaSelectReal(){
 
     function normalizeEstudio(value) {
       const raw = String(value || '').trim();
-      if (!raw) return '';
-      const m = raw.match(/(?:est\.?\s*)(\d+)/i);
+      if (!raw || raw === '-') return '';
+      const compact = raw.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const m = compact.match(/(?:est(?:udio)?\.?\s*)(\d+)/i);
       if (m) return `Est. ${Number(m[1])}`;
+      if (/^\d+$/.test(compact)) return `Est. ${Number(compact)}`;
       return raw;
     }
 
     function normalizeControl(value) {
       const raw = String(value || '').trim().toUpperCase();
       if (!raw || raw === '-') return '';
-      if (raw === 'CONTROL 4') return 'C4';
-      if (raw === 'CONTROL 8') return 'C8';
+      if (raw === 'CONTROL 4' || raw === 'CONTROL_4' || raw === 'CONTROL-4') return 'C4';
+      if (raw === 'CONTROL 8' || raw === 'CONTROL_8' || raw === 'CONTROL-8') return 'C8';
+      const m = raw.match(/^CONTROL[\s._-]*(\d+)$/);
+      if (m) return `C${m[1]}`;
       return raw;
     }
 
@@ -3065,8 +3133,8 @@ function sndTapeBindProgramaSelectReal(){
     async function vacInit(){
       if(!vacState.inited){
         vacState.inited = true;
-        $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
-        $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
+        $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); vacScrollAFecha(); });
+        $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); vacScrollAFecha(); });
         $('vacBtnRecargar').addEventListener('click', async ()=>{ staticCache.operadores=null; staticCache.ausencias=null; await loadStaticData(); vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); vacScrollAFecha(); });
       }
       if(!staticCache.operadores) await loadStaticData();
@@ -3081,12 +3149,15 @@ function sndTapeBindProgramaSelectReal(){
 
     function vacScrollAFecha(){
       const fechaActual = state.fecha || new Date().toISOString().slice(0,10);
-      const año = parseInt(fechaActual.slice(0,4));
-      const mes  = parseInt(fechaActual.slice(5,7)) - 1;
-      const dia  = parseInt(fechaActual.slice(8,10));
-      const diasHastaHoy = Math.floor((new Date(año,mes,dia) - new Date(año,0,1)) / 86400000);
+      const añoHoy = parseInt(fechaActual.slice(0,4));
+      let dias = 0;
+      if(vacState.año === añoHoy){
+        const mes = parseInt(fechaActual.slice(5,7)) - 1;
+        const dia = parseInt(fechaActual.slice(8,10));
+        dias = Math.floor((new Date(añoHoy,mes,dia) - new Date(añoHoy,0,1)) / 86400000);
+      }
       const wrap = document.querySelector('.vac-gantt-wrap');
-      if(wrap) wrap.scrollLeft = Math.max(0, diasHastaHoy * 21 - 100);
+      if(wrap) wrap.scrollLeft = Math.max(0, dias * 21 - 100);
     }
 
     function vacRenderGantt(){
@@ -4387,6 +4458,397 @@ function tBindActiveFieldSync(){
   }
 })();
 
+function compartirGanttWA() {
+  const btn = document.getElementById('btnWhatsApp');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Preparando...'; }
+  try {
+    const fechaVal = document.getElementById('fecha')?.value || '';
+    const printHeader = document.getElementById('print-header');
+    if(printHeader) {
+      if(fechaVal) {
+        const d = new Date(fechaVal + 'T12:00:00');
+        const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+        printHeader.innerHTML = '<strong>SONIDO &nbsp;·&nbsp; ' + d.toLocaleDateString('es-AR', opts).toUpperCase() + '</strong>';
+      } else { printHeader.innerHTML = '<strong>SONIDO</strong>'; }
+    }
+    const toExpand = document.querySelectorAll('.gantt-wrap, #ganttPanelBody, #estudiosGanttWrap');
+    const saved = Array.from(toExpand).map(w => ({ el:w, mh:w.style.maxHeight, ov:w.style.overflow }));
+    toExpand.forEach(w => { w.style.maxHeight='none'; w.style.overflow='visible'; });
+    window.print();
+    setTimeout(() => {
+      saved.forEach(s => { s.el.style.maxHeight=s.mh; s.el.style.overflow=s.ov; });
+      if(btn){ btn.disabled=false; btn.textContent='📄 PDF'; }
+    }, 1200);
+  } catch(e) {
+    console.error(e);
+    if(btn){ btn.disabled=false; btn.textContent='📄 PDF'; }
+  }
+}
+
+
+    // ══════════════════════════════════════════
+    //  MÓDULO IMPORTAR LICENCIAS DESDE MAIL
+    // ══════════════════════════════════════════
+    let mailImportRows = [];
+
+    const MESES_MAIL = {
+      'enero':1,'febrero':2,'marzo':3,'abril':4,'mayo':5,'junio':6,
+      'julio':7,'agosto':8,'septiembre':9,'octubre':10,'noviembre':11,'diciembre':12
+    };
+    const RE_DIA_SEMANA = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s+/gi;
+
+    function mailNormStr(s){
+      return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
+        .toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+    }
+
+    function mailFechaToIso(d, m, y, refYear){
+      const day=parseInt(d), mon=parseInt(m);
+      const yr = y ? (parseInt(y)<100 ? 2000+parseInt(y) : parseInt(y)) : refYear;
+      if(isNaN(day)||isNaN(mon)||day<1||day>31||mon<1||mon>12) return null;
+      return `${yr}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    }
+
+    function mailRestarUnDia(iso){
+      const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10);
+    }
+
+    // Busca TODAS las fechas en un texto — prioridad por especificidad, dedup por posición
+    function mailScanFechas(texto, refYear){
+      const hits=[];
+      const s=texto
+        .replace(RE_DIA_SEMANA,'')
+        .replace(/\bdel?\s+(\d{4})\b/gi,'$1')
+        .replace(/\bde\s+(\d{4})\b/gi,'$1');
+      let m;
+      // P1 (máxima): español con año explícito  "4 de Enero 2027"
+      const rP1=/(\d{1,2})\s+de\s+([a-záéíóúñü]+)\s+(\d{4})/gi;
+      while((m=rP1.exec(s))!==null){
+        const mes=MESES_MAIL[m[2].toLowerCase()];
+        const iso=mes?mailFechaToIso(m[1],mes,m[3],refYear):null;
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:1});
+      }
+      // P2: numérico con año  "15/01/2027"
+      const rP2=/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/g;
+      while((m=rP2.exec(texto))!==null){
+        const iso=mailFechaToIso(m[1],m[2],m[3],refYear);
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:2});
+      }
+      // P3: español sin año  "4 de Enero"
+      const rP3=/(\d{1,2})\s+de\s+([a-záéíóúñü]+)/gi;
+      while((m=rP3.exec(s))!==null){
+        if(/^\d{4}$/.test(m[2])) continue;
+        const mes=MESES_MAIL[m[2].toLowerCase()];
+        const iso=mes?mailFechaToIso(m[1],mes,null,refYear):null;
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:3});
+      }
+      // P4: numérico sin año  "15/01"
+      const rP4=/\b(\d{1,2})[\/\-](\d{1,2})\b/g;
+      while((m=rP4.exec(texto))!==null){
+        const iso=mailFechaToIso(m[1],m[2],null,refYear);
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:4});
+      }
+      // Ordenar por prioridad (menor = mejor), luego posición
+      hits.sort((a,b)=>a.pri-b.pri||a.pos-b.pos);
+      // Dedup: cada posición solo la gana el hit de mayor prioridad
+      const claimed=[], isoSeen=new Set(), result=[];
+      for(const h of hits){
+        if(isoSeen.has(h.iso)) continue;
+        const overlap=claimed.some(c=>h.pos<c.pos+c.len+2 && h.pos+h.len+2>c.pos);
+        if(overlap) continue;
+        isoSeen.add(h.iso);
+        claimed.push({pos:h.pos,len:h.len});
+        result.push({iso:h.iso,pos:h.pos});
+      }
+      return result.sort((a,b)=>a.pos-b.pos);
+    }
+
+    function mailExtraerLegajo(texto){
+      const nums=(texto.match(/\b(\d{3,6})\b/g)||[]);
+      return nums.find(n=>{ const v=parseInt(n); return !(v>=1900&&v<=2100); })||null;
+    }
+
+    function mailExtraerTipo(texto){
+      const t=texto.toLowerCase();
+      if(/vacaciones|vacac/.test(t)) return 'Vacaciones';
+      if(/franco\s+compensatorio|compensatorio/.test(t)) return 'Compensatorio';
+      if(/franco/.test(t)) return 'Franco';
+      if(/licencia/.test(t)) return 'Vacaciones';
+      return null;
+    }
+
+    // ¿El bloque usa "reintegro/reincorporación" como segunda fecha?
+    // Si sí, la segunda fecha debe restarle 1 día (es el día de vuelta, no el último de vacaciones)
+    function mailEsFormatoReintegro(texto){
+      return /reintegro|reincorporac/i.test(texto);
+    }
+
+    function mailBuscarOp(texto, legajo){
+      const ops=staticCache.operadores||[];
+      if(legajo){
+        const norm=cleanStr(legajo);
+        const byLeg=ops.find(o=>cleanStr(o.legajo||'')===norm);
+        if(byLeg) return byLeg;
+      }
+      const textoN=mailNormStr(texto);
+      let best=null, bestScore=0;
+      for(const op of ops){
+        const opN=mailNormStr(op.nombre||'');
+        if(!opN) continue;
+        const parts=opN.split(' ').filter(p=>p.length>2);
+        if(!parts.length) continue;
+        const score=parts.filter(p=>textoN.includes(p)).length/parts.length;
+        if(score>0.6 && score>bestScore){ best=op; bestScore=score; }
+      }
+      return best;
+    }
+
+    function mailLimpiarNombre(texto){
+      return texto
+        .replace(/fecha\s+de\s+(salida|reintegro|reincorporaci[oó]n?|salid[ao])\s+/gi,'')
+        .replace(/\b\d{1,2}\s+de\s+[a-záéíóúñü]+(?:\s+\d{4})?\b/gi,'')
+        .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/g,'')
+        .replace(RE_DIA_SEMANA,'')
+        .replace(/\b(del?|al?|desde|hasta|vacaciones?|licencia|franco|compensatorio|legajo|reintegro|reincorporaci[oó]n?)\b/gi,'')
+        .replace(/\b\d{3,6}\b/g,'')
+        .replace(/[:\-\(\)\|\.,\.\.\s]+/g,' ').trim();
+    }
+
+    // Tipo por defecto para import: Vacaciones
+    function mailTipoDefault(){ return vacGetTipos().find(t=>t.nombre==='Vacaciones')?.nombre || vacGetTipos()[0]?.nombre || 'Vacaciones'; }
+
+    // ── Detectar si el texto tiene formato tabla (tabs, pipes, semicolons) ──
+    function mailEsTabla(texto){
+      const lineas=texto.split('\n').filter(l=>l.trim());
+      const conTabs=lineas.filter(l=>l.includes('\t')).length;
+      const conPipe=lineas.filter(l=>l.includes('|')).length;
+      const conSemi=lineas.filter(l=>(l.match(/;/g)||[]).length>=2).length;
+      return conTabs > lineas.length*0.4 || conPipe > lineas.length*0.4 || conSemi > lineas.length*0.4;
+    }
+
+    function mailDetectarSeparador(texto){
+      if((texto.match(/\t/g)||[]).length > (texto.match(/\|/g)||[]).length) return '\t';
+      if((texto.match(/\|/g)||[]).length > 2) return '|';
+      return ';';
+    }
+
+    // Mapeá columnas de una tabla a {nombre, legajo, desde, hasta, tipo}
+    function mailParsearTabla(texto, refYear){
+      const sep=mailDetectarSeparador(texto);
+      const lineas=texto.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
+      if(!lineas.length) return [];
+
+      // Intentar leer encabezado
+      const cabecera=lineas[0].split(sep).map(c=>mailNormStr(c));
+      const colNombre=cabecera.findIndex(c=>/nombre|apellido|empleado|operador/.test(c));
+      const colLegajo=cabecera.findIndex(c=>/legajo|leg|dni|id/.test(c));
+      const colDesde=cabecera.findIndex(c=>/desde|inicio|salida|fecha.?ini|vacacion/.test(c));
+      const colHasta=cabecera.findIndex(c=>/hasta|fin|reintegro|reincorporac|fecha.?fin|vuelta/.test(c));
+      const colTipo=cabecera.findIndex(c=>/tipo|licencia|motivo/.test(c));
+
+      const tieneCabecera = colNombre>=0||colLegajo>=0||colDesde>=0||colHasta>=0;
+      const inicio=tieneCabecera?1:0;
+      const primerTipo=mailTipoDefault();
+      const rows=[];
+
+      for(let i=inicio;i<lineas.length;i++){
+        const campos=lineas[i].split(sep).map(c=>c.replace(/^\||\|$/g,'').trim());
+        if(campos.length<2) continue;
+        if(/^[-=\s|]+$/.test(lineas[i])) continue; // separador de tabla
+
+        // Buscar fechas en todos los campos
+        let desde=null, hasta=null;
+        const fechasPorCampo=campos.map(c=>mailScanFechas(c,refYear));
+        const primerTipoCampo=vacGetTipos()[0]?.nombre||'Vacaciones';
+
+        if(colDesde>=0 && colDesde<fechasPorCampo.length && fechasPorCampo[colDesde].length)
+          desde=fechasPorCampo[colDesde][0].iso;
+        if(colHasta>=0 && colHasta<fechasPorCampo.length && fechasPorCampo[colHasta].length)
+          hasta=fechasPorCampo[colHasta][0].iso;
+
+        // Sin columnas mapeadas: tomar las dos primeras fechas encontradas en la fila
+        if(!desde||!hasta){
+          const todasFechas=[];
+          fechasPorCampo.forEach(fs=>todasFechas.push(...fs));
+          todasFechas.sort((a,b)=>a.iso.localeCompare(b.iso));
+          if(todasFechas.length>=2){ desde=todasFechas[0].iso; hasta=todasFechas[1].iso; }
+          else if(todasFechas.length===1){ desde=todasFechas[0].iso; hasta=todasFechas[0].iso; }
+        }
+        if(!desde||!hasta) continue;
+
+        const nombreCampo = colNombre>=0 ? (campos[colNombre]||'') : campos.find(c=>!/^\d/.test(c)&&c.length>3)||'';
+        const legajoCampo = colLegajo>=0 ? (campos[colLegajo]||'') : mailExtraerLegajo(campos.join(' '));
+        const tipoCampo = colTipo>=0 ? (campos[colTipo]||primerTipo) : (mailExtraerTipo(lineas[i])||primerTipo);
+
+        const op=mailBuscarOp(nombreCampo+' '+campos.join(' '), legajoCampo);
+        rows.push({
+          opId:op?.id||null, nombreDetectado:mailLimpiarNombre(nombreCampo)||'(sin nombre)',
+          nombreOp:op?.nombre||null, legajo:legajoCampo||op?.legajo||'',
+          tipo:tipoCampo, desde, hasta, matched:!!op
+        });
+      }
+      return rows;
+    }
+
+    // ── Parser prosa (bloques y líneas) ──
+    function mailParsearProsa(texto, refYear){
+      const primerTipo=mailTipoDefault();
+      // Pre-proceso: normalizar saltos y separadores
+      const textoUnido=texto
+        .replace(/\r\n/g,'\n').replace(/\r/g,'\n')
+        .replace(/\n(\s*\d{4}\b)/g,' $1')       // año en línea siguiente
+        .replace(/\n(\s*de\b)/gi,' $1')          // "de 2027" en línea siguiente
+        .replace(/\n\s*[.·•]+\s*\n/g,'\n\n');   // líneas solo con "." → separador
+
+      const rows=[];
+
+      const procesarBloque=(bloque)=>{
+        const bl=bloque.replace(/\n/g,' ').replace(/\s+/g,' ').trim();
+        // Quitar contenido entre paréntesis para fechas/tipo (pero legajo se extrae del original)
+        const blSinParens=bl.replace(/\([^)]{0,300}\)/g,' ').replace(/\s+/g,' ').trim();
+        const legajo=mailExtraerLegajo(bl); // extraer del original para capturar "(Legajo XXXX)"
+        const tipo=mailExtraerTipo(blSinParens)||primerTipo;
+        const fechas=mailScanFechas(blSinParens, refYear);
+        if(fechas.length<2) return;
+        let desde=fechas[0].iso, hasta=fechas[1].iso;
+        if(desde>hasta){ [desde,hasta]=[hasta,desde]; }
+        // Si el bloque menciona "reintegro/reincorporación", hasta = segunda fecha - 1 día
+        if(mailEsFormatoReintegro(blSinParens)) hasta=mailRestarUnDia(hasta);
+        if(desde>hasta) hasta=desde; // sanidad
+        const op=mailBuscarOp(blSinParens,legajo);
+        const nombre=mailLimpiarNombre(blSinParens)||op?.nombre||'(sin nombre)';
+        rows.push({ opId:op?.id||null, nombreDetectado:nombre, nombreOp:op?.nombre||null,
+          legajo:legajo||op?.legajo||'', tipo, desde, hasta, matched:!!op });
+      };
+
+      // Intentar bloques (doble newline)
+      const bloques=textoUnido.split(/\n\s*\n/).filter(b=>b.trim().length>5);
+      if(bloques.length>1){ bloques.forEach(procesarBloque); }
+      else {
+        // Línea por línea
+        textoUnido.split('\n').map(l=>l.trim()).filter(l=>l.length>5).forEach((linea,i,arr)=>{
+          if(/^[-=_\s|]+$/.test(linea)) return;
+          procesarBloque(linea);
+          // Si la línea sola no tiene 2 fechas, intentar combinada con siguiente
+          if(!rows.length || rows[rows.length-1].desde===''){
+            if(i+1<arr.length) procesarBloque(linea+' '+arr[i+1]);
+          }
+        });
+      }
+      return rows;
+    }
+
+    function mailImportAbrir(){
+      if(!staticCache.operadores) loadStaticData();
+      $('mailImportTexto').value='';
+      $('mailImportMsg').style.display='none';
+      $('mailImportPreviewWrap').style.display='none';
+      mailImportRows=[];
+      $('modalImportMail').classList.add('show');
+    }
+
+    function mailImportCerrar(){ $('modalImportMail').classList.remove('show'); }
+
+    function mailImportShowMsg(txt, isError){
+      const el=$('mailImportMsg');
+      el.textContent=txt; el.style.display='block';
+      el.style.background=isError?'#fee2e2':'#dbeafe';
+      el.style.color=isError?'#b91c1c':'#1e40af';
+    }
+
+    function mailImportInterpretar(){
+      const textoRaw=$('mailImportTexto').value.trim();
+      if(!textoRaw){ mailImportShowMsg('Pegá el texto del mail primero.',true); return; }
+      const ops=staticCache.operadores||[];
+      if(!ops.length){ mailImportShowMsg('Cargando operadores... intentá de nuevo.',true); loadStaticData(); return; }
+
+      const refYear=vacState.año||new Date().getFullYear();
+
+      let rows;
+      if(mailEsTabla(textoRaw)){
+        rows=mailParsearTabla(textoRaw, refYear);
+      } else {
+        rows=mailParsearProsa(textoRaw, refYear);
+      }
+
+      // Deduplicar por opId+desde
+      const seen=new Set();
+      mailImportRows=rows.filter(r=>{
+        const k=(r.opId||r.nombreDetectado)+'|'+r.desde;
+        if(seen.has(k)) return false; seen.add(k); return true;
+      });
+
+      if(!mailImportRows.length){
+        mailImportShowMsg('No se detectaron registros con fechas. Revisá el formato.',true);
+        return;
+      }
+
+      const sinMatch=mailImportRows.filter(r=>!r.matched).length;
+      mailImportShowMsg(`${mailImportRows.length} registro(s) detectados.${sinMatch?' ⚠️ '+sinMatch+' sin operador.':''}`,false);
+
+      const tipos=vacGetTipos();
+      const tiposOpts=tipos.map(t=>`<option value="${escapeAttr(t.nombre)}">${escapeHtml(t.nombre)}</option>`).join('');
+
+      $('mailImportPreviewBody').innerHTML=mailImportRows.map((r,idx)=>{
+        const cls=r.matched?'con-match':'sin-match';
+        const badge=r.matched?'✅':'⚠️';
+        const nombre=r.matched
+          ? `<span class="nombre-match">${escapeHtml(r.nombreOp)}</span>`
+          : `<span class="nombre-no-match">⚠️ No encontrado<br><small style="color:var(--muted);font-weight:400">${escapeHtml(r.nombreDetectado)}</small></span>`;
+        const selTipo=tiposOpts.replace(`value="${escapeAttr(r.tipo)}"`,`value="${escapeAttr(r.tipo)}" selected`);
+        return `<tr class="${cls}" id="mirow-${idx}">
+          <td style="text-align:center;font-size:14px">${badge}</td>
+          <td>${nombre}</td>
+          <td style="color:var(--muted);font-size:11px">${escapeHtml(r.legajo||'-')}</td>
+          <td><select data-idx="${idx}" data-field="tipo" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px">${selTipo}</select></td>
+          <td><input type="date" value="${escapeAttr(r.desde)}" data-idx="${idx}" data-field="desde" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px"></td>
+          <td><input type="date" value="${escapeAttr(r.hasta)}" data-idx="${idx}" data-field="hasta" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px"></td>
+          <td><button onclick="mailImportEliminarRow(${idx})" style="border:none;background:none;color:var(--danger);font-size:15px;cursor:pointer" title="Eliminar">🗑️</button></td>
+        </tr>`;
+      }).join('');
+
+      $('mailImportPreviewTitle').innerHTML=`<b>${mailImportRows.length}</b> registro(s) detectados${sinMatch?` — <span style="color:#b45309">⚠️ ${sinMatch} sin operador (ignorados al guardar)</span>`:''}`;
+      $('mailImportPreviewWrap').style.display='block';
+    }
+
+    function mailImportUpdateRow(el){
+      const idx=parseInt(el.dataset.idx), field=el.dataset.field;
+      if(mailImportRows[idx]) mailImportRows[idx][field]=el.value;
+    }
+
+    function mailImportEliminarRow(idx){
+      mailImportRows[idx]=null;
+      const tr=document.getElementById('mirow-'+idx);
+      if(tr) tr.remove();
+    }
+
+    async function mailImportConfirmar(){
+      const validos=mailImportRows.filter(r=>r&&r.matched&&r.opId&&r.desde&&r.hasta);
+      if(!validos.length){ mailImportShowMsg('No hay registros con operador encontrado.',true); return; }
+      mailImportShowMsg(`Guardando ${validos.length} registro(s)...`,false);
+      try{
+        const ops=staticCache.operadores||[];
+        const cambios={};
+        for(const r of validos){
+          const op=ops.find(o=>o.id===r.opId); if(!op) continue;
+          if(!cambios[r.opId]) cambios[r.opId]=[...(op.licencias||[])];
+          const overlap=cambios[r.opId].find(p=>r.desde<=p.hasta&&r.hasta>=p.desde);
+          if(overlap){ console.warn(`Superposición ${op.nombre}: ${r.desde}-${r.hasta}`); continue; }
+          cambios[r.opId].push({tipo:r.tipo,desde:r.desde,hasta:r.hasta,notas:''});
+          cambios[r.opId].sort((a,b)=>a.desde.localeCompare(b.desde));
+        }
+        const batch=db.batch();
+        for(const [opId,licencias] of Object.entries(cambios)){
+          batch.update(db.collection('operadores').doc(opId),{licencias});
+          const op=ops.find(o=>o.id===opId); if(op) op.licencias=licencias;
+        }
+        await batch.commit();
+        mailImportShowMsg(`✅ ${Object.keys(cambios).length} operador(es) actualizados.`,false);
+        setTimeout(()=>{ mailImportCerrar(); vacRenderGantt(); renderAll(); },1200);
+      }catch(e){ mailImportShowMsg('Error: '+e.message,true); }
+    }
+
+    $('modalImportMail').addEventListener('click',e=>{ if(e.target===$('modalImportMail')) mailImportCerrar(); });
 </script>
 </body>
 </html>

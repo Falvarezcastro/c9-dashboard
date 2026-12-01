@@ -78,6 +78,23 @@ body{
   background:rgba(79,142,255,.08);
 }
 
+.fecha-actual{
+  font-family:'DM Mono',monospace;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.08em;
+  padding:6px 12px;
+  border:1px solid rgba(245,197,66,.35);
+  border-radius:6px;
+  color:var(--yellow);
+  background:rgba(245,197,66,.08);
+  white-space:nowrap;
+}
+
+@media print{
+  .fecha-actual{ display:none !important; }
+}
+
 .badge-firebase{
   border-color:rgba(255,160,0,.4);
   color:var(--orange);
@@ -271,6 +288,147 @@ textarea{
 .copy-info.visible{
   display:block;
 }
+
+/* Nuevo panel copiar/pegar/borrar */
+.copy-origen-box{
+  background: rgba(79,142,255,.08);
+  border: 1px solid rgba(79,142,255,.25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.copy-origen-label{
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.copy-origen-fecha{
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.copy-destinos-block{ margin-bottom: 14px; }
+.copy-destinos-block label{
+  display: block;
+  margin-bottom: 6px;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 600;
+}
+.copy-destinos-input{
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.copy-destinos-input input[type="date"]{ min-width: 160px; }
+.copy-destinos-input button{
+  background: rgba(79,142,255,.18);
+  border: 1px solid rgba(79,142,255,.5);
+  color: var(--blue);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.copy-destinos-input button:hover{ background: rgba(79,142,255,.30); }
+
+.copy-chips{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  min-height: 32px;
+}
+.copy-chip{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(79,142,255,.18);
+  border: 1px solid rgba(79,142,255,.45);
+  color: var(--txt);
+  padding: 6px 6px 6px 12px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.copy-chip-x{
+  background: rgba(255,107,107,.20);
+  border: 1px solid rgba(255,107,107,.50);
+  color: #ff9f9f;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+}
+.copy-chip-x:hover{ background: rgba(255,107,107,.35); }
+.copy-chip-empty{
+  font-size: 12px;
+  color: var(--dim);
+  font-style: italic;
+  padding: 6px 0;
+}
+
+.copy-actions-row{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.copy-actions-row button{ flex: 0 1 auto; }
+.danger-btn{
+  background: rgba(255,107,107,.18) !important;
+  border: 1px solid rgba(255,107,107,.55) !important;
+  color: #ffb3b3 !important;
+}
+.danger-btn:hover{ background: rgba(255,107,107,.30) !important; }
+
+/* Banner de modo edición */
+.edit-banner{
+  display:none;
+  margin: 0 0 14px 0;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, rgba(255,159,67,.18), rgba(255,107,107,.10));
+  border: 1.5px solid rgba(255,159,67,.55);
+  border-radius: 10px;
+  color: #ffb86b;
+  font-size: 13px;
+  font-weight: 600;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.edit-banner.visible{ display: flex; }
+.edit-banner .info{ display:flex; flex-direction:column; gap:2px; line-height:1.3; }
+.edit-banner .info .titulo{ font-size:11px; opacity:.8; text-transform:uppercase; letter-spacing:.06em; }
+.edit-banner .info .detalle{ font-size:14px; color:#ffd9b3; }
+.edit-banner button{
+  background: rgba(255,107,107,.20);
+  border: 1px solid rgba(255,107,107,.55);
+  color: #ffb3b3;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.edit-banner button:hover{ background: rgba(255,107,107,.30); }
 
 @media (max-width:700px){
   .copy-grid{
@@ -756,15 +914,7 @@ button.success:hover{background:#2db86d}
 </head>
 <body>
 
-<!-- LOGIN OVERLAY -->
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-box">
-    <h2>🔐 C9 Firebase</h2>
-    <div class="field">
-      <label>Email</label>
-      <input type="email" id="loginEmail" placeholder="tu@email.com" onkeydown="if(event.key==='Enter') doLogin()">
-    </div>
-    <div class="field">
+<div class="field">
       <label>Contraseña</label>
       <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') doLogin()">
     </div>
@@ -777,6 +927,7 @@ button.success:hover{background:#2db86d}
   <div class="logo">C9 · OPS</div>
   <div class="badge">CARGA ESTUDIOS</div>
   <div class="badge badge-firebase">🔥 FIREBASE</div>
+  <div class="fecha-actual" id="fechaActual">—</div>
   <div class="hspacer"></div>
   <div class="user-pill" id="userPill" style="display:none">
     <span id="userEmail">-</span>
@@ -788,6 +939,7 @@ button.success:hover{background:#2db86d}
 <div class="wrap">
   <div class="bar">
     <button onclick="loadBase()">↻ CARGAR BASE</button>
+    <button onclick="recargarProgramas()">↻ RECARGAR PROGRAMAS</button>
     <div class="info" id="info">Esperando conexión...</div>
   </div>
 
@@ -816,6 +968,14 @@ button.success:hover{background:#2db86d}
 
   <div class="card">
     <div class="tt">Carga de estudios y controles</div>
+
+    <div id="editBanner" class="edit-banner">
+      <div class="info">
+        <span class="titulo">✏️ Modo edición activo</span>
+        <span class="detalle" id="editBannerDetalle">—</span>
+      </div>
+      <button onclick="cancelarEdicion()" type="button">✕ Cancelar edición y agregar nuevo</button>
+    </div>
 
     <div class="grid">
       <div>
@@ -847,16 +1007,6 @@ button.success:hover{background:#2db86d}
         <label>Estudio</label>
         <select id="f-estudio">
           <option value="">— seleccionar —</option>
-          <option>Est. 1</option>
-          <option>Est. 3</option>
-          <option>Est. 4</option>
-          <option>Est. 6</option>
-          <option>Est. 7</option>
-          <option>Live U 1-2</option>
-          <option>Live U 3-4</option>
-          <option>Live U 5-6</option>
-          <option>Live U 7</option>
-          <option>Móvil Starlink</option>
         </select>
       </div>
 
@@ -864,9 +1014,6 @@ button.success:hover{background:#2db86d}
         <label>Control</label>
         <select id="f-control">
           <option value="">— seleccionar —</option>
-          <option>C4</option>
-          <option>C8</option>
-          <option>-</option>
         </select>
       </div>
 
@@ -898,30 +1045,37 @@ button.success:hover{background:#2db86d}
     <div id="msg" class="msg"></div>
 
     <div class="actions">
-      <button class="primary" onclick="guardar()">GUARDAR BLOQUE</button>
+      <button id="btnGuardar" class="primary" onclick="guardar()">+ AGREGAR BLOQUE</button>
       <button onclick="limpiar()">LIMPIAR</button>
       <button id="btnEmail" style="display:none" onclick="abrirPanelEmail()">📧 NOTIFICAR CAMBIO</button>
       <button id="btnConfigEmail" onclick="abrirModalConfig()">⚙️ Configurar email</button>
     </div>
   </div>
 
-  <!-- PANEL COPIAR/PEGAR -->
+  <!-- PANEL COPIAR/PEGAR/BORRAR -->
   <div class="copy-panel">
-    <div class="tt">📋 Copiar bloques de un día a otro</div>
-    <div class="copy-grid">
-      <div>
-        <label>Fecha origen (copiar de)</label>
-        <input id="copy-from" type="date">
-      </div>
-      <div class="copy-arrow">→</div>
-      <div>
-        <label>Fecha destino (pegar en)</label>
-        <input id="copy-to" type="date">
-      </div>
-      <div>
-        <button class="primary" onclick="copyDay()">📋 COPIAR SELECCIONADOS</button>
-      </div>
+    <div class="tt">📋 Copiar / borrar bloques</div>
+
+    <div class="copy-origen-box">
+      <div class="copy-origen-label">DÍA ORIGEN (el que estás viendo arriba):</div>
+      <div class="copy-origen-fecha" id="copyOrigenLabel">—</div>
     </div>
+
+    <div class="copy-destinos-block">
+      <label>Días destino — agregá uno o varios:</label>
+      <div class="copy-destinos-input">
+        <input id="copyDestInput" type="date">
+        <button onclick="agregarFechaDestino()" type="button">+ AGREGAR DESTINO</button>
+      </div>
+      <div id="copyDestinosList" class="copy-chips"></div>
+    </div>
+
+    <div class="copy-actions-row">
+      <button class="primary" onclick="copyDay(false)" type="button">📋 COPIAR TODO EL DÍA ORIGEN</button>
+      <button onclick="copyDay(true)" type="button">☑ COPIAR SOLO SELECCIONADOS</button>
+      <button class="danger-btn" onclick="eliminarSeleccionados()" type="button">🗑️ ELIMINAR SELECCIONADOS</button>
+    </div>
+
     <div id="copy-info" class="copy-info"></div>
   </div>
 
@@ -995,6 +1149,10 @@ button.success:hover{background:#2db86d}
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
+<!-- Integración CompensaDías (RRHH) -->
+<script src="c9-rrhh.js"></script>
+<script src="c9-feriado-banner.js"></script>
+
 <script>
 // ========== FIREBASE CONFIG ==========
 const firebaseConfig = {
@@ -1015,6 +1173,36 @@ const auth = firebase.auth();
 let programas = [];
 let estudios = [];
 let editDocId = null;
+var _programasCargados = false;
+const STATIC_CACHE_KEY = 'estudios_admin-programas-cache-v1';
+const STATIC_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos
+
+function getStaticCacheFromStorage(){
+  try {
+    const raw = localStorage.getItem(STATIC_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.timestamp || Date.now() - parsed.timestamp > STATIC_CACHE_TTL_MS){
+      localStorage.removeItem(STATIC_CACHE_KEY);
+      return null;
+    }
+    return parsed.data;
+  } catch(err){
+    localStorage.removeItem(STATIC_CACHE_KEY);
+    return null;
+  }
+}
+
+function saveStaticCacheToStorage(){
+  localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({
+    timestamp: Date.now(),
+    data: { programas }
+  }));
+}
+
+function clearStaticCacheStorage(){
+  localStorage.removeItem(STATIC_CACHE_KEY);
+}
 
 // ========== HELPERS ==========
 function hoyISO(){
@@ -1027,14 +1215,26 @@ const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábad
 function actualizarDiaSemana(){
   const val = document.getElementById('f-fecha').value;
   const el = document.getElementById('diaSemana');
-  if(!el) return;
-  if(!val){ el.textContent = ''; return; }
-  const d = new Date(val + 'T12:00:00');
-  el.textContent = DIAS[d.getDay()];
+  const elFija = document.getElementById('fechaActual');
+  if(el){
+    if(!val){ el.textContent = ''; }
+    else {
+      const d = new Date(val + 'T12:00:00');
+      el.textContent = DIAS[d.getDay()];
+    }
+  }
+  if(elFija){
+    if(!val){ elFija.textContent = '—'; }
+    else {
+      const d = new Date(val + 'T12:00:00');
+      elFija.textContent = '📅 ' + DIAS[d.getDay()] + ' ' + val;
+    }
+  }
 }
 
 function onFechaChange(){
   actualizarDiaSemana();
+  if(typeof actualizarLabelOrigen === 'function') actualizarLabelOrigen();
   loadBase();
 }
 
@@ -1049,6 +1249,7 @@ function navFecha(delta){
     input.value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   }
   actualizarDiaSemana();
+  if(typeof actualizarLabelOrigen === 'function') actualizarLabelOrigen();
   loadBase();
 }
 
@@ -1067,42 +1268,28 @@ function toggleTheme(){
 }
 
 // ========== AUTH ==========
-const ALLOWED_EMAILS = ['admin.jt@canal9.com'];
+let currentUser = null;
 
+function doLogin(){ return; }
+function doLogout(){ return; }
+
+// ========== AUTH (sesión del dashboard) ==========
+let _authChecked = false;
 auth.onAuthStateChanged(user => {
-  if(user && ALLOWED_EMAILS.includes(user.email)){
-    document.getElementById('loginOverlay').classList.add('hidden');
-    document.getElementById('userPill').style.display = 'flex';
-    document.getElementById('userEmail').textContent = user.email;
+  if(_authChecked) return;
+  _authChecked = true;
+  if(user){
+    currentUser = user;
+    const pill = document.getElementById('userPill');
+    if(pill) pill.style.display = 'none';
     loadProgramas();
     loadBase();
-  } else if(user){
-    auth.signOut();
-    const msg = document.getElementById('loginMsg');
-    if(msg){ msg.textContent = 'Sin acceso a esta sección.'; msg.className = 'login-msg error'; }
   } else {
-    document.getElementById('loginOverlay').classList.remove('hidden');
-    document.getElementById('userPill').style.display = 'none';
+    const pill = document.getElementById('userPill');
+    if(pill) pill.style.display = 'none';
+    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
   }
 });
-
-function doLogin(){
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPass').value;
-  const msg = document.getElementById('loginMsg');
-  msg.textContent = 'Ingresando...';
-  msg.className = 'login-msg';
-  auth.signInWithEmailAndPassword(email, pass)
-    .then(() => { msg.textContent = ''; })
-    .catch(() => {
-      msg.textContent = 'Email o contraseña incorrectos.';
-      msg.className = 'login-msg error';
-    });
-}
-
-function doLogout(){
-  auth.signOut();
-}
 
 // ========== UTILS ==========
 function maskTime(input){
@@ -1111,34 +1298,167 @@ function maskTime(input){
   input.value = v;
 }
 
+
+const ESTUDIOS_FIJOS = [
+  'Est. 1','Est. 3','Est. 4','Est. 6','Est. 7',
+  'Live U 1-2','Live U 3-4','Live U 5-6','Live U 7','Móvil Starlink'
+];
+const CONTROLES_FIJOS = ['C4','C8','-'];
+
+function uniqueNoVacios(arr){
+  return [...new Set((arr || []).map(v => String(v || '').trim()).filter(Boolean))];
+}
+
+function normalizarEstudioBase(valor){
+  const v = String(valor || '').trim();
+  if(!v) return '';
+  const low = v.toLowerCase();
+
+  const mapaExacto = {
+    '1': 'Est. 1',
+    '3': 'Est. 3',
+    '4': 'Est. 4',
+    '6': 'Est. 6',
+    '7': 'Est. 7',
+    'est 1': 'Est. 1',
+    'est 3': 'Est. 3',
+    'est 4': 'Est. 4',
+    'est 6': 'Est. 6',
+    'est 7': 'Est. 7',
+    'est. 1': 'Est. 1',
+    'est. 3': 'Est. 3',
+    'est. 4': 'Est. 4',
+    'est. 6': 'Est. 6',
+    'est. 7': 'Est. 7',
+    'live u 1-2': 'Live U 1-2',
+    'live u 3-4': 'Live U 3-4',
+    'live u 5-6': 'Live U 5-6',
+    'live u 7': 'Live U 7',
+    'movil starlink': 'Móvil Starlink',
+    'móvil starlink': 'Móvil Starlink',
+    'master': 'Master'
+  };
+
+  if (mapaExacto[low]) return mapaExacto[low];
+  const compact = low.replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+  const m = compact.match(/^est(?:udio)?\.?\s*(\d+)$/);
+  if (m) return `Est. ${Number(m[1])}`;
+  return v;
+}
+
+function normalizarControlBase(valor){
+  const v = String(valor || '').trim();
+  if(!v) return '';
+  const low = v.toLowerCase().replace(/\s+/g,' ');
+
+  const mapaExacto = {
+    'control 4': 'C4',
+    'c4': 'C4',
+    'control 8': 'C8',
+    'c8': 'C8',
+    '-': '-',
+    'ar-12': 'AR-12',
+    'ar 12': 'AR-12',
+    'master': 'Master'
+  };
+
+  if (mapaExacto[low]) return mapaExacto[low];
+  const mCtrl = low.replace(/[_-]/g,' ').match(/^control\s*(\d+)$/);
+  if (mCtrl) return `C${mCtrl[1]}`;
+  return v.toUpperCase() === 'MASTER' ? 'Master' : v.toUpperCase();
+}
+
+function poblarSelect(selectId, valores, valorActual=''){
+  const sel = document.getElementById(selectId);
+  if(!sel) return;
+  const actual = valorActual || sel.value || '';
+  sel.innerHTML = '<option value="">— seleccionar —</option>';
+  uniqueNoVacios(valores).forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    sel.appendChild(opt);
+  });
+  if(actual){
+    const existe = [...sel.options].some(o => o.value === actual);
+    if(!existe){
+      const opt = document.createElement('option');
+      opt.value = actual;
+      opt.textContent = actual;
+      sel.appendChild(opt);
+    }
+    sel.value = actual;
+  }
+}
+
+function repoblarEstudiosYControles(valorEstudio='', valorControl=''){
+  const estudiosProgramas = programas.map(p => normalizarEstudioBase(p.estudio_base || p.estudio || ''));
+  const estudiosCargados = estudios.map(e => normalizarEstudioBase(e.estudio || ''));
+  const controlesProgramas = programas.map(p => normalizarControlBase(p.control_base || ''));
+  const controlesCargados = estudios.map(e => normalizarControlBase(e.control || ''));
+
+  const listaEstudios = [...ESTUDIOS_FIJOS, ...estudiosProgramas, ...estudiosCargados];
+  const listaControles = [...CONTROLES_FIJOS, ...controlesProgramas, ...controlesCargados];
+
+  poblarSelect('f-estudio', listaEstudios, valorEstudio ? normalizarEstudioBase(valorEstudio) : '');
+  poblarSelect('f-control', listaControles, valorControl ? normalizarControlBase(valorControl) : '');
+}
+
 // ========== LOAD PROGRAMAS ==========
-let _programasCargados = false;
 async function loadProgramas(){
-  if(_programasCargados) return;
   try {
+    const valorActual = document.getElementById('f-programa')?.value || '';
     const snap = await db.collection('programas').get();
     programas = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     _programasCargados = true;
-    
+    saveStaticCacheToStorage();
+
     const sel = document.getElementById('f-programa');
     sel.innerHTML = '<option value="">— seleccionar —</option>';
-    
+
     [...programas]
       .sort((a,b) => (a.nombre||'').localeCompare(b.nombre||'', 'es', {sensitivity:'base'}))
       .forEach(p => {
         const o = document.createElement('option');
-        o.value = p.nombre;
-        o.textContent = p.nombre;
+        o.value = p.nombre || '';
+        o.textContent = p.nombre || '';
+        o.dataset.estudio = p.estudio_base || p.estudio || '';
         o.dataset.control = p.control_base || '';
-        o.dataset.ini = p.hora_ini_base || '';
-        o.dataset.fin = p.hora_fin_base || '';
+        o.dataset.ini = p.hora_ini_base || p.hora_ini || '';
+        o.dataset.fin = p.hora_fin_base || p.hora_fin || '';
         o.dataset.color = p.color || '';
         sel.appendChild(o);
       });
 
+    if (valorActual) sel.value = valorActual;
     renderColores();
+    repoblarEstudiosYControles();
   } catch(err) {
     console.error('Error loading programas:', err);
+    const sel = document.getElementById('f-programa');
+    if (sel && sel.options.length <= 1) {
+      sel.innerHTML = '<option value="">Error cargando programas</option>';
+    }
+    document.getElementById('info').textContent = 'Error cargando programas: ' + err.message;
+  }
+}
+
+async function recargarProgramas(){
+  try {
+    localStorage.removeItem(STATIC_CACHE_KEY);
+    programas = [];
+    _programasCargados = false;
+
+    const sel = document.getElementById('f-programa');
+    if (sel) {
+      sel.innerHTML = '<option value="">— seleccionar —</option>';
+    }
+
+    await loadProgramas();
+    document.getElementById('info').textContent = 'Programas recargados desde Firebase ✓';
+  } catch(err) {
+    console.error('Error recargando programas:', err);
+    document.getElementById('info').textContent = 'Error recargando programas: ' + err.message;
   }
 }
 
@@ -1204,6 +1524,7 @@ async function saveColor(docId, nombre){
 // ========== LOAD BASE ==========
 async function loadBase(){
   try {
+    if(!_programasCargados) await loadProgramas();
     const fecha = document.getElementById('f-fecha').value || hoyISO();
     const verTodos = document.getElementById('chkVerTodos').checked;
     
@@ -1227,6 +1548,7 @@ async function loadBase(){
       const diasConBloques = [...new Set(estudios.map(e => e.fecha))];
       
       renderRows();
+      repoblarEstudiosYControles(document.getElementById('f-estudio').value, document.getElementById('f-control').value);
       document.getElementById('listTitle').textContent = `Bloques de ${diasConBloques.length} días con datos`;
       document.getElementById('info').textContent = `Firebase OK · ${programas.length} programas · ${estudios.length} bloques`;
     } else {
@@ -1239,6 +1561,7 @@ async function loadBase(){
       estudios = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       
       renderRows();
+      repoblarEstudiosYControles(document.getElementById('f-estudio').value, document.getElementById('f-control').value);
       document.getElementById('listTitle').textContent = `Bloques del día ${fecha}`;
       document.getElementById('info').textContent = `Firebase OK · ${estudios.length} bloques`;
     }
@@ -1276,8 +1599,8 @@ function renderRows(){
     row.className = 'row';
     row.innerHTML = `
       <div>${r.fecha || ''}</div>
-      <div>${r.estudio || ''}</div>
-      <div>${r.control || ''}</div>
+      <div>${normalizarEstudioBase(r.estudio || '')}</div>
+      <div>${normalizarControlBase(r.control || '')}</div>
       <div>${r.programa || ''}</div>
       <div>${r.hora_ini || ''}</div>
       <div>${r.hora_fin || ''}</div>
@@ -1320,20 +1643,28 @@ function renderGantt(){
   }
 
   // Rango horario: min inicio - max fin (redondeado a hora)
+  // Si un bloque cruza la medianoche (fin < ini), se suma 24h al fin.
   const mins = bloques.map(b => timeToMin(b.hora_ini)).filter(x=>x!==null);
-  const maxs = bloques.map(b => timeToMin(b.hora_fin)).filter(x=>x!==null);
+  const maxs = bloques.map(b => {
+    const ini = timeToMin(b.hora_ini);
+    let fin = timeToMin(b.hora_fin);
+    if(ini !== null && fin !== null && fin <= ini) fin += 1440;
+    return fin;
+  }).filter(x=>x!==null);
   let startH = Math.max(0, Math.floor(Math.min(...mins)/60));
   let endH   = Math.min(30, Math.ceil(Math.max(...maxs)/60));
   if(endH <= startH) endH = startH + 12;
+  // Padding de 1 hora al final para que el último bloque no se "muerda" en el borde
+  endH = Math.min(30, endH + 1);
   const totalMin = (endH - startH) * 60;
 
   // Estudios únicos ordenados
   const ORDER = ['Est. 1','Est. 3','Est. 4','Est. 6','Est. 7',
                  'Live U 1-2','Live U 3-4','Live U 5-6','Live U 7','Móvil Starlink'];
-  const estudiosPresentes = [...new Set(bloques.map(b=>b.estudio))];
+  const estudiosPresentes = [...new Set(bloques.map(b => normalizarEstudioBase(b.estudio)))];
   estudiosPresentes.sort((a,b)=>{
     const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
-    if(ia===-1 && ib===-1) return a.localeCompare(b);
+    if(ia===-1 && ib===-1) return String(a || '').localeCompare(String(b || ''), 'es', {sensitivity:'base'});
     if(ia===-1) return 1; if(ib===-1) return -1;
     return ia - ib;
   });
@@ -1351,7 +1682,7 @@ function renderGantt(){
 
   // Fila por estudio
   estudiosPresentes.forEach(est => {
-    const bloquesEst = bloques.filter(b => b.estudio === est);
+    const bloquesEst = bloques.filter(b => normalizarEstudioBase(b.estudio) === est);
 
     html += `<div class="gantt-row">`;
     html += `<div class="gantt-label" title="${est}">${est}</div>`;
@@ -1359,8 +1690,9 @@ function renderGantt(){
 
     bloquesEst.forEach(b => {
       const ini = timeToMin(b.hora_ini);
-      const fin = timeToMin(b.hora_fin);
+      let fin = timeToMin(b.hora_fin);
       if(ini === null || fin === null) return;
+      if(fin <= ini) fin += 1440; // cruza medianoche
       const left = ((ini - startH*60) / totalMin * 100).toFixed(2);
       const width = Math.max(((fin - ini) / totalMin * 100), 0.5).toFixed(2);
 
@@ -1378,8 +1710,10 @@ function renderGantt(){
           : 'background:linear-gradient(135deg,#4f8eff,#2563eb)';
       }
 
-      const tip = `${b.programa} (${b.hora_ini}–${b.hora_fin}) [${b.modalidad||'VIVO'}]`;
-      html += `<div class="gantt-block" style="left:${left}%;width:${width}%;${bgStyle}" title="${tip}">${b.programa}</div>`;
+      const controlTexto = normalizarControlBase(b.control || '');
+      const textoBloque = controlTexto ? `${b.programa} · ${controlTexto}` : `${b.programa}`;
+      const tip = `${b.programa} (${b.hora_ini}–${b.hora_fin}) [${b.modalidad||'VIVO'}]${controlTexto ? ' · Ctrl: ' + controlTexto : ''}`;
+      html += `<div class="gantt-block" style="left:${left}%;width:${width}%;${bgStyle}" title="${tip}">${textoBloque}</div>`;
     });
 
     // Línea "ahora" si es hoy
@@ -1400,14 +1734,122 @@ function renderGantt(){
 }
 
 // ========== FORM ACTIONS ==========
+
+function normalizarEstudioBase(valor){
+  const v = String(valor || '').trim();
+  if(!v) return '';
+  const low = v.toLowerCase();
+
+  const mapaExacto = {
+    '1': 'Est. 1',
+    '3': 'Est. 3',
+    '4': 'Est. 4',
+    '6': 'Est. 6',
+    '7': 'Est. 7',
+    'est 1': 'Est. 1',
+    'est 3': 'Est. 3',
+    'est 4': 'Est. 4',
+    'est 6': 'Est. 6',
+    'est 7': 'Est. 7',
+    'est. 1': 'Est. 1',
+    'est. 3': 'Est. 3',
+    'est. 4': 'Est. 4',
+    'est. 6': 'Est. 6',
+    'est. 7': 'Est. 7',
+    'live u 1-2': 'Live U 1-2',
+    'live u 3-4': 'Live U 3-4',
+    'live u 5-6': 'Live U 5-6',
+    'live u 7': 'Live U 7',
+    'movil starlink': 'Móvil Starlink',
+    'móvil starlink': 'Móvil Starlink'
+  };
+
+  if (mapaExacto[low]) return mapaExacto[low];
+  const compact = low.replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+  const m = compact.match(/^est(?:udio)?\.?\s*(\d+)$/);
+  if (m) return `Est. ${Number(m[1])}`;
+  return v;
+}
+
+function normalizarControlBase(valor){
+  const v = String(valor || '').trim();
+  if(!v) return '';
+  const low = v.toLowerCase().replace(/\s+/g,' ');
+
+  const mapaExacto = {
+    'control 4': 'C4',
+    'c4': 'C4',
+    'control 8': 'C8',
+    'c8': 'C8',
+    '-': '-',
+    'ar-12': 'AR-12',
+    'ar 12': 'AR-12'
+  };
+
+  if (mapaExacto[low]) return mapaExacto[low];
+  const mCtrl = low.replace(/[_-]/g,' ').match(/^control\s*(\d+)$/);
+  if (mCtrl) return `C${mCtrl[1]}`;
+  return v.toUpperCase();
+}
+
 function onProgramaChange(){
   const sel = document.getElementById('f-programa');
+  const nombre = (sel.value || '').trim();
   const opt = sel.options[sel.selectedIndex];
-  if(!opt) return;
 
-  if(opt.dataset.control) document.getElementById('f-control').value = opt.dataset.control;
-  if(opt.dataset.ini && !document.getElementById('f-hora-ini').value) document.getElementById('f-hora-ini').value = opt.dataset.ini;
-  if(opt.dataset.fin && !document.getElementById('f-hora-fin').value) document.getElementById('f-hora-fin').value = opt.dataset.fin;
+  // PROTECCIÓN ANTI-SOBRESCRITURA:
+  // Si estoy editando un bloque y elijo un programa distinto al que estoy editando,
+  // significa que probablemente quiero CREAR uno nuevo, no machacar el viejo.
+  // Salgo del modo edición automáticamente.
+  if(editDocId && editOriginal && nombre && nombre !== (editOriginal.programa || '').trim()){
+    const msg = document.getElementById('msg');
+    const programaAnterior = editOriginal.programa || '(sin nombre)';
+    editDocId = null;
+    editOriginal = null;
+    ocultarBannerEdicion();
+    document.getElementById('btnEmail').style.display = 'none';
+    cerrarPanelEmail();
+    if(msg){
+      msg.className = 'msg ok';
+      msg.textContent = `✓ Salí del modo edición de "${programaAnterior}". Vas a agregar un bloque nuevo.`;
+    }
+  }
+
+  const campoEstudio = document.getElementById('f-estudio');
+  const campoControl = document.getElementById('f-control');
+  const campoIni = document.getElementById('f-hora-ini');
+  const campoFin = document.getElementById('f-hora-fin');
+
+  if(!nombre){
+    campoEstudio.value = '';
+    campoControl.value = '';
+    campoIni.value = '';
+    campoFin.value = '';
+    return;
+  }
+
+  let estudioBase = opt?.dataset?.estudio || '';
+  let controlBase = opt?.dataset?.control || '';
+  let horaIniBase = opt?.dataset?.ini || '';
+  let horaFinBase = opt?.dataset?.fin || '';
+
+  const progData = programas.find(p => (p.nombre || '').trim() === nombre);
+  if(progData){
+    estudioBase = estudioBase || progData.estudio_base || progData.estudio || '';
+    controlBase = controlBase || progData.control_base || '';
+    horaIniBase = horaIniBase || progData.hora_ini_base || progData.hora_ini || '';
+    horaFinBase = horaFinBase || progData.hora_fin_base || progData.hora_fin || '';
+  }
+
+  estudioBase = normalizarEstudioBase(estudioBase);
+  controlBase = normalizarControlBase(controlBase);
+
+  repoblarEstudiosYControles(estudioBase, controlBase);
+
+  campoEstudio.value = estudioBase || '';
+  campoControl.value = controlBase || '';
+  campoIni.value = horaIniBase || '';
+  campoFin.value = horaFinBase || '';
 }
 
 function editar(docId){
@@ -1418,8 +1860,9 @@ function editar(docId){
   editOriginal = { ...r };
   
   document.getElementById('f-fecha').value = r.fecha || '';
-  document.getElementById('f-estudio').value = r.estudio || '';
-  document.getElementById('f-control').value = r.control || '';
+  repoblarEstudiosYControles(r.estudio || '', r.control || '');
+  document.getElementById('f-estudio').value = normalizarEstudioBase(r.estudio || '');
+  document.getElementById('f-control').value = normalizarControlBase(r.control || '');
   document.getElementById('f-programa').value = r.programa || '';
   document.getElementById('f-hora-ini').value = r.hora_ini || '';
   document.getElementById('f-hora-fin').value = r.hora_fin || '';
@@ -1429,10 +1872,49 @@ function editar(docId){
   document.getElementById('btnEmail').style.display = 'inline-block';
   cerrarPanelEmail();
 
+  // Activar UI de modo edición
+  mostrarBannerEdicion(r);
+
   const msg = document.getElementById('msg');
   msg.className = 'msg ok';
   msg.textContent = 'Modo edición activo. Modificá y guardá.';
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== UI MODO EDICIÓN =====
+function mostrarBannerEdicion(r){
+  const banner = document.getElementById('editBanner');
+  const det = document.getElementById('editBannerDetalle');
+  const btn = document.getElementById('btnGuardar');
+  if(banner && det){
+    const estu = normalizarEstudioBase(r.estudio || '') || (r.estudio || '');
+    const ctl  = normalizarControlBase(r.control || '') || (r.control || '');
+    det.textContent = `${r.programa || '(sin nombre)'} · ${r.fecha || ''} · ${estu} ${ctl ? '· '+ctl : ''} · ${r.hora_ini || ''}–${r.hora_fin || ''}`;
+    banner.classList.add('visible');
+  }
+  if(btn) btn.textContent = '💾 ACTUALIZAR BLOQUE';
+}
+
+function ocultarBannerEdicion(){
+  const banner = document.getElementById('editBanner');
+  const btn = document.getElementById('btnGuardar');
+  if(banner) banner.classList.remove('visible');
+  if(btn) btn.textContent = '+ AGREGAR BLOQUE';
+}
+
+// Salir del modo edición sin tocar Firebase, dejando el form listo para crear nuevo
+function cancelarEdicion(){
+  editDocId = null;
+  editOriginal = null;
+  ocultarBannerEdicion();
+  document.getElementById('btnEmail').style.display = 'none';
+  cerrarPanelEmail();
+  const msg = document.getElementById('msg');
+  if(msg){
+    msg.className = 'msg ok';
+    msg.textContent = '✓ Saliste del modo edición. Ahora podés agregar un nuevo bloque.';
+    setTimeout(() => { if(msg.textContent.startsWith('✓ Saliste')) { msg.className='msg'; msg.textContent=''; } }, 4000);
+  }
 }
 
 async function guardar(){
@@ -1442,15 +1924,15 @@ async function guardar(){
 
   const data = {
     fecha: document.getElementById('f-fecha').value,
-    estudio: document.getElementById('f-estudio').value,
-    control: document.getElementById('f-control').value,
+    estudio: normalizarEstudioBase(document.getElementById('f-estudio').value),
+    control: normalizarControlBase(document.getElementById('f-control').value),
     programa: document.getElementById('f-programa').value,
     hora_ini: document.getElementById('f-hora-ini').value,
     hora_fin: document.getElementById('f-hora-fin').value,
     modalidad: document.getElementById('f-modalidad').value,
     observaciones: document.getElementById('f-obs').value,
     updated_at: firebase.firestore.FieldValue.serverTimestamp(),
-    updated_by: auth.currentUser?.email || 'unknown'
+    updated_by: 'unknown'
   };
 
   if(!data.fecha || !data.estudio || !data.programa || !data.hora_ini || !data.hora_fin){
@@ -1470,7 +1952,7 @@ async function guardar(){
     } else {
       // Crear nuevo documento
       data.created_at = firebase.firestore.FieldValue.serverTimestamp();
-      data.created_by = auth.currentUser?.email || 'unknown';
+      data.created_by = 'unknown';
       await db.collection('estudios_diario').add(data);
       msg.className = 'msg ok';
       msg.textContent = 'Bloque guardado correctamente';
@@ -1522,6 +2004,7 @@ function limpiar(){
   document.getElementById('msg').textContent = '';
   document.getElementById('btnEmail').style.display = 'none';
   cerrarPanelEmail();
+  ocultarBannerEdicion();
 }
 
 // ========== EMAIL CONFIG ==========
@@ -1682,148 +2165,221 @@ function toggleAllBloques(checked){
   document.querySelectorAll('.chk-bloque').forEach(chk => chk.checked = checked);
 }
 
-// ========== COPY DAY ==========
-async function copyDay(){
-  const fromDate = document.getElementById('copy-from').value;
-  const toDate = document.getElementById('copy-to').value;
-  const infoBox = document.getElementById('copy-info');
-  
-  infoBox.className = 'copy-info';
-  infoBox.textContent = '';
+// ========== COPY / DELETE ==========
+// Lista de fechas destino (chips)
+let fechasDestino = [];
 
-  if(!toDate){
-    infoBox.className = 'copy-info visible';
-    infoBox.style.background = 'rgba(255,107,107,.1)';
-    infoBox.style.borderColor = 'rgba(255,107,107,.25)';
-    infoBox.style.color = '#ff9f9f';
-    infoBox.textContent = '⚠ Seleccioná fecha destino';
+function actualizarLabelOrigen(){
+  const f = document.getElementById('f-fecha').value;
+  const lbl = document.getElementById('copyOrigenLabel');
+  if(lbl) lbl.textContent = f || '—';
+}
+
+function renderChipsDestino(){
+  const cont = document.getElementById('copyDestinosList');
+  if(!cont) return;
+  if(fechasDestino.length === 0){
+    cont.innerHTML = '<div class="copy-chip-empty">Todavía no agregaste ningún día destino</div>';
+    return;
+  }
+  cont.innerHTML = fechasDestino.map((f, i) =>
+    `<span class="copy-chip">📅 ${f}<span class="copy-chip-x" onclick="quitarFechaDestino(${i})" title="Quitar">×</span></span>`
+  ).join('');
+}
+
+function agregarFechaDestino(){
+  const input = document.getElementById('copyDestInput');
+  const f = (input.value || '').trim();
+  const origen = document.getElementById('f-fecha').value;
+  if(!f){
+    mostrarCopyInfo('⚠ Elegí una fecha destino antes de agregarla', 'err');
+    return;
+  }
+  if(f === origen){
+    mostrarCopyInfo('⚠ La fecha destino no puede ser igual al día origen', 'err');
+    return;
+  }
+  if(fechasDestino.includes(f)){
+    mostrarCopyInfo('⚠ Esa fecha ya está en la lista de destinos', 'err');
+    return;
+  }
+  fechasDestino.push(f);
+  fechasDestino.sort();
+  renderChipsDestino();
+  input.value = '';
+  mostrarCopyInfo(`✓ Destino agregado: ${f}`, 'ok');
+}
+
+function quitarFechaDestino(idx){
+  fechasDestino.splice(idx, 1);
+  renderChipsDestino();
+}
+
+function mostrarCopyInfo(texto, tipo){
+  // tipo: 'ok' verde, 'err' rojo, 'warn' amarillo, 'info' azul (default)
+  const infoBox = document.getElementById('copy-info');
+  if(!infoBox) return;
+  const colores = {
+    ok:   { bg:'rgba(67,217,123,.10)', bd:'rgba(67,217,123,.30)', fg:'#43d97b' },
+    err:  { bg:'rgba(255,107,107,.10)', bd:'rgba(255,107,107,.30)', fg:'#ff9f9f' },
+    warn: { bg:'rgba(245,197,66,.10)',  bd:'rgba(245,197,66,.30)',  fg:'#f5c542' },
+    info: { bg:'rgba(79,142,255,.10)',  bd:'rgba(79,142,255,.30)',  fg:'var(--blue)' }
+  };
+  const c = colores[tipo] || colores.info;
+  infoBox.className = 'copy-info visible';
+  infoBox.style.background = c.bg;
+  infoBox.style.borderColor = c.bd;
+  infoBox.style.color = c.fg;
+  infoBox.textContent = texto;
+}
+
+async function copyDay(soloSeleccionados){
+  const origen = document.getElementById('f-fecha').value;
+
+  if(!origen){
+    mostrarCopyInfo('⚠ No hay fecha origen. Seleccioná un día arriba.', 'err');
+    return;
+  }
+  if(fechasDestino.length === 0){
+    mostrarCopyInfo('⚠ Agregá al menos un día destino', 'err');
     return;
   }
 
-  // Obtener bloques seleccionados con checkboxes
-  const checksSeleccionados = document.querySelectorAll('.chk-bloque:checked');
+  // Determinar qué bloques copiar — SIEMPRE filtrando por día origen
   let bloquesACopiar = [];
-
-  if(checksSeleccionados.length > 0){
-    // Copiar solo los seleccionados
-    checksSeleccionados.forEach(chk => {
-      const docId = chk.dataset.id;
-      const bloque = estudios.find(e => e.id === docId);
-      if(bloque) bloquesACopiar.push(bloque);
-    });
-  } else if(fromDate){
-    // Si no hay seleccionados pero hay fecha origen, cargar de Firebase
-    infoBox.className = 'copy-info visible';
-    infoBox.style.background = 'rgba(79,142,255,.1)';
-    infoBox.style.borderColor = 'rgba(79,142,255,.25)';
-    infoBox.style.color = 'var(--blue)';
-    infoBox.textContent = '⏳ Cargando bloques del día origen...';
-
-    try {
-      const snap = await db.collection('estudios_diario')
-        .where('fecha', '==', fromDate)
-        .get();
-      bloquesACopiar = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    } catch(err) {
-      infoBox.style.background = 'rgba(255,107,107,.1)';
-      infoBox.style.borderColor = 'rgba(255,107,107,.25)';
-      infoBox.style.color = '#ff9f9f';
-      infoBox.textContent = '⚠ Error: ' + err.message;
+  if(soloSeleccionados){
+    const checks = document.querySelectorAll('.chk-bloque:checked');
+    if(checks.length === 0){
+      mostrarCopyInfo('⚠ No hay bloques seleccionados con los checkboxes', 'err');
       return;
     }
+    let ignorados = 0;
+    checks.forEach(chk => {
+      const bloque = estudios.find(e => e.id === chk.dataset.id);
+      if(!bloque) return;
+      // SOLO los que son del día origen
+      if(bloque.fecha === origen){
+        bloquesACopiar.push(bloque);
+      } else {
+        ignorados++;
+      }
+    });
+    if(bloquesACopiar.length === 0){
+      mostrarCopyInfo(`⚠ Ninguno de los seleccionados es del día origen (${origen}). Ignorados: ${ignorados}.`, 'err');
+      return;
+    }
+    if(ignorados > 0){
+      // Avisar pero seguir
+      mostrarCopyInfo(`ℹ Vas a copiar ${bloquesACopiar.length} del día ${origen}. ${ignorados} seleccionados de otras fechas fueron ignorados.`, 'info');
+    }
   } else {
-    infoBox.className = 'copy-info visible';
-    infoBox.style.background = 'rgba(255,107,107,.1)';
-    infoBox.style.borderColor = 'rgba(255,107,107,.25)';
-    infoBox.style.color = '#ff9f9f';
-    infoBox.textContent = '⚠ Seleccioná bloques con los checkboxes o ingresá una fecha origen';
-    return;
-  }
-
-  if(bloquesACopiar.length === 0){
-    infoBox.className = 'copy-info visible';
-    infoBox.style.background = 'rgba(245,197,66,.1)';
-    infoBox.style.borderColor = 'rgba(245,197,66,.25)';
-    infoBox.style.color = '#f5c542';
-    infoBox.textContent = '⚠ No hay bloques para copiar';
-    return;
-  }
-
-  // Verificar que no se copie al mismo día
-  const fechasOrigen = [...new Set(bloquesACopiar.map(b => b.fecha))];
-  if(fechasOrigen.length === 1 && fechasOrigen[0] === toDate){
-    infoBox.className = 'copy-info visible';
-    infoBox.style.background = 'rgba(255,107,107,.1)';
-    infoBox.style.borderColor = 'rgba(255,107,107,.25)';
-    infoBox.style.color = '#ff9f9f';
-    infoBox.textContent = '⚠ La fecha destino debe ser diferente a la fecha de los bloques';
-    return;
-  }
-
-  // Confirmar acción
-  const confirmMsg = `¿Copiar ${bloquesACopiar.length} bloque(s) a ${toDate}?\n\nBloques a copiar:\n` + 
-    bloquesACopiar.map(b => `• ${b.programa} (${b.estudio} · ${b.hora_ini}-${b.hora_fin})`).join('\n');
-  
-  if(!confirm(confirmMsg)){
-    infoBox.className = 'copy-info visible';
-    infoBox.textContent = 'Operación cancelada';
-    return;
-  }
-
-  infoBox.className = 'copy-info visible';
-  infoBox.style.background = 'rgba(79,142,255,.1)';
-  infoBox.style.borderColor = 'rgba(79,142,255,.25)';
-  infoBox.style.color = 'var(--blue)';
-  infoBox.textContent = '⏳ Copiando bloques...';
-
-  let copiados = 0;
-  let errores = 0;
-
-  // Copiar cada bloque a Firebase
-  for(const bloque of bloquesACopiar){
+    // Copiar TODO el día origen — bajar de Firebase para asegurar datos frescos
+    mostrarCopyInfo('⏳ Cargando bloques del día origen...', 'info');
     try {
-      const nuevoBloque = {
-        fecha: toDate,
-        estudio: bloque.estudio,
-        control: bloque.control,
-        programa: bloque.programa,
-        hora_ini: bloque.hora_ini,
-        hora_fin: bloque.hora_fin,
-        modalidad: bloque.modalidad || 'VIVO',
-        observaciones: bloque.observaciones || '',
-        created_at: firebase.firestore.FieldValue.serverTimestamp(),
-        created_by: auth.currentUser?.email || 'unknown'
-      };
-
-      await db.collection('estudios_diario').add(nuevoBloque);
-      copiados++;
-      infoBox.textContent = `⏳ Copiando bloques... (${copiados}/${bloquesACopiar.length})`;
-    } catch(e) {
-      errores++;
+      const snap = await db.collection('estudios_diario').where('fecha','==',origen).get();
+      bloquesACopiar = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch(err){
+      mostrarCopyInfo('⚠ Error: ' + err.message, 'err');
+      return;
+    }
+    if(bloquesACopiar.length === 0){
+      mostrarCopyInfo(`⚠ El día origen ${origen} no tiene bloques cargados`, 'warn');
+      return;
     }
   }
 
-  // Mostrar resultado
-  if(errores === 0){
-    infoBox.style.background = 'rgba(67,217,123,.1)';
-    infoBox.style.borderColor = 'rgba(67,217,123,.25)';
-    infoBox.style.color = '#43d97b';
-    infoBox.textContent = `✓ ${copiados} bloque(s) copiados exitosamente a ${toDate}`;
-  } else {
-    infoBox.style.background = 'rgba(245,197,66,.1)';
-    infoBox.style.borderColor = 'rgba(245,197,66,.25)';
-    infoBox.style.color = '#f5c542';
-    infoBox.textContent = `⚠ ${copiados} copiados, ${errores} con error`;
+  // Confirmar
+  const totalOps = bloquesACopiar.length * fechasDestino.length;
+  const resumenBloques = bloquesACopiar.map(b => `  • ${b.programa} (${b.estudio} · ${b.hora_ini}-${b.hora_fin})`).join('\n');
+  const resumenDest = fechasDestino.map(f => `  • ${f}`).join('\n');
+  const confirmMsg =
+    `Vas a copiar ${bloquesACopiar.length} bloque(s) a ${fechasDestino.length} día(s).\n` +
+    `Total de bloques nuevos a crear: ${totalOps}\n\n` +
+    `Bloques:\n${resumenBloques}\n\n` +
+    `Destinos:\n${resumenDest}\n\n` +
+    `¿Continuar?`;
+  if(!confirm(confirmMsg)){
+    mostrarCopyInfo('Operación cancelada', 'warn');
+    return;
   }
 
-  // Recargar
+  mostrarCopyInfo('⏳ Copiando bloques...', 'info');
+  let copiados = 0, errores = 0;
+  for(const destino of fechasDestino){
+    for(const bloque of bloquesACopiar){
+      try {
+        await db.collection('estudios_diario').add({
+          fecha: destino,
+          estudio: bloque.estudio,
+          control: bloque.control,
+          programa: bloque.programa,
+          hora_ini: bloque.hora_ini,
+          hora_fin: bloque.hora_fin,
+          modalidad: bloque.modalidad || 'VIVO',
+          observaciones: bloque.observaciones || '',
+          created_at: firebase.firestore.FieldValue.serverTimestamp(),
+          created_by: 'unknown'
+        });
+        copiados++;
+        mostrarCopyInfo(`⏳ Copiando... (${copiados}/${totalOps})`, 'info');
+      } catch(e){
+        errores++;
+        console.error('Error copiando bloque', bloque, 'a', destino, e);
+      }
+    }
+  }
+
+  if(errores === 0){
+    mostrarCopyInfo(`✓ ${copiados} bloque(s) copiados a ${fechasDestino.length} día(s) destino`, 'ok');
+  } else {
+    mostrarCopyInfo(`⚠ ${copiados} copiados, ${errores} con error`, 'warn');
+  }
+
   setTimeout(loadBase, 1000);
+}
+
+async function eliminarSeleccionados(){
+  const checks = document.querySelectorAll('.chk-bloque:checked');
+  if(checks.length === 0){
+    mostrarCopyInfo('⚠ No hay bloques seleccionados con los checkboxes', 'err');
+    return;
+  }
+  const aBorrar = [];
+  checks.forEach(chk => {
+    const bloque = estudios.find(e => e.id === chk.dataset.id);
+    if(bloque) aBorrar.push(bloque);
+  });
+  if(aBorrar.length === 0){
+    mostrarCopyInfo('⚠ Los seleccionados no se encontraron', 'err');
+    return;
+  }
+  const resumen = aBorrar.map(b => `  • ${b.fecha} · ${b.programa} (${b.estudio} ${b.hora_ini}-${b.hora_fin})`).join('\n');
+  if(!confirm(`¿ELIMINAR ${aBorrar.length} bloque(s)?\n\n${resumen}\n\nEsta acción NO se puede deshacer.`)) return;
+
+  mostrarCopyInfo('⏳ Eliminando...', 'info');
+  let borrados = 0, errores = 0;
+  for(const b of aBorrar){
+    try {
+      await db.collection('estudios_diario').doc(b.id).delete();
+      borrados++;
+      mostrarCopyInfo(`⏳ Eliminando... (${borrados}/${aBorrar.length})`, 'info');
+    } catch(e){
+      errores++;
+      console.error('Error eliminando', b, e);
+    }
+  }
+  if(errores === 0){
+    mostrarCopyInfo(`✓ ${borrados} bloque(s) eliminados`, 'ok');
+  } else {
+    mostrarCopyInfo(`⚠ ${borrados} eliminados, ${errores} con error`, 'warn');
+  }
+  setTimeout(loadBase, 800);
 }
 
 // ========== INIT ==========
 document.getElementById('f-fecha').value = hoyISO();
-document.getElementById('copy-from').value = hoyISO();
-document.getElementById('copy-to').value = hoyISO();
+actualizarLabelOrigen();
+renderChipsDestino();
 actualizarDiaSemana();
 const savedTheme = localStorage.getItem('c9_estudios_admin_theme') || 'dark';
 applyTheme(savedTheme);

@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C9 · Pañol · Entradas y salidas</title>
+  <style>
+    :root{
+      --bg:#f3f5f9; --panel:#ffffff; --line:#d7dde8; --line2:#e8edf5;
+      --text:#162033; --muted:#66748a; --blue:#2764ff; --blue-soft:#ecf2ff;
+      --green:#1fb56a; --yellow:#d29d15; --danger:#cf3c3c; --shadow:0 8px 18px rgba(17,24,39,.06);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1280px;margin:0 auto;padding:16px}
+    .topbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .topbar{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+    .brand-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    .pill{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--blue-soft);color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
+    .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .clock,.user{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-size:12px;font-weight:700}
+    .clock{color:var(--blue)}
+    .btn{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:13px;font-weight:800;cursor:pointer;transition:.15s ease}
+    .btn:hover{border-color:var(--blue);color:var(--blue)}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.primary:hover{background:#1f52dc;border-color:#1f52dc;color:#fff}
+    .btn.danger{background:#fff1f1;border-color:#ffc9c9;color:#b42318}
+    .btn.danger:hover{background:#cf3c3c;border-color:#cf3c3c;color:#fff}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+    .stat{padding:18px;text-align:center}
+    .stat .n{font-size:40px;font-weight:900;color:var(--blue);line-height:1;margin-bottom:6px}
+    .stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:800;letter-spacing:.06em}
+    .panel{padding:16px;margin-bottom:12px}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .panel-title h2{margin:0;font-size:22px}
+    .panel-title p{margin:4px 0 0;color:var(--muted);font-size:13px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .tab-btn{height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font-size:13px;font-weight:800;cursor:pointer}
+    .tab-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+    .toolbar,.form-grid,.filters-grid{display:grid;gap:12px}
+    .toolbar{grid-template-columns:1fr 1fr 1fr 1fr auto;align-items:end;margin-bottom:14px}
+    .form-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+    .filters-grid{grid-template-columns:1fr 1fr 1fr auto;align-items:end;margin-bottom:14px}
+    .field label{display:block;margin-bottom:6px;font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+    .field input,.field select,.field textarea{width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--text);font-size:14px;font-family:inherit}
+    .field textarea{min-height:90px;resize:vertical}
+    .form-full{grid-column:1 / -1}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .msg{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700}
+    .msg.show{display:block}.msg.ok{background:#ecfdf3;border:1px solid #abefc6;color:#067647}.msg.err{background:#fef3f2;border:1px solid #fecdca;color:#b42318}.msg.info{background:#eef4ff;border:1px solid #c9d9ff;color:#1d4ed8}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+    table{width:100%;border-collapse:collapse;min-width:1100px}
+    thead th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:12px 10px;border-bottom:1px solid var(--line);background:#fafbfd;position:sticky;top:0;z-index:2}
+    tbody td{padding:12px 10px;border-bottom:1px solid var(--line2);vertical-align:top;font-size:14px}
+    tbody tr:hover{background:#fafcff}
+    .subarea-badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;color:#0f172a;background:#eef2ff;border:1px solid #dbe4ff}
+    .small-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .small-actions .btn{height:34px;font-size:12px;border-radius:10px;padding:0 10px}
+    .bulk-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .bulk-toolbar .bulk-info{font-size:12px;color:var(--muted);font-weight:700}
+    .empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+    .vac-leyenda{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .vac-leyenda-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+    .vac-dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+    .vac-gantt-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+    .vac-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+    .vac-modal-overlay.show{display:flex}
+    .vac-modal{background:var(--panel);border-radius:16px;padding:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);color:var(--text)}
+    .vac-modal h3{margin:0 0 16px;font-size:18px}
+    .vac-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .vac-form-grid .full{grid-column:span 2}
+    .vac-form-grid label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+    .vac-form-grid input,.vac-form-grid select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)}
+    .vac-periodos-list{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+    .vac-periodo-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f6f8fc;margin-bottom:6px;font-size:13px;flex-wrap:wrap}
+    .vac-periodo-badge{padding:3px 8px;border-radius:5px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+    .vac-periodo-item .dias{color:var(--muted);font-size:11px}
+    .vac-periodo-item .notas{color:var(--muted);font-size:11px;font-style:italic}
+    .vac-periodo-item .acciones{margin-left:auto;display:flex;gap:5px}
+    .mail-import-modal{max-width:860px;width:95vw}
+    .mail-import-preview{width:100%;border-collapse:collapse;font-size:12px}
+    .mail-import-preview th{background:var(--blue);color:#fff;padding:6px 10px;text-align:left;font-size:11px;font-weight:700;white-space:nowrap}
+    .mail-import-preview td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    .mail-import-preview tr.sin-match td{background:#fff9e6}
+    .mail-import-preview tr.con-match td{background:transparent}
+    .mail-import-preview .nombre-match{font-weight:700;font-size:12px}
+    .mail-import-preview .nombre-no-match{color:#b45309;font-weight:700;font-size:11px}
+    
+    .vac-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .vac-grid-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-height:70vh}
+    .vac-grid{width:max-content;min-width:100%}
+    .vac-head{position:sticky;top:0;z-index:20;background:#f8fbff}
+    .vac-row{display:grid;border-bottom:1px solid var(--line2);min-height:44px}
+    .vac-name{position:sticky;left:0;z-index:15;background:#fff;border-right:1px solid var(--line);padding:8px 10px;font-size:12px;font-weight:700}
+    .vac-name small{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-top:2px}
+    .vac-cell{border-right:1px solid #eef2f7;min-height:44px}
+    .vac-weekend{background:#fafbfd}
+    .vac-month-start{box-shadow:inset 2px 0 0 #cbd5e1}
+    .vac-month-band{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:8px 0;text-align:center;border-right:1px solid var(--line)}
+    .vac-day-head{font-size:10px;color:var(--muted);text-align:center;padding:4px 0 6px;border-right:1px solid #eef2f7;line-height:1.15}
+    .vac-day-head .num{display:block;font-weight:800;color:var(--text);font-size:11px}
+    .vac-day-head .dow{display:block;font-size:9px;color:var(--muted)}
+    .vac-period-bar{height:30px;border-radius:8px;margin:7px 2px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;overflow:hidden;white-space:nowrap}
+
+
+    .fixed-date-badge{
+      position:fixed;
+      top:88px;
+      right:16px;
+      z-index:1600;
+      background:rgba(255,255,255,.96);
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 12px 28px rgba(17,24,39,.12);
+      padding:10px 14px;
+      min-width:170px;
+      pointer-events:none;
+      backdrop-filter:blur(6px);
+    }
+    .fixed-date-badge .fd-k{
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.12em;
+      color:var(--muted);
+      text-transform:uppercase;
+      margin-bottom:4px;
+    }
+    .fixed-date-badge .fd-day{
+      font-size:16px;
+      font-weight:800;
+      color:var(--text);
+      line-height:1.1;
+    }
+    .fixed-date-badge .fd-date{
+      font-size:13px;
+      font-weight:700;
+      color:var(--blue);
+      margin-top:3px;
+      line-height:1.1;
+    }
+
+    @media (max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr 1fr}.filters-grid{grid-template-columns:1fr 1fr}}
+    @media (max-width:700px){.stats{grid-template-columns:1fr}.toolbar,.form-grid,.filters-grid{grid-template-columns:1fr}.brand{font-size:18px}table{min-width:900px}.vac-form-grid{grid-template-columns:1fr}.vac-form-grid .full{grid-column:span 1}}
+  </style>
+</head>
+<body>
+
+  <div class="fixed-date-badge" id="fixedDateBadge" aria-live="polite">
+    <div class="fd-k">Día de trabajo</div>
+    <div class="fd-day" id="fixedDateDay">—</div>
+    <div class="fd-date" id="fixedDateDate">--/--/----</div>
+  </div>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="brand">📦 Pañol · Entradas y salidas</div>
+        <div class="brand-badges">
+          <span class="pill">Canal 9</span>
+          <span class="pill">Firebase</span>
+          <span class="pill">Personal</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="user" id="userBox">🔓 Acceso desde panel principal</div>
+        <button class="btn" onclick="window.location.href='index.html?v=' + Date.now()">← Volver al panel</button>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnMovimientos" onclick="showTab('movimientos')">📋 Entradas y salidas</button>
+      <button class="tab-btn" id="tabBtnVacaciones" onclick="showTab('vacaciones')">🏖️ Vacaciones / ausencias</button>
+    </div>
+
+    <div class="stats">
+      <div class="panel stat"><div class="n" id="stOperadores">0</div><div class="l">Operadores área</div></div>
+      <div class="panel stat"><div class="n" id="stHoy">0</div><div class="l">Registros hoy</div></div>
+      <div class="panel stat"><div class="n" id="stConSalida">0</div><div class="l">Con salida cargada</div></div>
+      <div class="panel stat"><div class="n" id="stHoras">0h</div><div class="l">Horas totales</div></div>
+    </div>
+
+    <div class="tab-content active" id="tabMovimientos">
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Cargar entrada y salida</h2>
+            <p>Toma operadores desde <strong>operadores</strong>, tipos desde <strong>ausencias</strong> y guarda movimientos en <strong>horarios_panol</strong>.</p>
+          </div>
+        </div>
+
+        <div class="toolbar" style="grid-template-columns:1fr;gap:14px">
+          <div class="actions" style="justify-content:center;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="btn" onclick="moverDia(-1)">← Día anterior</button>
+            <button class="btn" onclick="irHoy()">Hoy</button>
+            <button class="btn" onclick="moverDia(1)">Día siguiente →</button>
+            <button class="btn" onclick="recargarTodo()">↻ Recargar</button>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:0">
+            <div class="field"><label>Área</label><input id="areaNombre" value="Pañol" /></div>
+            <div class="field"><label>Fecha</label><input type="date" id="fFecha" /></div>
+            <div class="field"><label>Subárea</label><select id="subareaFiltroCarga"><option value="">Todas</option></select></div>
+            <div class="field"><label>Operador</label><select id="fOperador"><option value="">— seleccionar —</option></select></div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label>Hora entrada</label><input type="text" id="fEntrada" placeholder="HH:MM" maxlength="5" inputmode="numeric" /></div>
+          <div class="field"><label>Hora salida</label><input type="text" id="fSalida" placeholder="HH:MM" maxlength="5" inputmode="numeric" /><div style="margin-top:6px;font-size:11px;color:var(--muted);font-weight:700">Se completa sola a +6h, pero podés cambiarla a mano.</div></div>
+          <div class="field">
+            <label>Estado</label>
+            <select id="fEstado">
+              <option value="presente">Presente</option>
+              <option value="ausente">Ausente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ausencia</label>
+            <select id="fAusencia" onchange="onAusenciaChange()">
+              <option value="">-- Sin ausencia --</option>
+            </select>
+          </div>
+          <div class="field form-full"><label>Observaciones</label><textarea id="fObs" placeholder="Detalle opcional"></textarea></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" onclick="guardarRegistro()">Guardar movimiento</button>
+          <button class="btn" onclick="limpiarFormulario()">Limpiar</button>
+        </div>
+
+        <div class="msg" id="msgBox"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>Listado diario</h2>
+            <p>Podés filtrar por fecha, subárea y operador.</p>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="field"><label>Fecha filtro</label><input type="date" id="fltFecha" /></div>
+          <div class="field"><label>Subárea filtro</label><select id="fltSubarea"><option value="">Todas</option></select></div>
+          <div class="field"><label>Operador filtro</label><input id="fltOperador" placeholder="Buscar por nombre..." /></div>
+          <div class="actions"><button class="btn primary" onclick="refrescarConAviso()">Aplicar</button><button class="btn" onclick="limpiarFiltros()">Quitar filtros</button></div>
+        </div>
+
+        <div class="bulk-toolbar">
+          <button class="btn" onclick="copiarSeleccionados()">📋 Copiar seleccionados</button>
+          <div class="field" style="min-width:180px;margin:0">
+            <label style="margin-bottom:4px">Fecha destino</label>
+            <input type="date" id="fechaPegar" />
+          </div>
+          <button class="btn" id="btnPegarSeleccionados" onclick="pegarEnFecha()" disabled>📥 Pegar en fecha</button>
+          <button class="btn danger" id="btnBorrarSeleccionados" onclick="borrarSeleccionados()" disabled>🗑️ Borrar seleccionados</button>
+          <button class="btn" onclick="limpiarSeleccionados()">🧹 Limpiar selección</button>
+          <button class="btn" onclick="quitarDuplicados()" title="Borra registros duplicados (mismo operador, fecha y hora de entrada)">✨ Quitar duplicados</button>
+          <span class="bulk-info" id="bulkInfo">0 operador(es) seleccionados</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px"><input type="checkbox" id="chkAllRows" onchange="toggleAllRows(this.checked)" title="Seleccionar todos"></th>
+                <th>Operador</th><th>Subárea</th><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Ausencia</th><th>Estado</th><th>Observaciones</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaBody"><tr><td colspan="11" class="empty">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tabVacaciones">
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>📋 Licencias — PAÑOL</h2>
+            <p>Los períodos se guardan en el documento de cada operador. Los tipos son los mismos de <strong>ausencias</strong>.</p>
+          </div>
+        </div>
+
+        <div class="vac-toolbar">
+          <button class="btn" id="vacBtnPrev">← AÑO</button>
+          <span style="font-size:20px;font-weight:700;color:var(--blue);min-width:55px;text-align:center" id="vacAñoLabel">2026</span>
+          <button class="btn" id="vacBtnNext">AÑO →</button>
+          <button class="btn" id="vacBtnRecargar">↺ Recargar</button>
+        <button class="btn" onclick="mailImportAbrir()" style="background:var(--blue);color:#fff;border-color:var(--blue)">📧 Importar mail</button>
+          <div class="vac-leyenda" id="vacLeyenda" style="margin-left:auto"></div>
+        </div>
+
+        <div class="vac-gantt-wrap">
+          <div id="vacGantt"><div style="padding:20px;color:var(--muted);text-align:center">Cargando...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPORTAR LICENCIAS DESDE MAIL -->
+  <div class="vac-modal-overlay" id="modalImportMail">
+    <div class="vac-modal mail-import-modal">
+      <h3>📧 Importar licencias desde mail</h3>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Pegá el texto del mail del jefe de área. El sistema detecta nombres, legajos y fechas automáticamente.</div>
+      <textarea id="mailImportTexto" style="width:100%;height:130px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;background:var(--panel);color:var(--text);resize:vertical;font-family:monospace;box-sizing:border-box" placeholder="Pegá el contenido del mail aquí..."></textarea>
+      <div style="display:flex;gap:8px;margin:10px 0">
+        <button class="btn primary" onclick="mailImportInterpretar()">🔍 Interpretar</button>
+        <button class="btn" onclick="mailImportCerrar()">✕ Cancelar</button>
+      </div>
+      <div id="mailImportMsg" style="display:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:10px"></div>
+      <div id="mailImportPreviewWrap" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px" id="mailImportPreviewTitle"></div>
+        <div style="overflow-x:auto;border:1px solid var(--line);border-radius:8px">
+          <table class="mail-import-preview">
+            <thead>
+              <tr>
+                <th style="width:28px"></th>
+                <th>Operador</th>
+                <th>Legajo</th>
+                <th>Tipo</th>
+                <th>Desde</th>
+                <th>Hasta</th>
+                <th style="width:32px"></th>
+              </tr>
+            </thead>
+            <tbody id="mailImportPreviewBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn primary" style="flex:1" onclick="mailImportConfirmar()">💾 Confirmar e importar</button>
+          <button class="btn" onclick="mailImportCerrar()">✕ Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vac-modal-overlay" id="modalVacaciones">
+    <div class="vac-modal">
+      <h3 id="vacModalTitle">📋 Licencias</h3>
+      <input type="hidden" id="vacOpId" />
+      <div id="vacEditBanner" style="display:none;background:linear-gradient(90deg,#3b82f6,#6366f1);color:#fff;padding:10px 14px;border-radius:8px;margin-bottom:12px;align-items:center;justify-content:space-between;font-weight:700;font-size:13px">
+        <span>✏️ Editando período</span>
+        <button onclick="vacCancelEdit()" style="background:rgba(255,255,255,.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer">✕ Cancelar</button>
+      </div>
+      <input type="hidden" id="vacEditIdx" value="" />
+      <div class="vac-form-grid">
+        <div class="full"><label>Tipo</label><select id="vacTipo"></select></div>
+        <div><label>Desde</label><input type="date" id="vacDesde" /></div>
+        <div><label>Hasta</label><input type="date" id="vacHasta" /></div>
+        <div class="full"><label>Notas</label><input type="text" id="vacNotas" placeholder="Opcional" /></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn primary" style="flex:1" onclick="vacGuardarPeriodo()">💾 Guardar período</button>
+        <button class="btn" onclick="vacCancelEdit()">✕</button>
+      </div>
+      <div id="vacMsg" style="padding:10px 14px;border-radius:8px;font-weight:700;display:none;margin-bottom:10px"></div><div id="vacInfoTipos" style="font-size:12px;color:var(--muted);margin-bottom:10px"></div>
+      <div class="vac-periodos-list" id="vacPeriodosList"></div>
+      <div style="margin-top:16px;text-align:right"><button class="btn" onclick="closeVacModal()">Cerrar</button></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+      authDomain: "operaciones-746b5.firebaseapp.com",
+      projectId: "operaciones-746b5",
+      storageBucket: "operaciones-746b5.firebasestorage.app",
+      messagingSenderId: "259817619945",
+      appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    const COLECCION_OPERADORES = "operadores";
+    const COLECCION_MOVIMIENTOS = "horarios_panol";
+    const COLECCION_AUSENCIAS = "ausencias";
+    const AREA_DEFAULT = "Pañol";
+    const VAC_PALETA = ['#2764ff','#d29d15','#ef4444','#64748b','#10b981','#8b5cf6','#f97316','#06b6d4'];
+
+    let operadores = [];
+    let movimientos = [];
+    let allAusencias = [];
+    let editId = null;
+    let copiedRows = [];
+    const selectedIds = new Set();
+
+    const vacState = { año: new Date().getFullYear() };
+    const $ = id => document.getElementById(id);
+
+    function nowClock(){ $("clock").textContent = new Date().toLocaleTimeString("es-AR", {hour12:false}); }
+    setInterval(nowClock, 1000); nowClock();
+
+    function hoyISO(){
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    }
+    function sumarDiasIso(fechaIso, delta){
+      const base = fechaIso ? new Date(fechaIso + "T12:00:00") : new Date();
+      base.setDate(base.getDate() + delta);
+      return base.getFullYear() + "-" + String(base.getMonth()+1).padStart(2,"0") + "-" + String(base.getDate()).padStart(2,"0");
+    }
+    function formatearFechaLarga(fechaIso){
+      if(!fechaIso) return { dia: "—", fecha: "--/--/----" };
+      const d = new Date(fechaIso + "T12:00:00");
+      return {
+        dia: d.toLocaleDateString("es-AR", { weekday: "long" }).replace(/^./, x => x.toUpperCase()),
+        fecha: d.toLocaleDateString("es-AR")
+      };
+    }
+    function actualizarCartelFecha(){
+      const fecha = $("fFecha")?.value || $("fltFecha")?.value || hoyISO();
+      const data = formatearFechaLarga(fecha);
+      $("fixedDateDay").textContent = data.dia;
+      $("fixedDateDate").textContent = data.fecha;
+    }
+    function syncFechas(fecha){
+      $("fFecha").value = fecha;
+      $("fltFecha").value = fecha;
+      $("fechaPegar").value = fecha;
+      actualizarCartelFecha();
+      refrescarConAviso();
+    }
+    function irHoy(){
+      syncFechas(hoyISO());
+    }
+    function moverDia(delta){
+      const fechaBase = $("fFecha").value || hoyISO();
+      syncFechas(sumarDiasIso(fechaBase, delta));
+    }
+    function msg(text, type="info"){ const box = $("msgBox"); box.textContent = text; box.className = "msg show " + type; }
+    function hideMsg(){ $("msgBox").className = "msg"; $("msgBox").textContent = ""; }
+    function normalizarTexto(v){ return String(v || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function detectarSubarea(op){ return op.subarea || op.sub_area || op.sector || ""; }
+    function detectarNombre(op){ return op.nombre_completo || op.nombre || op.apellido_nombre || [op.apellido, op.nombre].filter(Boolean).join(" ").trim() || op.id || ""; }
+    function esDelAreaPanol(op, areaBuscada){
+      const objetivo = normalizarTexto(areaBuscada || AREA_DEFAULT);
+      const campos = [op.area,op.area_nombre,op.area_principal,op.sector_principal,op.sector,op.subarea,op.sub_area].map(v => normalizarTexto(v)).filter(Boolean);
+      return campos.some(v => v === objetivo || v.includes(objetivo) || objetivo.includes(v));
+    }
+    let salidaEditadaManual = false;
+
+    function maskHoraInput(el){
+      let v = String(el.value || '').replace(/[^0-9]/g, '').slice(0,4);
+      if(v.length >= 3) v = v.slice(0,2) + ':' + v.slice(2);
+      el.value = v;
+    }
+
+    function normalizarHora(v){
+      const m = String(v || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+      if(!m) return '';
+      const h = Number(m[1]), min = Number(m[2]);
+      if(Number.isNaN(h) || Number.isNaN(min) || h < 0 || h > 23 || min < 0 || min > 59) return '';
+      return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+    }
+
+    function sumarSeisHoras(hora){
+      const normal = normalizarHora(hora);
+      if(!normal) return "";
+      const [h, m] = normal.split(":").map(Number);
+      let total = h * 60 + m + 360;
+      total = total % (24 * 60);
+      const hh = String(Math.floor(total / 60)).padStart(2, "0");
+      const mm = String(total % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function actualizarSalidaAutomatica(forzar = false){
+      const entradaNormal = normalizarHora($("fEntrada").value);
+      const salidaNormal = normalizarHora($("fSalida").value);
+      if(entradaNormal) $("fEntrada").value = entradaNormal;
+      if(salidaNormal) $("fSalida").value = salidaNormal;
+      if(!entradaNormal) return;
+      if(forzar || !salidaNormal || !salidaEditadaManual){
+        $("fSalida").value = sumarSeisHoras(entradaNormal);
+      }
+    }
+
+    function resetAutoSalida(){
+      salidaEditadaManual = false;
+      actualizarSalidaAutomatica(true);
+    }
+
+    function horasDiff(entrada, salida){
+      if(!entrada || !salida) return "";
+      const [he, me] = entrada.split(":").map(Number);
+      const [hs, ms] = salida.split(":").map(Number);
+      let ini = he * 60 + me, fin = hs * 60 + ms;
+      if(fin < ini) fin += 24 * 60;
+      const diff = fin - ini, h = Math.floor(diff / 60), m = diff % 60;
+      return `${h}:${String(m).padStart(2,"0")}`;
+    }
+    function aDecimal(hhmm){
+      if(!hhmm) return 0;
+      const [h,m] = hhmm.split(":").map(Number);
+      return h + (m/60);
+    }
+    function showTab(tab){
+      const mov = tab === 'movimientos';
+      $("tabMovimientos").classList.toggle("active", mov);
+      $("tabVacaciones").classList.toggle("active", !mov);
+      $("tabBtnMovimientos").classList.toggle("active", mov);
+      $("tabBtnVacaciones").classList.toggle("active", !mov);
+    }
+
+    function poblarSelectOperadores(){
+      const subareaElegida = $("subareaFiltroCarga").value;
+      const select = $("fOperador");
+      select.innerHTML = '<option value="">— seleccionar —</option>';
+      operadores
+        .filter(op => !subareaElegida || detectarSubarea(op) === subareaElegida)
+        .sort((a,b) => detectarNombre(a).localeCompare(detectarNombre(b), "es", {sensitivity:"base"}))
+        .forEach(op => {
+          const opt = document.createElement("option");
+          opt.value = op.id; opt.textContent = detectarNombre(op);
+          opt.dataset.nombre = detectarNombre(op); opt.dataset.subarea = detectarSubarea(op);
+          select.appendChild(opt);
+        });
+    }
+
+    function poblarSubareas(){
+      const subareas = [...new Set(operadores.map(detectarSubarea).filter(Boolean))].sort((a,b) => a.localeCompare(b, "es", {sensitivity:"base"}));
+      ["subareaFiltroCarga","fltSubarea"].forEach(id => {
+        const sel = $(id), actual = sel.value;
+        sel.innerHTML = '<option value="">Todas</option>';
+        subareas.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s; opt.textContent = s; sel.appendChild(opt);
+        });
+        if(actual) sel.value = actual;
+      });
+    }
+
+    function poblarOperadoresVac(){
+      // Este archivo no usa el módulo de vacaciones completo.
+      // Dejamos la función para evitar errores heredados de versiones anteriores.
+      return;
+    }
+
+    async function cargarOperadores(){
+      const snap = await db.collection(COLECCION_OPERADORES).get();
+      const todos = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const areaElegida = $("areaNombre").value.trim() || AREA_DEFAULT;
+      operadores = todos.filter(op => esDelAreaPanol(op, areaElegida));
+      poblarSubareas();
+      poblarSelectOperadores();
+      poblarOperadoresVac();
+      $("stOperadores").textContent = operadores.length;
+    }
+
+    // ===== LECTURAS: solo las fechas que hacen falta =====
+    // "movimientos" acumula las fechas ya vistas. Cada vez que se entra a una fecha se vuelve a
+    // leer (son pocos documentos), así también aparecen los cambios de otras personas.
+    let cargaSeq = 0;
+
+    async function cargarFecha(fecha){
+      if(!fecha) return;
+      const snap = await db.collection(COLECCION_MOVIMIENTOS).where("fecha", "==", fecha).get();
+      // Mismo orden que antes (id descendente dentro de la fecha).
+      const nuevos = snap.docs.map(doc => ({ ...doc.data(), id: doc.id })).reverse();
+      const ids = new Set(nuevos.map(m => m.id));
+      movimientos = movimientos.filter(m => m.fecha !== fecha && !ids.has(m.id)).concat(nuevos);
+    }
+
+    // Lee todo. Solo para "Quitar duplicados" o para listar sin fecha.
+    async function cargarHistorial(){
+      const snap = await db.collection(COLECCION_MOVIMIENTOS).orderBy("fecha", "desc").get();
+      movimientos = snap.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+    }
+
+    function olvidarMovimientos(ids){
+      const fuera = new Set(ids);
+      movimientos = movimientos.filter(m => !fuera.has(m.id));
+    }
+
+    // Relee las fechas en pantalla (y las indicadas) y vuelve a dibujar.
+    async function refrescar(otras = []){
+      const seq = ++cargaSeq;
+      const body = $("tablaBody");
+      body.innerHTML = '<tr><td colspan="11" class="empty">Cargando...</td></tr>';
+      try{
+        if(!$("fltFecha").value) await cargarHistorial();
+        else await Promise.all([...new Set([$("fltFecha").value, $("fFecha").value, ...otras].filter(Boolean))].map(cargarFecha));
+      }catch(err){
+        if(seq === cargaSeq) body.innerHTML = '<tr><td colspan="11" class="empty">No se pudieron cargar los datos.</td></tr>';
+        throw err;
+      }
+      if(seq !== cargaSeq) return;  // Se cambió de fecha mientras cargaba
+      actualizarStats();
+      renderTabla();
+    }
+
+    function refrescarConAviso(){
+      return refrescar().catch(err => { console.error(err); msg("Error al cargar: " + err.message, "err"); });
+    }
+
+    async function cargarAusencias(){
+      try{
+        let snap;
+        try{
+          snap = await db.collection(COLECCION_AUSENCIAS).orderBy("orden").get();
+        }catch(_errOrden){
+          snap = await db.collection(COLECCION_AUSENCIAS).get();
+        }
+
+        allAusencias = snap.docs
+          .map(doc => ({ id: doc.id, ...doc.data() }))
+          .filter(a => a.activo !== false)
+          .sort((a,b) => {
+            const oa = Number(a.orden ?? 9999);
+            const ob = Number(b.orden ?? 9999);
+            if(oa !== ob) return oa - ob;
+            return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', {sensitivity:'base'});
+          });
+
+        fillAusenciasSelect();
+        vacFillTipoSelect();
+        vacFillLeyenda();
+      }catch(err){
+        console.error('Error cargando ausencias:', err);
+        allAusencias = [];
+        fillAusenciasSelect();
+        vacFillTipoSelect();
+        vacFillLeyenda();
+      }
+    }
+
+    function fillAusenciasSelect(){
+      $("fAusencia").innerHTML = '<option value="">-- Sin ausencia --</option>' + allAusencias.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('');
+    }
+    function onAusenciaChange(){
+      const aus = $("fAusencia").value;
+      if(aus){
+        $("fEstado").value = "ausente";
+        $("fEntrada").value = "";
+        $("fSalida").value = "";
+        salidaEditadaManual = false;
+      }else{
+        if($("fEstado").value === "ausente") $("fEstado").value = "presente";
+      }
+    }
+
+    function actualizarStats(){
+      const fechaActiva = $("fFecha").value || $("fltFecha").value || hoyISO();
+      const deFecha = construirFilasDiariasConLicencias(fechaActiva, "", "");
+
+      $("stHoy").textContent = deFecha.length;
+      $("stConSalida").textContent = deFecha.filter(m => m.hora_salida && !m.ausencia).length;
+
+      const totalHoras = deFecha.reduce((acc, m) => {
+        if(m.ausencia) return acc;
+        return acc + aDecimal(horasDiff(m.hora_entrada, m.hora_salida));
+      }, 0);
+
+      $("stHoras").textContent = `${totalHoras.toFixed(1)}h`;
+    }
+
+    function renderTabla(){
+      const body = $('tablaBody');
+      const fecha = $('fltFecha').value;
+      const subarea = $('fltSubarea').value;
+      const operadorTxt = normalizarTexto($('fltOperador').value);
+
+      const rows = construirFilasDiariasConLicencias(fecha, subarea, operadorTxt);
+
+      if(!rows.length){
+        body.innerHTML = '<tr><td colspan="11" class="empty">No hay registros para esos filtros.</td></tr>';
+        updateBulkInfo();
+        return;
+      }
+
+      body.innerHTML = rows.map(r => {
+        const tieneAusencia = !!(r.ausencia || '').trim() || String(r.estado || '').toLowerCase() === 'ausente';
+        const entradaMostrar = tieneAusencia ? '' : (r.hora_entrada || '');
+        const salidaMostrar = tieneAusencia ? '' : (r.hora_salida || '');
+        const horasMostrar = tieneAusencia ? '' : (horasDiff(entradaMostrar, salidaMostrar) || '');
+        return `
+        <tr>
+          <td><input type="checkbox" ${selectedIds.has(r.id) ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)"></td>
+          <td><strong>${r.operador_nombre || ''}</strong></td>
+          <td>${r.subarea ? `<span class="subarea-badge">${r.subarea}</span>` : '-'}</td>
+          <td>${r.fecha || ''}</td>
+          <td>${entradaMostrar || '-'}</td>
+          <td>${salidaMostrar || '-'}</td>
+          <td>${horasMostrar || '-'}</td>
+          <td>${r.ausencia || '-'}</td>
+          <td>${r.estado || '-'}</td>
+          <td>${r.observaciones || ''}</td>
+          <td>${
+            r._sintetica
+              ? `<div class="small-actions"><button class="btn" onclick="openVacModal('${r.operador_id || ''}')">Ver licencia</button></div>`
+              : `<div class="small-actions"><button class="btn" onclick="editarRegistro('${r.id}')">Editar</button><button class="btn danger" onclick="eliminarRegistro('${r.id}')">Borrar</button></div>`
+          }</td>
+        </tr>
+      `;
+      }).join('');
+      updateBulkInfo();
+    }
+
+    function toggleRowSelection(id, checked){
+      if(checked) selectedIds.add(id); else selectedIds.delete(id);
+      updateBulkInfo();
+    }
+
+    function toggleAllRows(checked){
+      const fecha = $("fltFecha").value;
+      const subarea = $("fltSubarea").value;
+      const operadorTxt = normalizarTexto($("fltOperador").value);
+      movimientos.filter(m => {
+        if (fecha && m.fecha !== fecha) return false;
+        if (subarea && (m.subarea || "") !== subarea) return false;
+        if (operadorTxt && !normalizarTexto(m.operador_nombre).includes(operadorTxt)) return false;
+        return true;
+      }).forEach(r => {
+        if(checked) selectedIds.add(r.id); else selectedIds.delete(r.id);
+      });
+      renderTabla();
+    }
+
+    function updateBulkInfo(){
+      $("bulkInfo").textContent = `${selectedIds.size} operador(es) seleccionados`;
+      $("btnPegarSeleccionados").disabled = copiedRows.length === 0;
+      const btnBorrar = $("btnBorrarSeleccionados");
+      if(btnBorrar) btnBorrar.disabled = selectedIds.size === 0;
+      const chkAll = $("chkAllRows");
+      if(chkAll){
+        const visibles = Array.from(document.querySelectorAll('#tablaBody input[type="checkbox"]'));
+        const marcados = visibles.filter(c => c.checked);
+        chkAll.checked = visibles.length > 0 && visibles.length === marcados.length;
+      }
+    }
+
+    function limpiarSeleccionados(){
+      selectedIds.clear();
+      renderTabla();
+    }
+
+    function copiarSeleccionados(){
+      copiedRows = movimientos
+        .filter(m => selectedIds.has(m.id))
+        .map(m => ({
+          operador_id: m.operador_id || "",
+          operador_nombre: m.operador_nombre || "",
+          subarea: m.subarea || "",
+          hora_entrada: m.hora_entrada || "",
+          hora_salida: m.hora_salida || "",
+          ausencia: m.ausencia || "",
+          estado: m.estado || "presente",
+          observaciones: m.observaciones || "",
+          area: m.area || AREA_DEFAULT,
+          fecha_origen: m.fecha || ""
+        }));
+      updateBulkInfo();
+      msg(copiedRows.length ? `Se copiaron ${copiedRows.length} registro(s).` : "No hay registros seleccionados para copiar.", copiedRows.length ? "ok" : "info");
+    }
+
+    async function pegarEnFecha(){
+      if(!copiedRows.length){
+        msg("Primero copiá uno o más registros.", "info");
+        return;
+      }
+      const fechaDestino = $("fechaPegar").value || $("fltFecha").value || $("fFecha").value || hoyISO();
+      if(!fechaDestino){
+        msg("Elegí una fecha destino para pegar.", "err");
+        return;
+      }
+      const btn = $("btnPegarSeleccionados");
+      if(btn.disabled) return; // evita doble-click
+      btn.disabled = true;
+      const labelOriginal = btn.textContent;
+      btn.textContent = "⏳ Pegando...";
+      try{
+        // Detectar duplicados ya existentes en la fecha destino (leída recién)
+        await cargarFecha(fechaDestino);
+        // Clave = operador_id + fecha + hora_entrada + ausencia
+        const existentesEnDestino = new Set(
+          movimientos
+            .filter(m => m.fecha === fechaDestino)
+            .map(m => `${m.operador_id || ''}||${m.hora_entrada || ''}||${m.ausencia || ''}`)
+        );
+        const aPegar = [];
+        const salteados = [];
+        copiedRows.forEach(r => {
+          const clave = `${r.operador_id || ''}||${r.hora_entrada || ''}||${r.ausencia || ''}`;
+          if(existentesEnDestino.has(clave)){
+            salteados.push(r.operador_nombre || r.operador_id);
+          } else {
+            aPegar.push(r);
+            existentesEnDestino.add(clave); // evita duplicados dentro del mismo pegado
+          }
+        });
+
+        if(!aPegar.length){
+          msg(`Ya existían todos los registros en ${fechaDestino}. No se pegó ninguno.`, "info");
+          return;
+        }
+
+        const batch = db.batch();
+        aPegar.forEach(r => {
+          const ref = db.collection(COLECCION_MOVIMIENTOS).doc();
+          const { fecha_origen, ...resto } = r;
+          batch.set(ref, {
+            ...resto,
+            fecha: fechaDestino,
+            updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+            created_at: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+        await batch.commit();
+        copiedRows = []; // limpia el portapapeles después de pegar
+        $("fltFecha").value = fechaDestino;
+        await refrescar();
+        const aviso = salteados.length
+          ? `Se pegaron ${aPegar.length} registro(s) en ${fechaDestino}. Se saltearon ${salteados.length} duplicado(s).`
+          : `Se pegaron ${aPegar.length} registro(s) en ${fechaDestino}.`;
+        msg(aviso, "ok");
+      }catch(err){
+        console.error(err);
+        msg("Error al pegar registros: " + err.message, "err");
+      }finally{
+        btn.textContent = labelOriginal;
+        updateBulkInfo(); // rehabilita según estado real
+      }
+    }
+
+    function limpiarFormulario(){
+      editId = null; hideMsg();
+      $("fOperador").value = ""; $("fEntrada").value = ""; $("fSalida").value = ""; salidaEditadaManual = false;
+      $("fEstado").value = "presente"; $("fAusencia").value = ""; $("fObs").value = "";
+    }
+
+    function limpiarFiltros(){ $("fltFecha").value = hoyISO(); $("fltSubarea").value = ""; $("fltOperador").value = ""; $("fechaPegar").value = $("fltFecha").value || hoyISO(); refrescarConAviso(); }
+
+    async function guardarRegistro(){
+      hideMsg();
+      const operadorId = $("fOperador").value, fecha = $("fFecha").value, entrada = $("fEntrada").value, salida = $("fSalida").value;
+      const estado = $("fEstado").value, ausencia = $("fAusencia").value, observaciones = $("fObs").value.trim();
+      if(!operadorId || !fecha){ msg("Completá al menos fecha y operador.", "err"); return; }
+
+      const opt = $("fOperador").selectedOptions[0];
+      const esAusencia = !!ausencia;
+
+      const payload = {
+        area: $("areaNombre").value.trim() || AREA_DEFAULT,
+        operador_id: operadorId,
+        operador_nombre: opt?.dataset?.nombre || "",
+        subarea: opt?.dataset?.subarea || "",
+        fecha,
+        hora_entrada: esAusencia ? "" : (entrada || ""),
+        hora_salida: esAusencia ? "" : (salida || ""),
+        ausencia: ausencia || "",
+        estado: esAusencia ? "ausente" : estado,
+        observaciones,
+        updated_at: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try{
+        const anterior = editId ? movimientos.find(m => m.id === editId) : null;
+        if(editId) await db.collection(COLECCION_MOVIMIENTOS).doc(editId).update(payload);
+        else { payload.created_at = firebase.firestore.FieldValue.serverTimestamp(); await db.collection(COLECCION_MOVIMIENTOS).add(payload); }
+        await refrescar(anterior ? [anterior.fecha, fecha] : [fecha]);
+        limpiarFormulario();
+        msg(editId ? "Movimiento actualizado correctamente." : "Movimiento guardado correctamente.", "ok");
+      }catch(err){
+        console.error(err); msg("Error al guardar: " + err.message, "err");
+      }
+    }
+
+    function editarRegistro(id){
+      const r = movimientos.find(x => x.id === id);
+      if(!r) return;
+      editId = id;
+      $("fFecha").value = r.fecha || hoyISO();
+      $("subareaFiltroCarga").value = r.subarea || "";
+      poblarSelectOperadores();
+      $("fOperador").value = r.operador_id || "";
+      $("fEntrada").value = r.hora_entrada || "";
+      $("fSalida").value = r.hora_salida || "";
+      salidaEditadaManual = true;
+      $("fEstado").value = r.estado || "presente";
+      $("fAusencia").value = r.ausencia || "";
+      $("fObs").value = r.observaciones || "";
+      msg("Modo edición activo.", "info");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function eliminarRegistro(id){
+      const r = movimientos.find(x => x.id === id);
+      if(!r) return;
+      if(!confirm(`¿Borrar el registro de ${r.operador_nombre} del ${r.fecha}?`)) return;
+      try{
+        await db.collection(COLECCION_MOVIMIENTOS).doc(id).delete();
+        olvidarMovimientos([id]);
+        await refrescar();
+        msg("Registro eliminado.", "ok");
+      }catch(err){ console.error(err); msg("Error al borrar: " + err.message, "err"); }
+    }
+
+    async function borrarSeleccionados(){
+      const ids = Array.from(selectedIds).filter(id => !String(id).startsWith("lic_"));
+      if(!ids.length){
+        msg("No hay registros seleccionados (las licencias sintéticas no se pueden borrar acá).", "info");
+        return;
+      }
+      if(!confirm(`¿Borrar ${ids.length} registro(s) seleccionado(s)? Esta acción no se puede deshacer.`)) return;
+      const btn = $("btnBorrarSeleccionados");
+      if(btn.disabled) return;
+      btn.disabled = true;
+      const labelOriginal = btn.textContent;
+      btn.textContent = "⏳ Borrando...";
+      try{
+        // Firestore batch admite hasta 500 ops. Partimos en tandas por las dudas.
+        const tandas = [];
+        for(let i = 0; i < ids.length; i += 400){
+          tandas.push(ids.slice(i, i + 400));
+        }
+        for(const tanda of tandas){
+          const batch = db.batch();
+          tanda.forEach(id => batch.delete(db.collection(COLECCION_MOVIMIENTOS).doc(id)));
+          await batch.commit();
+        }
+        selectedIds.clear();
+        olvidarMovimientos(ids);
+        await refrescar();
+        msg(`Se borraron ${ids.length} registro(s).`, "ok");
+      }catch(err){
+        console.error(err);
+        msg("Error al borrar registros: " + err.message, "err");
+      }finally{
+        btn.textContent = labelOriginal;
+        updateBulkInfo();
+      }
+    }
+
+    async function quitarDuplicados(){
+      try{
+        msg("Buscando duplicados en todo el historial...", "info");
+        await cargarHistorial();
+      }catch(err){
+        console.error(err);
+        msg("Error al buscar duplicados: " + err.message, "err");
+        return;
+      }
+      // Agrupa por operador_id + fecha + hora_entrada + ausencia
+      // Conserva el primero (más reciente por orden de carga) y marca el resto para borrar.
+      const grupos = new Map();
+      movimientos.forEach(m => {
+        const clave = `${m.operador_id || ''}||${m.fecha || ''}||${m.hora_entrada || ''}||${m.ausencia || ''}`;
+        if(!grupos.has(clave)) grupos.set(clave, []);
+        grupos.get(clave).push(m);
+      });
+      const aBorrar = [];
+      grupos.forEach(arr => {
+        if(arr.length > 1){
+          // conserva el primero, borra el resto
+          for(let i = 1; i < arr.length; i++) aBorrar.push(arr[i]);
+        }
+      });
+      if(!aBorrar.length){
+        msg("No se encontraron duplicados.", "ok");
+        return;
+      }
+      const ejemplos = aBorrar.slice(0, 3).map(r => `• ${r.operador_nombre} — ${r.fecha} ${r.hora_entrada}`).join("\n");
+      if(!confirm(`Se detectaron ${aBorrar.length} registro(s) duplicado(s).\n\nEjemplos:\n${ejemplos}\n\n¿Borrar duplicados? Se conserva un registro por cada operador + fecha + hora de entrada.`)) return;
+      try{
+        const ids = aBorrar.map(r => r.id);
+        const tandas = [];
+        for(let i = 0; i < ids.length; i += 400){
+          tandas.push(ids.slice(i, i + 400));
+        }
+        for(const tanda of tandas){
+          const batch = db.batch();
+          tanda.forEach(id => batch.delete(db.collection(COLECCION_MOVIMIENTOS).doc(id)));
+          await batch.commit();
+        }
+        olvidarMovimientos(ids);
+        await refrescar();
+        msg(`Se eliminaron ${ids.length} duplicado(s).`, "ok");
+      }catch(err){
+        console.error(err);
+        msg("Error al eliminar duplicados: " + err.message, "err");
+      }
+    }
+
+    // ===== VACACIONES / LICENCIAS =====
+    function vacGetTipos(){ return allAusencias.filter(a => a.activo !== false); }
+    function vacTipoColor(nombreTipo){
+      const idx = vacGetTipos().findIndex(a => a.nombre === nombreTipo);
+      return VAC_PALETA[idx >= 0 ? idx % VAC_PALETA.length : VAC_PALETA.length - 1];
+    }
+    function vacFillTipoSelect(){
+      const tipos = vacGetTipos();
+      $("vacTipo").innerHTML = tipos.length
+        ? tipos.map(a => `<option value="${a.nombre}">${a.nombre}</option>`).join('')
+        : '<option value="">— sin tipos cargados —</option>';
+    }
+    function vacFillLeyenda(){
+      const tipos = vacGetTipos();
+      $("vacLeyenda").innerHTML = tipos.map((a, i) => `<div class="vac-leyenda-item"><span class="vac-dot" style="background:${VAC_PALETA[i % VAC_PALETA.length]}"></span>${a.nombre}</div>`).join('');
+    }
+    function vacDiasDelAño(año){
+      const days=[]; const d=new Date(año,0,1);
+      while(d.getFullYear()===año){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+      return days;
+    }
+    function vacIso(d){ return d.toISOString().slice(0,10); }
+    function getLicenciasOp(op){
+      return Array.isArray(op?.licencias) ? op.licencias.filter(Boolean) : [];
+    }
+    function getLicenciaEnFecha(op, fecha){
+      return getLicenciasOp(op).find(p => p?.desde && p?.hasta && String(fecha || '') >= String(p.desde) && String(fecha || '') <= String(p.hasta)) || null;
+    }
+    function construirFilasDiariasConLicencias(fecha, subarea, operadorTxt){
+      const filasMov = movimientos.filter(m => {
+        if (fecha && m.fecha !== fecha) return false;
+        if (subarea && (m.subarea || '') !== subarea) return false;
+        if (operadorTxt && !normalizarTexto(m.operador_nombre).includes(operadorTxt)) return false;
+        return true;
+      }).map(m => ({...m, _sintetica:false}));
+
+      const llavesConMovimiento = new Set(
+        filasMov.map(m => `${m.operador_id || ''}||${m.operador_nombre || ''}||${m.fecha || ''}`)
+      );
+
+      if(!fecha) return filasMov;
+
+      const filasLic = operadores
+        .filter(op => {
+          const sub = detectarSubarea(op) || '';
+          const nombre = detectarNombre(op) || '';
+          if (subarea && sub !== subarea) return false;
+          if (operadorTxt && !normalizarTexto(nombre).includes(operadorTxt)) return false;
+          return !!getLicenciaEnFecha(op, fecha);
+        })
+        .map(op => {
+          const lic = getLicenciaEnFecha(op, fecha);
+          return {
+            id: `lic_${op.id}_${fecha}`,
+            operador_id: op.id,
+            operador_nombre: detectarNombre(op),
+            subarea: detectarSubarea(op) || '',
+            fecha,
+            hora_entrada: '',
+            hora_salida: '',
+            ausencia: lic?.tipo || 'Ausente',
+            estado: 'ausente',
+            observaciones: lic?.notas || 'Licencia / vacaciones',
+            _sintetica: true
+          };
+        })
+        .filter(r => !llavesConMovimiento.has(`${r.operador_id || ''}||${r.operador_nombre || ''}||${r.fecha || ''}`));
+
+      return [...filasMov, ...filasLic].sort((a,b) =>
+        String(a.operador_nombre || '').localeCompare(String(b.operador_nombre || ''), 'es', {sensitivity:'base'})
+      );
+    }
+    function vacNombrePeriodo(p){
+      return `${p.desde || '-'} → ${p.hasta || '-'}`;
+    }
+    function openVacModal(opId){
+      const op = operadores.find(o => o.id === opId);
+      if(!op) return;
+      $("vacModalTitle").textContent = `📋 Licencias — ${detectarNombre(op)}`;
+      $("vacOpId").value = opId;
+      $("vacEditIdx").value = "";
+      $("vacEditBanner").style.display = "none";
+      $("vacDesde").value = hoyISO();
+      $("vacHasta").value = hoyISO();
+      $("vacNotas").value = "";
+      vacFillTipoSelect();
+      vacRenderPeriodosOp(op);
+      $("modalVacaciones").classList.add("show");
+    }
+    function closeVacModal(){ $("modalVacaciones").classList.remove("show"); }
+    function vacShowMsg(text, type="info"){
+      const el = $("vacMsg");
+      el.textContent = text;
+      el.style.display = "block";
+      el.style.background = type === "err" ? "#fef3f2" : type === "ok" ? "#ecfdf3" : "#eef4ff";
+      el.style.color = type === "err" ? "#b42318" : type === "ok" ? "#067647" : "#1d4ed8";
+      el.style.border = "1px solid " + (type === "err" ? "#fecdca" : type === "ok" ? "#abefc6" : "#c9d9ff");
+    }
+    function vacHideMsg(){ $("vacMsg").style.display = "none"; $("vacMsg").textContent = ""; }
+    function vacRenderPeriodosOp(op){
+      const list = op.licencias || [];
+      if(!list.length){
+        $("vacPeriodosList").innerHTML = '<div class="empty" style="padding:18px">Sin períodos cargados.</div>';
+        return;
+      }
+      $("vacPeriodosList").innerHTML = list.map((p, i) => `
+        <div class="vac-periodo-item">
+          <span class="vac-periodo-badge" style="background:${vacTipoColor(p.tipo)}">${p.tipo || '-'}</span>
+          <strong>${vacNombrePeriodo(p)}</strong>
+          <span class="dias">${vacDiffDias(p.desde, p.hasta)} día(s)</span>
+          ${p.notas ? `<span class="notas">${p.notas}</span>` : ''}
+          <div class="acciones">
+            <button class="btn" style="height:32px;padding:0 10px" onclick="vacEditPeriodo(${i})">Editar</button>
+            <button class="btn danger" style="height:32px;padding:0 10px" onclick="vacDeletePeriodo(${i})">Borrar</button>
+          </div>
+        </div>`).join('');
+    }
+    function vacDiffDias(desde, hasta){
+      if(!desde || !hasta) return 0;
+      const d1 = new Date(desde + 'T12:00:00');
+      const d2 = new Date(hasta + 'T12:00:00');
+      return Math.floor((d2 - d1) / 86400000) + 1;
+    }
+    function vacCancelEdit(){
+      $("vacEditIdx").value = "";
+      $("vacEditBanner").style.display = "none";
+      $("vacDesde").value = hoyISO();
+      $("vacHasta").value = hoyISO();
+      $("vacNotas").value = "";
+      vacHideMsg();
+    }
+    function vacEditPeriodo(idx){
+      const op = operadores.find(o => o.id === $("vacOpId").value);
+      const p = (op?.licencias || [])[idx];
+      if(!p) return;
+      $("vacEditIdx").value = String(idx);
+      $("vacEditBanner").style.display = "flex";
+      $("vacTipo").value = p.tipo || "";
+      $("vacDesde").value = p.desde || hoyISO();
+      $("vacHasta").value = p.hasta || hoyISO();
+      $("vacNotas").value = p.notas || "";
+    }
+    async function vacGuardarPeriodo(){
+      const opId = $("vacOpId").value;
+      const op = operadores.find(o => o.id === opId);
+      if(!op){ vacShowMsg("Operador no encontrado.", "err"); return; }
+      const data = {
+        tipo: $("vacTipo").value,
+        desde: $("vacDesde").value,
+        hasta: $("vacHasta").value,
+        notas: $("vacNotas").value.trim()
+      };
+      if(!data.tipo || !data.desde || !data.hasta){ vacShowMsg("Completá tipo y fechas.", "err"); return; }
+      const list = [...(op.licencias || [])];
+      const idx = $("vacEditIdx").value;
+      if(idx === "") list.push(data); else list[Number(idx)] = data;
+      try{
+        await db.collection(COLECCION_OPERADORES).doc(opId).update({ licencias: list, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+        vacShowMsg("Período guardado correctamente.", "ok");
+        await recargarOperadores();
+        const actualizado = operadores.find(o => o.id === opId);
+        if(actualizado) vacRenderPeriodosOp(actualizado);
+        vacCancelEdit();
+      }catch(err){ console.error(err); vacShowMsg("Error al guardar período: " + err.message, "err"); }
+    }
+    async function vacDeletePeriodo(idx){
+      const opId = $("vacOpId").value;
+      const op = operadores.find(o => o.id === opId);
+      if(!op) return;
+      if(!confirm("¿Borrar este período?")) return;
+      const list = [...(op.licencias || [])];
+      list.splice(idx, 1);
+      try{
+        await db.collection(COLECCION_OPERADORES).doc(opId).update({ licencias: list, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+        await recargarOperadores();
+        const actualizado = operadores.find(o => o.id === opId);
+        if(actualizado) vacRenderPeriodosOp(actualizado);
+      }catch(err){ console.error(err); vacShowMsg("Error al borrar período: " + err.message, "err"); }
+    }
+    function vacRenderGantt(){
+      const año = vacState.año;
+      const dias = vacDiasDelAño(año);
+      const totalDias = dias.length;
+      const COL_NOMBRE = 190, COL_DIA = 26;
+      const ops = [...operadores].sort((a,b) => detectarNombre(a).localeCompare(detectarNombre(b), "es", {sensitivity:"base"}));
+      if(!ops.length){
+        $("vacGantt").innerHTML = '<div class="empty">No hay personal de Pañol.</div>';
+        return;
+      }
+
+      const minWidth = COL_NOMBRE + totalDias * COL_DIA;
+      let html = `<div class="vac-grid-wrap"><div class="vac-grid" style="min-width:${minWidth}px">`;
+
+      html += `<div class="vac-head">`;
+
+      // Fila 1: meses
+      html += `<div class="vac-row" style="grid-template-columns:${COL_NOMBRE}px repeat(${totalDias}, ${COL_DIA}px)">`;
+      html += `<div class="vac-name" style="z-index:25;background:#f8fbff;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Operador</div>`;
+      dias.forEach((d, i) => {
+        const mostrarMes = i === 0 || d.getDate() === 1;
+        const esInicioMes = mostrarMes;
+        const mes = d.toLocaleDateString('es-AR', {month:'short'});
+        html += `<div class="vac-day-head ${esInicioMes ? 'vac-month-start' : ''}" style="background:#f8fbff">${mostrarMes ? mes : ''}</div>`;
+      });
+      html += `</div>`;
+
+      // Fila 2: días
+      html += `<div class="vac-row" style="grid-template-columns:${COL_NOMBRE}px repeat(${totalDias}, ${COL_DIA}px)">`;
+      html += `<div class="vac-name" style="z-index:25;background:#f8fbff"></div>`;
+      dias.forEach((d, i) => {
+        const esFinDeSemana = d.getDay() === 0 || d.getDay() === 6;
+        const esInicioMes = i === 0 || d.getDate() === 1;
+        const dow = ['D','L','M','M','J','V','S'][d.getDay()];
+        html += `<div class="vac-day-head ${esFinDeSemana ? 'vac-weekend' : ''} ${esInicioMes ? 'vac-month-start' : ''}"><span class="num">${d.getDate()}</span><span class="dow">${dow}</span></div>`;
+      });
+      html += `</div>`;
+
+      html += `</div>`;
+
+      ops.forEach(op => {
+        const periodos = op.licencias || [];
+        html += `<div class="vac-row" style="grid-template-columns:${COL_NOMBRE}px repeat(${totalDias}, ${COL_DIA}px)">`;
+        html += `<div onclick="openVacModal('${op.id}')" class="vac-name" title="Clic para gestionar licencias">${detectarNombre(op)}<small>${detectarSubarea(op) || '-'}</small></div>`;
+        dias.forEach((d, i) => {
+          const iso = vacIso(d);
+          const per = periodos.find(p => p.desde && p.hasta && iso >= p.desde && iso <= p.hasta);
+          const esFinDeSemana = d.getDay() === 0 || d.getDay() === 6;
+          const esInicioMes = i === 0 || d.getDate() === 1;
+          if(per){
+            const esInicioPeriodo = iso === per.desde;
+            const label = esInicioPeriodo ? (per.tipo || '') : '';
+            html += `<div class="vac-cell ${esFinDeSemana ? 'vac-weekend' : ''} ${esInicioMes ? 'vac-month-start' : ''}" title="${per.tipo}${per.notas ? ' · ' + per.notas : ''}" style="background:${vacTipoColor(per.tipo)};opacity:.82;color:#fff;font-size:10px;font-weight:800;text-align:center;line-height:44px;overflow:hidden;white-space:nowrap">${label}</div>`;
+          }else{
+            html += `<div class="vac-cell ${esFinDeSemana ? 'vac-weekend' : ''} ${esInicioMes ? 'vac-month-start' : ''}"></div>`;
+          }
+        });
+        html += `</div>`;
+      });
+
+      html += `</div></div>`;
+      $("vacGantt").innerHTML = html;
+      $("vacAñoLabel").textContent = año;
+    }
+
+    // Después de tocar una licencia: los movimientos no cambian.
+    async function recargarOperadores(){
+      await cargarOperadores();
+      actualizarStats();
+      renderTabla();
+      vacRenderGantt();
+    }
+
+    async function recargarTodo(){
+      await cargarOperadores();
+      await cargarAusencias();
+      // Además de lo que está en pantalla, relee las fechas de las filas seleccionadas.
+      const deSeleccion = movimientos.filter(m => selectedIds.has(m.id)).map(m => m.fecha);
+      await refrescar(deSeleccion);
+      vacRenderGantt();
+    }
+
+    $("subareaFiltroCarga").addEventListener("change", poblarSelectOperadores);
+    $("fltFecha").addEventListener("change", () => {
+      if($("fltFecha").value){
+        $("fFecha").value = $("fltFecha").value;
+        $("fechaPegar").value = $("fltFecha").value;
+        actualizarCartelFecha();
+        refrescarConAviso();
+      }
+    });
+    $("fFecha").addEventListener("change", () => {
+      if($("fFecha").value){
+        $("fltFecha").value = $("fFecha").value;
+        $("fechaPegar").value = $("fFecha").value;
+        actualizarCartelFecha();
+        refrescarConAviso();
+      }
+    });
+    $("areaNombre").addEventListener("change", recargarTodo);
+    $("fEntrada").addEventListener("input", () => {
+      maskHoraInput($("fEntrada"));
+      salidaEditadaManual = false;
+      actualizarSalidaAutomatica(true);
+    });
+    $("fEntrada").addEventListener("blur", () => {
+      const v = normalizarHora($("fEntrada").value);
+      $("fEntrada").value = v;
+      salidaEditadaManual = false;
+      actualizarSalidaAutomatica(true);
+    });
+    $("fSalida").addEventListener("input", () => {
+      maskHoraInput($("fSalida"));
+      if($("fSalida").value) salidaEditadaManual = true;
+    });
+    $("fSalida").addEventListener("blur", () => {
+      const v = normalizarHora($("fSalida").value);
+      $("fSalida").value = v;
+      if(v) salidaEditadaManual = true;
+    });
+    $("vacBtnPrev").addEventListener("click", () => { vacState.año--; vacRenderGantt(); const w=document.querySelector(".vac-gantt-wrap"); if(w) w.scrollLeft=0; });
+    $("vacBtnNext").addEventListener("click", () => { vacState.año++; vacRenderGantt(); const w=document.querySelector(".vac-gantt-wrap"); if(w) w.scrollLeft=0; });
+    $("vacBtnRecargar").addEventListener("click", recargarTodo);
+
+    // ===== AUTENTICACIÓN =====
+    // Espera a Firebase Auth antes de arrancar. Si no hay sesión, redirige al panel principal.
+    let appStarted = false;
+    let currentUser = null;
+    function startApp(user) {
+      if (appStarted) return;
+      appStarted = true;
+      currentUser = user;
+      try { localStorage.setItem('c9_user_email', user.email); } catch(e){}
+      $("fFecha").value = hoyISO();
+      $("fltFecha").value = hoyISO();
+      $("fechaPegar").value = hoyISO();
+      actualizarCartelFecha();
+      recargarTodo();
+    }
+    let _authStateChecked = false;
+  auth.onAuthStateChanged(user => {
+  if (_authStateChecked) return;
+  _authStateChecked = true;
+  if (user) {
+    startApp(user);
+  } else {
+    console.log('[Auth] Sin sesión activa, redirigiendo al panel principal...');
+    setTimeout(() => { if (!currentUser) window.location.replace('/'); }, 1200);
+  }
+});
+  
+    // ══════════════════════════════════════════
+    //  MÓDULO IMPORTAR LICENCIAS DESDE MAIL
+    // ══════════════════════════════════════════
+    let mailImportRows = [];
+
+    const MESES_MAIL = {
+      'enero':1,'febrero':2,'marzo':3,'abril':4,'mayo':5,'junio':6,
+      'julio':7,'agosto':8,'septiembre':9,'octubre':10,'noviembre':11,'diciembre':12
+    };
+    const RE_DIA_SEMANA = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s+/gi;
+
+    function mailNormStr(s){
+      return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
+        .toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+    }
+
+    function mailFechaToIso(d, m, y, refYear){
+      const day=parseInt(d), mon=parseInt(m);
+      const yr = y ? (parseInt(y)<100 ? 2000+parseInt(y) : parseInt(y)) : refYear;
+      if(isNaN(day)||isNaN(mon)||day<1||day>31||mon<1||mon>12) return null;
+      return `${yr}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    }
+
+    function mailRestarUnDia(iso){
+      const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10);
+    }
+
+    // Busca TODAS las fechas en un texto — prioridad por especificidad, dedup por posición
+    function mailScanFechas(texto, refYear){
+      const hits=[];
+      const s=texto
+        .replace(RE_DIA_SEMANA,'')
+        .replace(/\bdel?\s+(\d{4})\b/gi,'$1')
+        .replace(/\bde\s+(\d{4})\b/gi,'$1');
+      let m;
+      // P1 (máxima): español con año explícito  "4 de Enero 2027"
+      const rP1=/(\d{1,2})\s+de\s+([a-záéíóúñü]+)\s+(\d{4})/gi;
+      while((m=rP1.exec(s))!==null){
+        const mes=MESES_MAIL[m[2].toLowerCase()];
+        const iso=mes?mailFechaToIso(m[1],mes,m[3],refYear):null;
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:1});
+      }
+      // P2: numérico con año  "15/01/2027"
+      const rP2=/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/g;
+      while((m=rP2.exec(texto))!==null){
+        const iso=mailFechaToIso(m[1],m[2],m[3],refYear);
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:2});
+      }
+      // P3: español sin año  "4 de Enero"
+      const rP3=/(\d{1,2})\s+de\s+([a-záéíóúñü]+)/gi;
+      while((m=rP3.exec(s))!==null){
+        if(/^\d{4}$/.test(m[2])) continue;
+        const mes=MESES_MAIL[m[2].toLowerCase()];
+        const iso=mes?mailFechaToIso(m[1],mes,null,refYear):null;
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:3});
+      }
+      // P4: numérico sin año  "15/01"
+      const rP4=/\b(\d{1,2})[\/\-](\d{1,2})\b/g;
+      while((m=rP4.exec(texto))!==null){
+        const iso=mailFechaToIso(m[1],m[2],null,refYear);
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:4});
+      }
+      // Ordenar por prioridad (menor = mejor), luego posición
+      hits.sort((a,b)=>a.pri-b.pri||a.pos-b.pos);
+      // Dedup: cada posición solo la gana el hit de mayor prioridad
+      const claimed=[], isoSeen=new Set(), result=[];
+      for(const h of hits){
+        if(isoSeen.has(h.iso)) continue;
+        const overlap=claimed.some(c=>h.pos<c.pos+c.len+2 && h.pos+h.len+2>c.pos);
+        if(overlap) continue;
+        isoSeen.add(h.iso);
+        claimed.push({pos:h.pos,len:h.len});
+        result.push({iso:h.iso,pos:h.pos});
+      }
+      return result.sort((a,b)=>a.pos-b.pos);
+    }
+
+    function mailExtraerLegajo(texto){
+      const nums=(texto.match(/\b(\d{3,6})\b/g)||[]);
+      return nums.find(n=>{ const v=parseInt(n); return !(v>=1900&&v<=2100); })||null;
+    }
+
+    function mailExtraerTipo(texto){
+      const t=texto.toLowerCase();
+      if(/vacaciones|vacac/.test(t)) return 'Vacaciones';
+      if(/franco\s+compensatorio|compensatorio/.test(t)) return 'Compensatorio';
+      if(/franco/.test(t)) return 'Franco';
+      if(/licencia/.test(t)) return 'Vacaciones';
+      return null;
+    }
+
+    // ¿El bloque usa "reintegro/reincorporación" como segunda fecha?
+    // Si sí, la segunda fecha debe restarle 1 día (es el día de vuelta, no el último de vacaciones)
+    function mailEsFormatoReintegro(texto){
+      return /reintegro|reincorporac/i.test(texto);
+    }
+
+    function mailBuscarOp(texto, legajo){
+      const ops=staticCache.operadores||[];
+      if(legajo){
+        const norm=cleanStr(legajo);
+        const byLeg=ops.find(o=>cleanStr(o.legajo||'')===norm);
+        if(byLeg) return byLeg;
+      }
+      const textoN=mailNormStr(texto);
+      let best=null, bestScore=0;
+      for(const op of ops){
+        const opN=mailNormStr(op.nombre||'');
+        if(!opN) continue;
+        const parts=opN.split(' ').filter(p=>p.length>2);
+        if(!parts.length) continue;
+        const score=parts.filter(p=>textoN.includes(p)).length/parts.length;
+        if(score>0.6 && score>bestScore){ best=op; bestScore=score; }
+      }
+      return best;
+    }
+
+    function mailLimpiarNombre(texto){
+      return texto
+        .replace(/fecha\s+de\s+(salida|reintegro|reincorporaci[oó]n?|salid[ao])\s+/gi,'')
+        .replace(/\b\d{1,2}\s+de\s+[a-záéíóúñü]+(?:\s+\d{4})?\b/gi,'')
+        .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/g,'')
+        .replace(RE_DIA_SEMANA,'')
+        .replace(/\b(del?|al?|desde|hasta|vacaciones?|licencia|franco|compensatorio|legajo|reintegro|reincorporaci[oó]n?)\b/gi,'')
+        .replace(/\b\d{3,6}\b/g,'')
+        .replace(/[:\-\(\)\|\.,\.\.\s]+/g,' ').trim();
+    }
+
+    // Tipo por defecto para import: Vacaciones
+    function mailTipoDefault(){ return vacGetTipos().find(t=>t.nombre==='Vacaciones')?.nombre || vacGetTipos()[0]?.nombre || 'Vacaciones'; }
+
+    // ── Detectar si el texto tiene formato tabla (tabs, pipes, semicolons) ──
+    function mailEsTabla(texto){
+      const lineas=texto.split('\n').filter(l=>l.trim());
+      const conTabs=lineas.filter(l=>l.includes('\t')).length;
+      const conPipe=lineas.filter(l=>l.includes('|')).length;
+      const conSemi=lineas.filter(l=>(l.match(/;/g)||[]).length>=2).length;
+      return conTabs > lineas.length*0.4 || conPipe > lineas.length*0.4 || conSemi > lineas.length*0.4;
+    }
+
+    function mailDetectarSeparador(texto){
+      if((texto.match(/\t/g)||[]).length > (texto.match(/\|/g)||[]).length) return '\t';
+      if((texto.match(/\|/g)||[]).length > 2) return '|';
+      return ';';
+    }
+
+    // Mapeá columnas de una tabla a {nombre, legajo, desde, hasta, tipo}
+    function mailParsearTabla(texto, refYear){
+      const sep=mailDetectarSeparador(texto);
+      const lineas=texto.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
+      if(!lineas.length) return [];
+
+      // Intentar leer encabezado
+      const cabecera=lineas[0].split(sep).map(c=>mailNormStr(c));
+      const colNombre=cabecera.findIndex(c=>/nombre|apellido|empleado|operador/.test(c));
+      const colLegajo=cabecera.findIndex(c=>/legajo|leg|dni|id/.test(c));
+      const colDesde=cabecera.findIndex(c=>/desde|inicio|salida|fecha.?ini|vacacion/.test(c));
+      const colHasta=cabecera.findIndex(c=>/hasta|fin|reintegro|reincorporac|fecha.?fin|vuelta/.test(c));
+      const colTipo=cabecera.findIndex(c=>/tipo|licencia|motivo/.test(c));
+
+      const tieneCabecera = colNombre>=0||colLegajo>=0||colDesde>=0||colHasta>=0;
+      const inicio=tieneCabecera?1:0;
+      const primerTipo=mailTipoDefault();
+      const rows=[];
+
+      for(let i=inicio;i<lineas.length;i++){
+        const campos=lineas[i].split(sep).map(c=>c.replace(/^\||\|$/g,'').trim());
+        if(campos.length<2) continue;
+        if(/^[-=\s|]+$/.test(lineas[i])) continue; // separador de tabla
+
+        // Buscar fechas en todos los campos
+        let desde=null, hasta=null;
+        const fechasPorCampo=campos.map(c=>mailScanFechas(c,refYear));
+        const primerTipoCampo=vacGetTipos()[0]?.nombre||'Vacaciones';
+
+        if(colDesde>=0 && colDesde<fechasPorCampo.length && fechasPorCampo[colDesde].length)
+          desde=fechasPorCampo[colDesde][0].iso;
+        if(colHasta>=0 && colHasta<fechasPorCampo.length && fechasPorCampo[colHasta].length)
+          hasta=fechasPorCampo[colHasta][0].iso;
+
+        // Sin columnas mapeadas: tomar las dos primeras fechas encontradas en la fila
+        if(!desde||!hasta){
+          const todasFechas=[];
+          fechasPorCampo.forEach(fs=>todasFechas.push(...fs));
+          todasFechas.sort((a,b)=>a.iso.localeCompare(b.iso));
+          if(todasFechas.length>=2){ desde=todasFechas[0].iso; hasta=todasFechas[1].iso; }
+          else if(todasFechas.length===1){ desde=todasFechas[0].iso; hasta=todasFechas[0].iso; }
+        }
+        if(!desde||!hasta) continue;
+
+        const nombreCampo = colNombre>=0 ? (campos[colNombre]||'') : campos.find(c=>!/^\d/.test(c)&&c.length>3)||'';
+        const legajoCampo = colLegajo>=0 ? (campos[colLegajo]||'') : mailExtraerLegajo(campos.join(' '));
+        const tipoCampo = colTipo>=0 ? (campos[colTipo]||primerTipo) : (mailExtraerTipo(lineas[i])||primerTipo);
+
+        const op=mailBuscarOp(nombreCampo+' '+campos.join(' '), legajoCampo);
+        rows.push({
+          opId:op?.id||null, nombreDetectado:mailLimpiarNombre(nombreCampo)||'(sin nombre)',
+          nombreOp:op?.nombre||null, legajo:legajoCampo||op?.legajo||'',
+          tipo:tipoCampo, desde, hasta, matched:!!op
+        });
+      }
+      return rows;
+    }
+
+    // ── Parser prosa (bloques y líneas) ──
+    function mailParsearProsa(texto, refYear){
+      const primerTipo=mailTipoDefault();
+      // Pre-proceso: normalizar saltos y separadores
+      const textoUnido=texto
+        .replace(/\r\n/g,'\n').replace(/\r/g,'\n')
+        .replace(/\n(\s*\d{4}\b)/g,' $1')       // año en línea siguiente
+        .replace(/\n(\s*de\b)/gi,' $1')          // "de 2027" en línea siguiente
+        .replace(/\n\s*[.·•]+\s*\n/g,'\n\n');   // líneas solo con "." → separador
+
+      const rows=[];
+
+      const procesarBloque=(bloque)=>{
+        const bl=bloque.replace(/\n/g,' ').replace(/\s+/g,' ').trim();
+        // Quitar contenido entre paréntesis para fechas/tipo (pero legajo se extrae del original)
+        const blSinParens=bl.replace(/\([^)]{0,300}\)/g,' ').replace(/\s+/g,' ').trim();
+        const legajo=mailExtraerLegajo(bl); // extraer del original para capturar "(Legajo XXXX)"
+        const tipo=mailExtraerTipo(blSinParens)||primerTipo;
+        const fechas=mailScanFechas(blSinParens, refYear);
+        if(fechas.length<2) return;
+        let desde=fechas[0].iso, hasta=fechas[1].iso;
+        if(desde>hasta){ [desde,hasta]=[hasta,desde]; }
+        // Si el bloque menciona "reintegro/reincorporación", hasta = segunda fecha - 1 día
+        if(mailEsFormatoReintegro(blSinParens)) hasta=mailRestarUnDia(hasta);
+        if(desde>hasta) hasta=desde; // sanidad
+        const op=mailBuscarOp(blSinParens,legajo);
+        const nombre=mailLimpiarNombre(blSinParens)||op?.nombre||'(sin nombre)';
+        rows.push({ opId:op?.id||null, nombreDetectado:nombre, nombreOp:op?.nombre||null,
+          legajo:legajo||op?.legajo||'', tipo, desde, hasta, matched:!!op });
+      };
+
+      // Intentar bloques (doble newline)
+      const bloques=textoUnido.split(/\n\s*\n/).filter(b=>b.trim().length>5);
+      if(bloques.length>1){ bloques.forEach(procesarBloque); }
+      else {
+        // Línea por línea
+        textoUnido.split('\n').map(l=>l.trim()).filter(l=>l.length>5).forEach((linea,i,arr)=>{
+          if(/^[-=_\s|]+$/.test(linea)) return;
+          procesarBloque(linea);
+          // Si la línea sola no tiene 2 fechas, intentar combinada con siguiente
+          if(!rows.length || rows[rows.length-1].desde===''){
+            if(i+1<arr.length) procesarBloque(linea+' '+arr[i+1]);
+          }
+        });
+      }
+      return rows;
+    }
+
+    function mailImportAbrir(){
+      if(!staticCache.operadores) loadStaticData();
+      $('mailImportTexto').value='';
+      $('mailImportMsg').style.display='none';
+      $('mailImportPreviewWrap').style.display='none';
+      mailImportRows=[];
+      $('modalImportMail').classList.add('show');
+    }
+
+    function mailImportCerrar(){ $('modalImportMail').classList.remove('show'); }
+
+    function mailImportShowMsg(txt, isError){
+      const el=$('mailImportMsg');
+      el.textContent=txt; el.style.display='block';
+      el.style.background=isError?'#fee2e2':'#dbeafe';
+      el.style.color=isError?'#b91c1c':'#1e40af';
+    }
+
+    function mailImportInterpretar(){
+      const textoRaw=$('mailImportTexto').value.trim();
+      if(!textoRaw){ mailImportShowMsg('Pegá el texto del mail primero.',true); return; }
+      const ops=staticCache.operadores||[];
+      if(!ops.length){ mailImportShowMsg('Cargando operadores... intentá de nuevo.',true); loadStaticData(); return; }
+
+      const refYear=vacState.año||new Date().getFullYear();
+
+      let rows;
+      if(mailEsTabla(textoRaw)){
+        rows=mailParsearTabla(textoRaw, refYear);
+      } else {
+        rows=mailParsearProsa(textoRaw, refYear);
+      }
+
+      // Deduplicar por opId+desde
+      const seen=new Set();
+      mailImportRows=rows.filter(r=>{
+        const k=(r.opId||r.nombreDetectado)+'|'+r.desde;
+        if(seen.has(k)) return false; seen.add(k); return true;
+      });
+
+      if(!mailImportRows.length){
+        mailImportShowMsg('No se detectaron registros con fechas. Revisá el formato.',true);
+        return;
+      }
+
+      const sinMatch=mailImportRows.filter(r=>!r.matched).length;
+      mailImportShowMsg(`${mailImportRows.length} registro(s) detectados.${sinMatch?' ⚠️ '+sinMatch+' sin operador.':''}`,false);
+
+      const tipos=vacGetTipos();
+      const tiposOpts=tipos.map(t=>`<option value="${escapeAttr(t.nombre)}">${escapeHtml(t.nombre)}</option>`).join('');
+
+      $('mailImportPreviewBody').innerHTML=mailImportRows.map((r,idx)=>{
+        const cls=r.matched?'con-match':'sin-match';
+        const badge=r.matched?'✅':'⚠️';
+        const nombre=r.matched
+          ? `<span class="nombre-match">${escapeHtml(r.nombreOp)}</span>`
+          : `<span class="nombre-no-match">⚠️ No encontrado<br><small style="color:var(--muted);font-weight:400">${escapeHtml(r.nombreDetectado)}</small></span>`;
+        const selTipo=tiposOpts.replace(`value="${escapeAttr(r.tipo)}"`,`value="${escapeAttr(r.tipo)}" selected`);
+        return `<tr class="${cls}" id="mirow-${idx}">
+          <td style="text-align:center;font-size:14px">${badge}</td>
+          <td>${nombre}</td>
+          <td style="color:var(--muted);font-size:11px">${escapeHtml(r.legajo||'-')}</td>
+          <td><select data-idx="${idx}" data-field="tipo" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px">${selTipo}</select></td>
+          <td><input type="date" value="${escapeAttr(r.desde)}" data-idx="${idx}" data-field="desde" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px"></td>
+          <td><input type="date" value="${escapeAttr(r.hasta)}" data-idx="${idx}" data-field="hasta" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px"></td>
+          <td><button onclick="mailImportEliminarRow(${idx})" style="border:none;background:none;color:var(--danger);font-size:15px;cursor:pointer" title="Eliminar">🗑️</button></td>
+        </tr>`;
+      }).join('');
+
+      $('mailImportPreviewTitle').innerHTML=`<b>${mailImportRows.length}</b> registro(s) detectados${sinMatch?` — <span style="color:#b45309">⚠️ ${sinMatch} sin operador (ignorados al guardar)</span>`:''}`;
+      $('mailImportPreviewWrap').style.display='block';
+    }
+
+    function mailImportUpdateRow(el){
+      const idx=parseInt(el.dataset.idx), field=el.dataset.field;
+      if(mailImportRows[idx]) mailImportRows[idx][field]=el.value;
+    }
+
+    function mailImportEliminarRow(idx){
+      mailImportRows[idx]=null;
+      const tr=document.getElementById('mirow-'+idx);
+      if(tr) tr.remove();
+    }
+
+    async function mailImportConfirmar(){
+      const validos=mailImportRows.filter(r=>r&&r.matched&&r.opId&&r.desde&&r.hasta);
+      if(!validos.length){ mailImportShowMsg('No hay registros con operador encontrado.',true); return; }
+      mailImportShowMsg(`Guardando ${validos.length} registro(s)...`,false);
+      try{
+        const ops=staticCache.operadores||[];
+        const cambios={};
+        for(const r of validos){
+          const op=ops.find(o=>o.id===r.opId); if(!op) continue;
+          if(!cambios[r.opId]) cambios[r.opId]=[...(op.licencias||[])];
+          const overlap=cambios[r.opId].find(p=>r.desde<=p.hasta&&r.hasta>=p.desde);
+          if(overlap){ console.warn(`Superposición ${op.nombre}: ${r.desde}-${r.hasta}`); continue; }
+          cambios[r.opId].push({tipo:r.tipo,desde:r.desde,hasta:r.hasta,notas:''});
+          cambios[r.opId].sort((a,b)=>a.desde.localeCompare(b.desde));
+        }
+        const batch=db.batch();
+        for(const [opId,licencias] of Object.entries(cambios)){
+          batch.update(db.collection('operadores').doc(opId),{licencias});
+          const op=ops.find(o=>o.id===opId); if(op) op.licencias=licencias;
+        }
+        await batch.commit();
+        mailImportShowMsg(`✅ ${Object.keys(cambios).length} operador(es) actualizados.`,false);
+        setTimeout(()=>{ mailImportCerrar(); vacRenderGantt(); renderAll(); },1200);
+      }catch(e){ mailImportShowMsg('Error: '+e.message,true); }
+    }
+
+    $('modalImportMail').addEventListener('click',e=>{ if(e.target===$('modalImportMail')) mailImportCerrar(); });
+</script>
+</body>
+</html>

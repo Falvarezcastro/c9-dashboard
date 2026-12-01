@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exteriores · Vista visual real</title>
+  <style>
+    :root{
+      --bg:#f3f5f9; --panel:#ffffff; --line:#d7dde8; --line2:#e8edf5;
+      --text:#162033; --muted:#66748a; --blue:#2764ff; --blue-soft:#ecf2ff;
+      --green:#1fb56a; --yellow:#d29d15; --danger:#cf3c3c; --shadow:0 8px 18px rgba(17,24,39,.06);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1460px;margin:0 auto;padding:18px}
+    .topbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px}
+    .brand h1{margin:0;font-size:34px;line-height:1}
+    .brand p{margin:6px 0 0;color:var(--muted);font-size:14px;font-weight:700}
+    .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .badge{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--blue-soft);color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .clock{min-height:42px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:var(--blue);font-size:14px;font-weight:800;background:#fff}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+    .stat{padding:12px;text-align:center}
+    .stat .n{font-size:32px;line-height:1;font-weight:900;color:var(--blue);margin-bottom:8px}
+    .stat .l{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .panel{padding:16px;margin-bottom:14px}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .panel-title h2{margin:0;font-size:26px}
+    .panel-title p{margin:6px 0 0;color:var(--muted);font-size:14px;font-weight:600}
+    .filters{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:14px}
+    .field label{display:block;margin-bottom:6px;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .field input,.field select{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);font-size:14px}
+    .btn{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);font-size:13px;font-weight:800;cursor:pointer}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+    table{width:100%;min-width:1050px;border-collapse:collapse}
+    thead th{padding:14px 10px;text-align:left;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);background:#fafbfd;position:sticky;top:0;z-index:1}
+    tbody td{padding:14px 10px;border-bottom:1px solid var(--line2);font-size:14px;vertical-align:middle}
+    tbody tr:hover{background:#fbfcff}
+    .name{font-weight:800;font-size:15px}
+    .sub{margin-top:3px;font-size:12px;color:var(--muted);font-weight:700}
+    .chip{display:inline-flex;align-items:center;justify-content:center;min-width:92px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid #dbe4ff;background:#eef2ff;color:#1e3a8a}
+    .hora{font-size:20px;font-weight:900;letter-spacing:.02em}
+    .rango{font-size:15px;font-weight:800;color:var(--blue)}
+    .estado{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line);background:#fff}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+    .ok{background:var(--green)} .warn{background:var(--yellow)} .off{background:#95a1b2} .danger{background:var(--danger)}
+    .timeline-wrap{overflow:auto}
+    .group-block{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+    .group-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#fafbfd;border-bottom:1px solid var(--line)}
+    .group-head h3{margin:0;font-size:18px}
+    .group-head p{margin:4px 0 0;color:var(--muted);font-size:12px;font-weight:700}
+    .group-count{padding:6px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:800;border:1px solid #dbe4ff}
+    .timeline{min-width:1200px}
+    .t-head,.t-row{display:grid;grid-template-columns:240px repeat(24, 48px)}
+    .t-head{position:sticky;top:0;z-index:2;background:#fafbfd;border-bottom:1px solid var(--line)}
+    .t-head div{padding:10px 6px;text-align:center;font-size:11px;font-weight:800;color:var(--muted);border-right:1px solid var(--line2)}
+    .t-head .op{text-align:left;padding-left:12px;position:sticky;left:0;z-index:3;background:#fafbfd}
+    .t-row{position:relative;min-height:54px;border-bottom:1px solid var(--line2);background:#fff}
+    .t-name{position:sticky;left:0;z-index:1;padding:8px 12px;border-right:1px solid var(--line2);background:inherit}
+    .t-cell{border-right:1px solid var(--line2)}
+    .bar-layer{position:absolute;left:240px;right:0;top:0;bottom:0;pointer-events:none}
+    .bar{position:absolute;top:11px;height:32px;border-radius:10px;background:linear-gradient(135deg,#2764ff,#3d7dff);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;box-shadow:0 4px 12px rgba(39,100,255,.22);overflow:hidden;text-overflow:ellipsis}
+    .bar.off{background:linear-gradient(135deg,#95a1b2,#7b8797)}
+    .empty{padding:30px;text-align:center;color:var(--muted);font-size:14px;font-weight:700}
+    .msg{padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;display:none;margin-top:12px}
+    .msg.show{display:block}.msg.err{background:#fef3f2;border:1px solid #fecdca;color:#b42318}.msg.info{background:#eef4ff;border:1px solid #c9d9ff;color:#1d4ed8}
+    @media (max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr 1fr}}
+    @media (max-width:700px){.stats{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.brand h1{font-size:28px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <h1>🚚 Exteriores</h1>
+        <p>Vista visual real del personal cargado en el día</p>
+        <div class="badges">
+          <span class="badge">Canal 9</span>
+          <span class="badge">Solo visual</span>
+          <span class="badge">Firebase real</span>
+        </div>
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+
+    <div class="stats">
+      <div class="panel stat"><div class="n" id="stTotal">0</div><div class="l">Operadores</div></div>
+      <div class="panel stat"><div class="n" id="stPresentes">0</div><div class="l">Con horario</div></div>
+      <div class="panel stat"><div class="n" id="stFranco">0</div><div class="l">Francos / licencia</div></div>
+      <div class="panel stat"><div class="n" id="stHoras">0h</div><div class="l">Horas previstas</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <div>
+          <h2>Listado visual</h2>
+          <p>Lee operadores de Exteriores y horarios del día desde Firebase.</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="field"><label>Fecha</label><input type="date" id="fecha"></div>
+        <div class="field"><label>Subárea</label><select id="subarea"><option value="todas">Todas</option></select></div>
+        <div class="field"><label>Buscar operador</label><input id="buscar" placeholder="Nombre..."></div>
+        <button class="btn primary" onclick="loadData(true)">🔄 Actualizar desde Firebase</button>
+      </div>
+
+      <div class="msg info show" id="infoMsg">Cargando datos...</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Operador</th>
+              <th>Subárea</th>
+              <th>Entrada</th>
+              <th>Salida</th>
+              <th>Rango</th>
+              <th>Estado</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <div>
+          <h2>Timeline del día</h2>
+          <p>Separado por subáreas.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn primary" id="btnEnviarPdf">📧 Enviar PDF a mi mail</button>
+        </div>
+      </div>
+      <div class="timeline-wrap">
+        <div id="timeline"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+      authDomain: "operaciones-746b5.firebaseapp.com",
+      projectId: "operaciones-746b5",
+      storageBucket: "operaciones-746b5.firebasestorage.app",
+      messagingSenderId: "259817619945",
+      appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    const AREA_DEFAULT = "Exteriores";
+    const PDF_MAIL_WEBAPP = 'https://script.google.com/macros/s/AKfycbzCtWJkNkgbdpSSImWBZk3uxymfCg_2ZzBW90uBKzI8CwMhwSyhQQ4WghPrMHBxbIlT/exec';
+    const PDF_MAIL_TO = 'alvarrzcastrofernando@gmail.com,toc.canal9@canal9.com.ar';
+    const STATIC_CACHE_KEY = 'exteriores_vista-static-cache-v1';
+    const STATIC_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
+    let operadores = [];
+    let movimientos = [];
+    let rowsActuales = [];
+
+    function getStaticCacheFromStorage(){
+      try {
+        const raw = localStorage.getItem(STATIC_CACHE_KEY);
+        if(!raw) return null;
+        const parsed = JSON.parse(raw);
+        if(!parsed || !parsed.timestamp || Date.now() - parsed.timestamp > STATIC_CACHE_TTL_MS){
+          localStorage.removeItem(STATIC_CACHE_KEY);
+          return null;
+        }
+        return parsed.data;
+      } catch(err){
+        localStorage.removeItem(STATIC_CACHE_KEY);
+        return null;
+      }
+    }
+
+    function saveStaticCacheToStorage(){
+      localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({
+        timestamp: Date.now(),
+        data: { operadores }
+      }));
+    }
+
+    function clearStaticCacheStorage(){
+      localStorage.removeItem(STATIC_CACHE_KEY);
+    }
+
+    function ahora(){
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString("es-AR", {hour12:false});
+    }
+    setInterval(ahora, 1000); ahora();
+
+    function hoyISO(){
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    }
+    document.getElementById("fecha").value = hoyISO();
+
+    function normalizar(v){
+      return String(v || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    function detectarSubarea(op){ return op.subarea || op.sub_area || op.sector || ""; }
+    function detectarNombre(op){ return op.nombre_completo || op.nombre || op.apellido_nombre || [op.apellido, op.nombre].filter(Boolean).join(" ").trim() || op.id || ""; }
+    function esDelAreaExteriores(op){
+      const objetivo = normalizar(AREA_DEFAULT);
+      const campos = [op.area, op.area_nombre, op.area_principal, op.sector_principal, op.sector, op.subarea, op.sub_area].map(normalizar).filter(Boolean);
+      return campos.some(v => v === objetivo || v.includes(objetivo) || objetivo.includes(v));
+    }
+    function toMin(h){
+      if(!h) return null;
+      const m = String(h).match(/^(\d{1,2}):(\d{2})$/);
+      if(!m) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+    function duracion(a, b){
+      if(!a || !b) return "-";
+      let ini = toMin(a), fin = toMin(b);
+      if(ini === null || fin === null) return "-";
+      if(fin < ini) fin += 1440;
+      const d = fin - ini;
+      const h = Math.floor(d / 60);
+      const m = d % 60;
+      return `${h}:${String(m).padStart(2,"0")}`;
+    }
+    function estadoHtml(v){
+      const t = normalizar(v);
+      if(t.includes("pres")) return '<span class="estado"><span class="dot ok"></span>Presente</span>';
+      if(t.includes("franco")) return '<span class="estado"><span class="dot off"></span>Franco</span>';
+      if(t.includes("vac")) return '<span class="estado"><span class="dot warn"></span>Vacaciones</span>';
+      if(t.includes("lic")) return '<span class="estado"><span class="dot warn"></span>Licencia</span>';
+      if(t.includes("aus")) return '<span class="estado"><span class="dot danger"></span>Ausente</span>';
+      return '<span class="estado"><span class="dot off"></span>' + (v || "-") + '</span>';
+    }
+
+    function getLicenciasOp(op){
+      return Array.isArray(op?.licencias) ? op.licencias.filter(Boolean) : [];
+    }
+
+    function getLicenciaEnFecha(op, fecha){
+      return getLicenciasOp(op).find(p =>
+        p?.desde && p?.hasta &&
+        String(fecha || '') >= String(p.desde) &&
+        String(fecha || '') <= String(p.hasta)
+      ) || null;
+    }
+
+    function buildRows(){
+      const fecha = document.getElementById("fecha").value;
+      const mapaMov = new Map();
+
+      movimientos.filter(m => m.fecha === fecha).forEach(m => {
+        const key1 = m.operador_id || "";
+        const key2 = m.operador_nombre || "";
+        if(key1) mapaMov.set(key1, m);
+        if(key2) mapaMov.set(key2, m);
+      });
+
+      const base = operadores.map(op => {
+        const nombre = detectarNombre(op);
+        const subarea = detectarSubarea(op);
+        const key = op.id || nombre;
+        const mov = mapaMov.get(key) || mapaMov.get(nombre) || null;
+        const licencia = getLicenciaEnFecha(op, fecha);
+
+        if(mov){
+          return {
+            nombre,
+            subarea,
+            entrada: mov?.hora_entrada || "",
+            salida: mov?.hora_salida || "",
+            estado: mov?.ausencia ? mov.ausencia : (mov?.estado || ""),
+            observacion: mov?.observaciones || "",
+            conRegistro: true
+          };
+        }
+
+        if(licencia){
+          return {
+            nombre,
+            subarea,
+            entrada: "",
+            salida: "",
+            estado: licencia?.tipo || "Licencia",
+            observacion: licencia?.notas || "Licencia / vacaciones",
+            conRegistro: true
+          };
+        }
+
+        return {
+          nombre,
+          subarea,
+          entrada: "",
+          salida: "",
+          estado: "",
+          observacion: "",
+          conRegistro: false
+        };
+      });
+
+      return base.filter(r => r.conRegistro || r.entrada || r.salida || r.estado);
+    }
+
+    function poblarSubareas(rows){
+      const subareas = [...new Set(rows.map(r => r.subarea).filter(Boolean))].sort((a,b) => a.localeCompare(b, "es", {sensitivity:"base"}));
+      const sel = document.getElementById("subarea");
+      const actual = sel.value;
+      sel.innerHTML = '<option value="todas">Todas</option>' + subareas.map(s => `<option value="${s}">${s}</option>`).join("");
+      if(subareas.includes(actual)) sel.value = actual;
+    }
+
+    function filtrar(rows){
+      const sub = document.getElementById("subarea").value;
+      const txt = normalizar(document.getElementById("buscar").value);
+      return rows.filter(r => {
+        if(sub !== "todas" && r.subarea !== sub) return false;
+        if(txt && !normalizar(r.nombre).includes(txt)) return false;
+        return true;
+      });
+    }
+
+    function renderTabla(rows){
+      const body = document.getElementById("tablaBody");
+      if(!rows.length){
+        body.innerHTML = '<tr><td colspan="7" class="empty">No hay operadores cargados para esa fecha.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td><div class="name">${r.nombre}</div><div class="sub">${r.subarea || "-"}</div></td>
+          <td><span class="chip">${r.subarea || "-"}</span></td>
+          <td><span class="hora">${r.entrada || "-"}</span></td>
+          <td><span class="hora">${r.salida || "-"}</span></td>
+          <td><span class="rango">${duracion(r.entrada, r.salida)}</span></td>
+          <td>${estadoHtml(r.estado)}</td>
+          <td>${r.observacion || "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderTimeline(rows){
+      const timeline = document.getElementById("timeline");
+      const minWidth = 240 + 24 * 48;
+      const grupos = [...new Set(rows.map(r => r.subarea).filter(Boolean))].sort((a,b) => a.localeCompare(b, "es", {sensitivity:"base"}));
+
+      let html = "";
+      grupos.forEach(grupo => {
+        const lista = rows.filter(r => r.subarea === grupo);
+        if(!lista.length) return;
+
+        html += `<div class="group-block">`;
+        html += `<div class="group-head"><div><h3>${grupo}</h3><p>Personal del sector ${grupo}</p></div><div class="group-count">${lista.length} operador${lista.length !== 1 ? 'es' : ''}</div></div>`;
+        html += `<div class="timeline">`;
+        html += `<div class="t-head" style="min-width:${minWidth}px">
+          <div class="op">Operador</div>
+          ${Array.from({length:24}, (_,i) => `<div>${String(i).padStart(2,"0")}:00</div>`).join("")}
+        </div>`;
+
+        lista.forEach(r => {
+          html += `<div class="t-row" style="min-width:${minWidth}px">
+            <div class="t-name"><div class="name">${r.nombre}</div><div class="sub">${r.subarea || "-"}</div></div>
+            ${Array.from({length:24}, () => '<div class="t-cell"></div>').join("")}
+            <div class="bar-layer">`;
+
+          if(r.entrada && r.salida){
+            const ini = toMin(r.entrada);
+            let fin = toMin(r.salida);
+            if(ini !== null && fin !== null){
+              if(fin < ini) fin += 1440;
+              const left = (ini / 60) * 48;
+              const width = ((fin - ini) / 60) * 48;
+              html += `<div class="bar" style="left:${left}px;width:${width}px">${r.entrada} → ${r.salida}</div>`;
+            }
+          } else if(r.estado){
+            html += `<div class="bar off" style="left:0;width:170px">${r.estado}</div>`;
+          } else {
+            html += `<div class="bar off" style="left:0;width:130px">Sin horario</div>`;
+          }
+
+          html += `</div></div>`;
+        });
+
+        html += `</div></div>`;
+      });
+
+      timeline.innerHTML = html || '<div class="empty">No hay operadores cargados para esa fecha.</div>';
+    }
+
+    function renderStats(rows){
+      const total = rows.length;
+      const conHorario = rows.filter(r => r.entrada && r.salida).length;
+      const franco = rows.filter(r => !r.entrada || !r.salida || normalizar(r.estado).includes("franco") || normalizar(r.estado).includes("lic") || normalizar(r.estado).includes("vac") || normalizar(r.estado).includes("aus")).length;
+      const horas = rows.reduce((acc, r) => {
+        if(!r.entrada || !r.salida) return acc;
+        let ini = toMin(r.entrada), fin = toMin(r.salida);
+        if(ini === null || fin === null) return acc;
+        if(fin < ini) fin += 1440;
+        return acc + ((fin - ini) / 60);
+      }, 0);
+
+      document.getElementById("stTotal").textContent = total;
+      document.getElementById("stPresentes").textContent = conHorario;
+      document.getElementById("stFranco").textContent = franco;
+      document.getElementById("stHoras").textContent = `${horas.toFixed(0)}h`;
+    }
+
+    function renderTodo(){
+      const rows = filtrar(rowsActuales);
+      renderTabla(rows);
+      renderTimeline(rows);
+      renderStats(rows);
+    }
+
+    function showMsg(texto, isError = false){
+      const info = document.getElementById("infoMsg");
+      info.className = isError ? "msg err show" : "msg info show";
+      info.textContent = texto;
+    }
+
+    async function blobToBase64(blob){
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const res = String(reader.result || '');
+          resolve(res.includes(',') ? res.split(',')[1] : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function generarPdfBlobDesdeVista(){
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('Faltan las librerías para generar el PDF.');
+      }
+      const target = document.querySelector('.timeline-wrap');
+      if (!target) throw new Error('No se encontró el timeline para exportar.');
+
+      const cloneWrap = document.createElement('div');
+      cloneWrap.style.position = 'fixed';
+      cloneWrap.style.left = '-100000px';
+      cloneWrap.style.top = '0';
+      cloneWrap.style.width = '1400px';
+      cloneWrap.style.background = '#ffffff';
+      cloneWrap.style.padding = '16px';
+      cloneWrap.style.zIndex = '-1';
+
+      const title = document.createElement('div');
+      title.style.fontFamily = 'Arial,Helvetica,sans-serif';
+      title.style.fontSize = '24px';
+      title.style.fontWeight = '800';
+      title.style.color = '#162033';
+      title.style.marginBottom = '6px';
+      title.textContent = 'Exteriores · Timeline del día';
+
+      const subtitle = document.createElement('div');
+      subtitle.style.fontFamily = 'Arial,Helvetica,sans-serif';
+      subtitle.style.fontSize = '14px';
+      subtitle.style.fontWeight = '700';
+      subtitle.style.color = '#66748a';
+      subtitle.style.marginBottom = '14px';
+      subtitle.textContent = `Fecha: ${document.getElementById('fecha').value || ''}`;
+
+      const clone = target.cloneNode(true);
+      clone.style.overflow = 'visible';
+      clone.querySelectorAll('.t-head').forEach(el => el.style.position = 'static');
+      clone.querySelectorAll('.t-head .op, .t-name').forEach(el => el.style.position = 'static');
+      clone.querySelectorAll('.group-block').forEach(el => el.style.breakInside = 'avoid');
+
+      cloneWrap.appendChild(title);
+      cloneWrap.appendChild(subtitle);
+      cloneWrap.appendChild(clone);
+      document.body.appendChild(cloneWrap);
+
+      try {
+        const canvas = await html2canvas(cloneWrap, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          windowWidth: cloneWrap.scrollWidth,
+          windowHeight: cloneWrap.scrollHeight
+        });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const imgData = canvas.toDataURL('image/png');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+        heightLeft -= pageHeight;
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+          heightLeft -= pageHeight;
+        }
+        return pdf.output('blob');
+      } finally {
+        cloneWrap.remove();
+      }
+    }
+
+    async function sendPdfToMail(){
+      const btn = document.getElementById('btnEnviarPdf');
+      const originalText = btn.textContent;
+      try {
+        btn.disabled = true;
+        btn.textContent = 'ENVIANDO...';
+        showMsg('Generando PDF del timeline...', false);
+        const pdfBlob = await generarPdfBlobDesdeVista();
+        const pdfBase64 = await blobToBase64(pdfBlob);
+        showMsg('Enviando mail...', false);
+        const payload = {
+          area: AREA_DEFAULT,
+          fecha: document.getElementById('fecha').value || '',
+          to: PDF_MAIL_TO,
+          fileName: `${AREA_DEFAULT}_${document.getElementById('fecha').value || 'sin_fecha'}.pdf`,
+          pdfBase64
+        };
+        const resp = await fetch(PDF_MAIL_WEBAPP, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json();
+        if (!json.ok) throw new Error(json.error || 'No se pudo enviar el mail');
+        showMsg(`✅ PDF enviado a ${PDF_MAIL_TO}`, false);
+      } catch (err) {
+        showMsg(`❌ Error al enviar PDF: ${err && err.message ? err.message : err}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    // Lee solo los movimientos de la fecha elegida.
+    let cargaSeq = 0;
+    async function leerMovimientos(fecha){
+      if(!fecha) return [];
+      const snap = await db.collection("horarios_exteriores").where("fecha", "==", fecha).get();
+      // Mismo orden que antes (id descendente dentro de la fecha).
+      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).reverse();
+    }
+
+    async function loadData(forzar = false){
+      const seq = ++cargaSeq;
+      const fechaPedida = document.getElementById("fecha").value;
+      // Mientras carga no se puede enviar el PDF: saldría con datos de otra fecha.
+      const btnPdf = document.getElementById("btnEnviarPdf");
+      btnPdf.disabled = true;
+      movimientos = [];
+      const info = document.getElementById("infoMsg");
+      info.className = "msg info show";
+      info.textContent = forzar ? "Refrescando desde Firebase..." : "Cargando datos reales de Firebase...";
+      try{
+        if(forzar){
+          localStorage.removeItem('exteriores-static-cache-v1');
+        }
+        const stored = forzar ? null : getStaticCacheFromStorage();
+        let opsPromise;
+        if(stored && Array.isArray(stored.operadores) && stored.operadores.length){
+          operadores = stored.operadores.filter(esDelAreaExteriores);
+          opsPromise = Promise.resolve(null);
+        } else {
+          opsPromise = db.collection("operadores").get();
+        }
+
+        const movPromise = leerMovimientos(fechaPedida);
+        const [opsSnap, movSnap] = await Promise.all([opsPromise, movPromise]);
+        if(seq !== cargaSeq) return;  // Se cambió de fecha mientras cargaba
+
+        if(opsSnap){
+          operadores = opsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(esDelAreaExteriores);
+          saveStaticCacheToStorage();
+        }
+        movimientos = movSnap;
+
+        rowsActuales = buildRows();
+        poblarSubareas(rowsActuales);
+        renderTodo();
+
+        info.className = "msg info show";
+        info.textContent = rowsActuales.length
+          ? `Mostrando ${rowsActuales.length} operador(es) cargados para la fecha seleccionada.`
+          : "No hay operadores cargados para esa fecha.";
+        btnPdf.disabled = false;
+      }catch(err){
+        if(seq !== cargaSeq) return;
+        console.error(err);
+        document.getElementById("tablaBody").innerHTML = '<tr><td colspan="7" class="empty">Error cargando Firebase.</td></tr>';
+        document.getElementById("timeline").innerHTML = '<div class="empty">Error cargando Firebase.</div>';
+        info.className = "msg err show";
+        info.textContent = "Error cargando datos: " + err.message;
+      }
+    }
+
+    document.getElementById("fecha").addEventListener("change", () => loadData());
+    document.getElementById("subarea").addEventListener("change", renderTodo);
+    document.getElementById("buscar").addEventListener("input", renderTodo);
+    document.getElementById("btnEnviarPdf").addEventListener("click", sendPdfToMail);
+
+    // ========== AUTH (sesión del dashboard) ==========
+    let _authChecked = false;
+    auth.onAuthStateChanged(user => {
+      if(_authChecked) return;
+      _authChecked = true;
+      if(user){
+        loadData();
+      } else {
+        const info = document.getElementById("infoMsg");
+        if(info){
+          info.className = "msg error show";
+          info.textContent = "Sin sesión. Redirigiendo al login...";
+        }
+        setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+      }
+    });
+  </script>
+</body>
+</html>

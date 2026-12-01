@@ -23,7 +23,7 @@
     .panel-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
 
     /* CUOTAS */
-    .quotas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .quotas-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .quota-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
     .quota-card .label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
     .quota-card .values { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
@@ -94,11 +94,7 @@
 </head>
 <body>
 
-<!-- LOGIN -->
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-box">
-    <div class="login-logo">C9</div>
-    <div class="login-area">Limpieza · Firebase</div>
+<div class="login-area">Limpieza · Firebase</div>
     <input type="email" id="loginEmail" placeholder="Email" onkeydown="if(event.key==='Enter') doLogin()" />
     <input type="password" id="loginPass" placeholder="Contraseña" onkeydown="if(event.key==='Enter') doLogin()" />
     <button class="btn-login" onclick="doLogin()">INGRESAR</button>
@@ -114,7 +110,11 @@
     </div>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <span id="userDisplay" style="font-size:12px;color:var(--muted)"></span>
+      <button class="btn" onclick="volverAlPanel()">← VOLVER AL PANEL</button>
+      <button class="btn" onclick="cerrarPestanaActual()">✖ CERRAR</button>
       <button class="btn primary" onclick="recargarTodo()">🔄 ACTUALIZAR TODO</button>
+      <button class="btn" id="btnBackupCompleto" onclick="backupCompleto()" title="Descarga toda la base de datos como JSON a tu Mac/PC">💾 BACKUP COMPLETO</button>
+      <button class="btn" id="btnCacheMode" onclick="toggleCacheOnlyMode()" title="Si Firestore alcanzó límite, activar esto">💾 MODO CACHE</button>
       <div class="clock" id="clock">--:--:--</div>
     </div>
   </div>
@@ -150,12 +150,55 @@
         <div class="quota-bar"><div class="quota-fill" id="qbStorage" style="width:0%"></div></div>
         <div class="quota-note">No se resetea — se libera borrando docs</div>
       </div>
+      <div class="quota-card" id="qcDeletes">
+        <div class="label">Borrados</div>
+        <div class="values">
+          <div class="current" id="qvDeletes">—</div>
+          <div class="limit">/ 20.000 por día</div>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="qbDeletes" style="width:0%"></div></div>
+        <div class="quota-note">Cuota gratis diaria de deletes</div>
+      </div>
     </div>
     <div class="separator"></div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span style="font-size:12px;color:var(--muted)">⚠️ Firestore no expone las lecturas/escrituras via SDK. Para el conteo exacto del día usá:</span>
-      <a href="https://console.firebase.google.com/project/operaciones-746b5/firestore/usage" target="_blank" class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;height:32px">🔗 Ver en Firebase Console</a>
+    <div style="padding:15px;background:#fff3cd;border:1px solid #ffeaa7;border-radius:10px;">
+      <div style="font-size:14px;font-weight:700;color:#856404;margin-bottom:8px;">⚠️ Sobre los Límites de Firebase</div>
+      <div style="font-size:12px;color:#856404;line-height:1.5;">
+        <strong>Lecturas (50k/día):</strong> Solo afectan consultas de lectura. Las escrituras siguen funcionando.<br>
+        <strong>Escrituras (20k/día):</strong> Solo afectan operaciones de escritura (add/update).<br>
+        <strong>Eliminaciones (20k/día):</strong> Solo afectan operaciones de delete.<br><br>
+        Si no podías agregar usuarios, probablemente alcanzaste el límite de <strong>escrituras</strong>, no lecturas.<br>
+        El cache reduce lecturas, pero no afecta escrituras directamente.
+      </div>
     </div>
+    <div class="separator"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;align-items:end">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Lecturas ya hechas hoy</div>
+        <input id="baseLecturas" type="number" min="0" step="1" placeholder="0" style="width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--panel);color:var(--text)" />
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Escrituras ya hechas hoy</div>
+        <input id="baseEscrituras" type="number" min="0" step="1" placeholder="0" style="width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--panel);color:var(--text)" />
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Borrados ya hechos hoy</div>
+        <input id="baseDeletes" type="number" min="0" step="1" placeholder="0" style="width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--panel);color:var(--text)" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="guardarBaseline()">💾 GUARDAR BASE</button>
+        <button class="btn" onclick="resetBaseline()">↺ RESETEAR BASE</button>
+      </div>
+    </div>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted)">
+      Cargá acá los valores del día que veas en Firebase Console y este panel les suma lo que se consume en esta sesión.
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+      <a href="https://console.firebase.google.com/project/operaciones-746b5/firestore/usage" target="_blank" class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center">🔗 Ver Uso Real en Firebase</a>
+      <a href="https://console.firebase.google.com/project/operaciones-746b5/usage" target="_blank" class="btn" style="text-decoration:none;display:inline-flex;align-items:center">📈 Ver Todas las Cuotas</a>
+      <a href="https://firebase.google.com/pricing" target="_blank" class="btn" style="text-decoration:none;display:inline-flex;align-items:center">💰 Planes de Pago</a>
+    </div>
+    <div id="quotaAlertBox" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:700"></div>
   </div>
 
   <!-- DOCUMENTOS POR COLECCIÓN -->
@@ -259,11 +302,20 @@
     </div>
   </div>
 
-  <!-- LOG DE OPERACIONES -->
+  <!-- LOG DE ACTIVIDAD DE USUARIOS -->
   <div class="panel">
-    <div class="panel-title">🖥️ Log de operaciones de esta sesión</div>
-    <div class="log-box" id="logBox">
-      <div class="log-line info">Panel listo. Esperando login...</div>
+    <div class="panel-title">👥 Actividad de Usuarios <span class="refresh-hint" id="activityTs"></span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn" onclick="loadUserActivityLogs()">🔄 Cargar Logs</button>
+      <button class="btn" onclick="exportUserLogs()">📤 Exportar CSV</button>
+      <select id="activityFilter" style="height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--panel);color:var(--text)">
+        <option value="all">Todas las actividades</option>
+        <option value="limpieza">Solo limpiezas</option>
+        <option value="recargar">Solo recargas</option>
+      </select>
+    </div>
+    <div class="log-box" id="activityLogBox" style="max-height:300px;">
+      <div class="log-line info">Haz clic en "Cargar Logs" para ver la actividad reciente...</div>
     </div>
   </div>
 
@@ -271,9 +323,10 @@
 
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script>
+// ========== CONFIGURACIÓN FIREBASE ==========
 const firebaseConfig = {
   apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
   authDomain: "operaciones-746b5.firebaseapp.com",
@@ -286,69 +339,36 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const auth = firebase.auth();
 
-// ── CONTADORES DE SESIÓN ──
-let statsSessionActual = {
-  lecturas: 0,
-  escrituras: 0,
-  borrados: 0
-};
+// ========== STATS Y VARIABLES GLOBALES ==========
+let cacheOnlyMode = false;
+const QUOTAS = { lecturas: 50000, escrituras: 20000, deletes: 20000 };
+const statsSessionActual = { lecturas: 0, escrituras: 0, borrados: 0 };
+let statsBaseline = { lecturas: 0, escrituras: 0, deletes: 0 };
+const lastAlarmLevel = { lecturas: 0, escrituras: 0, deletes: 0 };
+const conteos = {};
+let currentUser = null;
 
-function actualizarStatsUI() {
-  document.getElementById('qvLecturas').textContent = 
-    fmtNum(statsSessionActual.lecturas) + ' (esta sesión)';
-  document.getElementById('qvEscrituras').textContent = 
-    fmtNum(statsSessionActual.escrituras) + ' (esta sesión)';
-  fillBar('qbLecturas', 'qcLecturas', statsSessionActual.lecturas, 50000);
-  fillBar('qbEscrituras', 'qcEscrituras', statsSessionActual.escrituras, 20000);
-}
+// ========== CACHE CONSTANTS ==========
+const CACHE_KEY_PREFIX = 'c9_limpieza_cache_v2_';
+const STATIC_CACHE_KEY = 'c9_limpieza_static_cache_v2';
+const STATIC_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 horas
+const DYNAMIC_CACHE_TTL = 60 * 60 * 1000;    // 1 hora para colecciones dinámicas
 
-const ALLOWED_EMAILS = ['admin.jt@canal9.com'];
-
-// ── RELOJ ──
-function setClock(){ document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-AR',{hour12:false}); }
-setInterval(setClock, 1000); setClock();
-
-// ── LOGIN ──
-auth.onAuthStateChanged(user => {
-  if (user && ALLOWED_EMAILS.includes(user.email)) {
-    document.getElementById('loginOverlay').style.display = 'none';
-    document.getElementById('userDisplay').textContent = '👤 ' + user.email;
-    log('Login OK: ' + user.email, 'ok');
-    // Poner fechas por defecto (hace 30 días)
-    const hace30 = diasAtras(30);
-    ['fechaTurnos','fechaTareasSalas','fechaEstudios','fechaLogs'].forEach(id => {
-      document.getElementById(id).value = hace30;
-    });
-    recargarTodo();
-  } else if (user) {
-    auth.signOut();
-    document.getElementById('loginErr').textContent = 'Sin acceso. Solo admin.jt@canal9.com';
-  } else {
-    document.getElementById('loginOverlay').style.display = 'flex';
-  }
-});
-
-function doLogin() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass  = document.getElementById('loginPass').value;
-  const err   = document.getElementById('loginErr');
-  if (!email || !pass) { err.textContent = 'Completá email y contraseña.'; return; }
-  err.textContent = 'Ingresando...';
-  auth.signInWithEmailAndPassword(email, pass).catch(() => { err.textContent = 'Email o contraseña incorrectos.'; });
-}
-
-// ── HELPERS ──
+// ========== FUNCIONES HELPER ==========
 function todayIso() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
+
 function diasAtras(n) {
   const d = new Date();
   d.setDate(d.getDate() - n);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
+
 function log(msg, tipo='info') {
   const box = document.getElementById('logBox');
+  if (!box) return;
   const ts = new Date().toLocaleTimeString('es-AR',{hour12:false});
   const div = document.createElement('div');
   div.className = 'log-line ' + tipo;
@@ -356,8 +376,10 @@ function log(msg, tipo='info') {
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
+
 function fmtNum(n) { return n.toLocaleString('es-AR'); }
 function pct(v, max) { return Math.min(100, Math.round(v / max * 100)); }
+
 function fillBar(barId, cardId, value, max) {
   const p = pct(value, max);
   const fill = document.getElementById(barId);
@@ -365,221 +387,669 @@ function fillBar(barId, cardId, value, max) {
   fill.className = 'quota-fill' + (p >= 90 ? ' danger' : p >= 70 ? ' warn' : '');
 }
 
-// ── COLECCIONES A MONITOREAR ──
-const COLECCIONES = [
-  { id: 'turnos',          label: 'Turnos',          icon: '📝', tieneFecha: true  },
-  { id: 'tareas_salas',    label: 'Tareas Salas',    icon: '📋', tieneFecha: true  },
-  { id: 'estudios_diario', label: 'Estudios Diario', icon: '🏢', tieneFecha: true  },
-  { id: 'logs',            label: 'Logs',            icon: '📜', tieneFecha: true  },
-  { id: 'operadores',      label: 'Operadores',      icon: '👤', tieneFecha: false },
-  { id: 'programas',       label: 'Programas',       icon: '📺', tieneFecha: false },
-  { id: 'salas',           label: 'Salas',           icon: '🏠', tieneFecha: false },
-  { id: 'ausencias',       label: 'Ausencias',       icon: '🏖️', tieneFecha: false },
-];
-
-const conteos = {};
-
-async function recargarTodo() {
-  log('Contando documentos en todas las colecciones...', 'info');
-  document.getElementById('colGrid').innerHTML = '<div style="color:var(--muted);font-size:13px;grid-column:1/-1">Contando...</div>';
-  let total = 0;
-
-  const results = await Promise.allSettled(
-    COLECCIONES.map(async col => {
-      const snap = await db.collection(col.id).get();
-      statsSessionActual.lecturas += 1; // Contar cada query
-      conteos[col.id] = snap.size;
-      total += snap.size;
-      return { ...col, count: snap.size };
-    })
-  );
-
-  const cols = results
-    .filter(r => r.status === 'fulfilled')
-    .map(r => r.value);
-
-  // Actualizar badges de limpieza
-  ['turnos','tareas_salas','estudios_diario','logs'].forEach(id => {
-    const badge = document.getElementById('badge' + id.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join(''));
-    // mapeo manual de IDs a badge IDs
-  });
-  const badgeMap = {
-    'turnos': 'badgeTurnos',
-    'tareas_salas': 'badgeTareasSalas',
-    'estudios_diario': 'badgeEstudios',
-    'logs': 'badgeLogs',
-  };
-  Object.entries(badgeMap).forEach(([colId, badgeId]) => {
-    const el = document.getElementById(badgeId);
-    if (el && conteos[colId] !== undefined) el.textContent = fmtNum(conteos[colId]);
-  });
-
-  // Render tarjetas
-  document.getElementById('colGrid').innerHTML = cols.map(col => `
-    <div class="col-card">
-      <div>
-        <div class="col-name">${col.icon} ${col.label}</div>
-        <div class="col-sub">${col.tieneFecha ? 'Acumula por fecha' : 'Config. permanente'}</div>
-      </div>
-      <div>
-        <div class="col-count">${fmtNum(col.count)}</div>
-      </div>
-    </div>
-  `).join('');
-
-  document.getElementById('totalDocs').textContent = fmtNum(total);
-  document.getElementById('estimStorage').textContent = total >= 1000
-    ? (total / 1000).toFixed(1) + ' MB'
-    : total + ' KB';
-
-  const ts = new Date().toLocaleTimeString('es-AR',{hour12:false});
-  document.getElementById('statsTs').textContent = '· actualizado ' + ts;
-
-  // Actualizar UI de stats con contadores de sesión
-  actualizarStatsUI();
-  
-  document.getElementById('qvStorage').textContent = total >= 1000 ? (total/1000).toFixed(1)+' MB est.' : total+' KB est.';
-  fillBar('qbStorage', 'qcStorage', total / 1000, 1000); // 1MB por cada 1000 docs aprox
-
-  log(`Conteo completo: ${fmtNum(total)} documentos totales.`, 'ok');
+// ========== CACHE FUNCTIONS ==========
+function getCachedData(key) {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.ts || Date.now() - parsed.ts > DYNAMIC_CACHE_TTL) return null;
+    return parsed.data;
+  } catch(e) { return null; }
 }
 
-// ── PREVISUALIZAR LIMPIEZA ──
+function setCachedData(key, data) {
+  try {
+    localStorage.setItem(CACHE_KEY_PREFIX + key, JSON.stringify({ ts: Date.now(), data }));
+  } catch(e) {}
+}
+
+function getStaticCache() {
+  try {
+    const raw = localStorage.getItem(STATIC_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.ts || Date.now() - parsed.ts > STATIC_CACHE_TTL) return null;
+    return parsed.data;
+  } catch(e) { return null; }
+}
+
+function saveStaticCache(data) {
+  try { 
+    localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); 
+  } catch(e) {}
+}
+
+function clearAllCache() {
+  try {
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith(CACHE_KEY_PREFIX) || key === STATIC_CACHE_KEY) {
+        localStorage.removeItem(key);
+      }
+    });
+  } catch(e) {}
+}
+
+// ========== BASELINE FUNCTIONS ==========
+function cargarBaseline() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('c9_fire_limpieza_baseline') || '{}');
+    statsBaseline.lecturas = Number(raw.lecturas || 0);
+    statsBaseline.escrituras = Number(raw.escrituras || 0);
+    statsBaseline.deletes = Number(raw.deletes || 0);
+  } catch(e) {}
+  const bl = document.getElementById('baseLecturas');
+  const bw = document.getElementById('baseEscrituras');
+  const bd = document.getElementById('baseDeletes');
+  if (bl) bl.value = statsBaseline.lecturas || '';
+  if (bw) bw.value = statsBaseline.escrituras || '';
+  if (bd) bd.value = statsBaseline.deletes || '';
+}
+
+function guardarBaseline() {
+  statsBaseline.lecturas = Number(document.getElementById('baseLecturas').value || 0);
+  statsBaseline.escrituras = Number(document.getElementById('baseEscrituras').value || 0);
+  statsBaseline.deletes = Number(document.getElementById('baseDeletes').value || 0);
+  localStorage.setItem('c9_fire_limpieza_baseline', JSON.stringify(statsBaseline));
+  actualizarStatsUI();
+  log('Baseline diaria guardada.', 'ok');
+}
+
+function resetBaseline() {
+  statsBaseline = { lecturas: 0, escrituras: 0, deletes: 0 };
+  localStorage.removeItem('c9_fire_limpieza_baseline');
+  cargarBaseline();
+  actualizarStatsUI();
+  log('Baseline diaria reseteada.', 'warn');
+}
+
+// ========== QUOTA FUNCTIONS ==========
+function totalEstimadoLecturas() { return statsBaseline.lecturas + statsSessionActual.lecturas; }
+function totalEstimadoEscrituras() { return statsBaseline.escrituras + statsSessionActual.escrituras; }
+function totalEstimadoDeletes() { return statsBaseline.deletes + statsSessionActual.borrados; }
+
+function checkAlarm(kind, current, max, label) {
+  const pctNow = (current / max) * 100;
+  let level = 0;
+  if (pctNow >= 90) level = 2;
+  else if (pctNow >= 70) level = 1;
+
+  if (level > lastAlarmLevel[kind]) {
+    const msg = level === 2
+      ? `⚠️ ${label} estimadas en ${fmtNum(current)} de ${fmtNum(max)} (${Math.round(pctNow)}%). Estás muy cerca del límite gratis.`
+      : `Aviso: ${label} estimadas en ${fmtNum(current)} de ${fmtNum(max)} (${Math.round(pctNow)}%).`;
+    log(msg, level === 2 ? 'err' : 'warn');
+    lastAlarmLevel[kind] = level;
+  } else if (level === 0 && lastAlarmLevel[kind] !== 0) {
+    lastAlarmLevel[kind] = 0;
+  }
+}
+
+function actualizarStatsUI() {
+  const lect = totalEstimadoLecturas();
+  const escr = totalEstimadoEscrituras();
+  const dels = totalEstimadoDeletes();
+
+  document.getElementById('qvLecturas').textContent = fmtNum(lect) + ' total est.';
+  document.getElementById('qvEscrituras').textContent = fmtNum(escr) + ' total est.';
+  document.getElementById('qvDeletes').textContent = fmtNum(dels) + ' total est.';
+
+  fillBar('qbLecturas', 'qcLecturas', lect, QUOTAS.lecturas);
+  fillBar('qbEscrituras', 'qcEscrituras', escr, QUOTAS.escrituras);
+  fillBar('qbDeletes', 'qcDeletes', dels, QUOTAS.deletes);
+
+  checkAlarm('lecturas', lect, QUOTAS.lecturas, 'lecturas');
+  checkAlarm('escrituras', escr, QUOTAS.escrituras, 'escrituras');
+  checkAlarm('deletes', dels, QUOTAS.deletes, 'borrados');
+}
+
+// ========== CLOCK ==========
+function setClock() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-AR',{hour12:false});
+}
+setInterval(setClock, 1000);
+setClock();
+
+// ========== CONTEO SIN LEER DOCUMENTOS ==========
+// Usa la consulta de conteo de Firestore: cobra 1 lectura cada 1000 documentos, en vez
+// de 1 por documento. El SDK compat no la incluye, por eso va por REST con la sesión actual.
+async function contarDocs(colId, antesDe) {
+  const user = auth.currentUser;
+  if (!user) throw new Error('No hay sesión iniciada.');
+  const consulta = { from: [{ collectionId: colId }] };
+  if (antesDe) {
+    consulta.where = { fieldFilter: { field: { fieldPath: 'fecha' }, op: 'LESS_THAN', value: { stringValue: antesDe } } };
+  }
+  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents:runAggregationQuery`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await user.getIdToken() },
+    body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: consulta, aggregations: [{ alias: 'n', count: {} }] } })
+  });
+  const datos = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    const error = Array.isArray(datos) ? datos[0] && datos[0].error : datos && datos.error;
+    throw new Error(`No se pudo contar ${colId}: ${(error && error.message) || 'HTTP ' + resp.status}`);
+  }
+  const fila = Array.isArray(datos) ? datos.find(x => x.result) : null;
+  const n = fila ? Number(fila.result.aggregateFields.n.integerValue) : NaN;
+  if (!Number.isFinite(n)) throw new Error(`Respuesta inesperada al contar ${colId}.`);
+  statsSessionActual.lecturas += Math.max(1, Math.ceil(n / 1000));
+  return n;
+}
+
+// ========== MAIN LOAD FUNCTION (OPTIMIZADO) ==========
+async function recargarTodo() {
+  const btnRecargar = document.querySelector('button.primary[onclick*="recargarTodo"]');
+  if (btnRecargar) {
+    btnRecargar.disabled = true;
+    btnRecargar.textContent = '⏳ Actualizando...';
+  }
+  
+  try {
+    if (!db || !firebase.firestore) {
+      throw new Error('Firestore no está inicializado. Recarga la página.');
+    }
+
+    log('Contando documentos (usando cache cuando es posible)...', 'info');
+    document.getElementById('colGrid').innerHTML = '<div style="color:var(--muted);font-size:13px;grid-column:1/-1">Contando...</div>';
+    
+    const COLECCIONES = [
+      { id: 'turnos',          label: 'Turnos',          icon: '📝', tieneFecha: true,  isStatic: false },
+      { id: 'tareas_salas',    label: 'Tareas Salas',    icon: '📋', tieneFecha: true,  isStatic: false },
+      { id: 'estudios_diario', label: 'Estudios Diario', icon: '🏢', tieneFecha: true,  isStatic: false },
+      { id: 'logs',            label: 'Logs',            icon: '📜', tieneFecha: true,  isStatic: false },
+      { id: 'operadores',      label: 'Operadores',      icon: '👤', tieneFecha: false, isStatic: true },
+      { id: 'programas',       label: 'Programas',       icon: '📺', tieneFecha: false, isStatic: true },
+      { id: 'salas',           label: 'Salas',           icon: '🏠', tieneFecha: false, isStatic: true },
+      { id: 'ausencias',       label: 'Ausencias',       icon: '🏖️', tieneFecha: false, isStatic: true },
+    ];
+
+    let total = 0;
+    
+    // OPTIMIZACIÓN: Intentar cargar colecciones estáticas del cache primero
+    const staticCache = getStaticCache();
+    if (staticCache) {
+      log('✓ Cache de colecciones estáticas válido - usando cache local', 'ok');
+      Object.entries(staticCache).forEach(([colId, docs]) => {
+        conteos[colId] = docs.length;
+        total += docs.length;
+      });
+    }
+
+    // Cargar todas las colecciones (cache o Firestore)
+    const results = await Promise.all(
+      COLECCIONES.map(async col => {
+        try {
+          // Si ya está en cache (estático), skip
+          if (staticCache && col.isStatic && conteos[col.id] !== undefined) {
+            return { ...col, count: conteos[col.id], cached: true };
+          }
+
+          if (cacheOnlyMode) {
+            console.log('⚡ MODO CACHE-ONLY: Saltando Firestore para', col.id);
+            return { ...col, count: conteos[col.id] || 0, offline: true };
+          }
+
+          const n = await contarDocs(col.id);
+          conteos[col.id] = n;
+
+          return { ...col, count: n };
+        } catch(e) {
+          console.error('Error leyendo', col.id, ':', e);
+          throw e;
+        }
+      })
+    );
+
+    // Guardar colecciones estáticas en cache SOLO UNA VEZ
+    if (!staticCache) {
+      const toCache = {};
+      const staticCollections = ['operadores', 'programas', 'salas', 'ausencias'];
+      staticCollections.forEach(cId => {
+        if (conteos[cId] !== undefined) {
+          toCache[cId] = Array(conteos[cId]).fill(null); // Solo guardar count, no docs
+        }
+      });
+      if (Object.keys(toCache).length > 0) {
+        saveStaticCache(toCache);
+        log('✓ Cache de colecciones estáticas actualizado', 'ok');
+      }
+    }
+
+    total = results.reduce((sum, col) => sum + col.count, 0);
+
+    // Actualizar badges
+    const badgeMap = {
+      'turnos': 'badgeTurnos',
+      'tareas_salas': 'badgeTareasSalas',
+      'estudios_diario': 'badgeEstudios',
+      'logs': 'badgeLogs',
+    };
+    Object.entries(badgeMap).forEach(([colId, badgeId]) => {
+      const el = document.getElementById(badgeId);
+      if (el && conteos[colId] !== undefined) el.textContent = fmtNum(conteos[colId]);
+    });
+
+    // Render
+    document.getElementById('colGrid').innerHTML = results.map(col => `
+      <div class="col-card">
+        <div>
+          <div class="col-name">${col.icon} ${col.label}</div>
+          <div class="col-sub">${col.tieneFecha ? 'Acumula por fecha' : 'Config. permanente'}</div>
+        </div>
+        <div>
+          <div class="col-count">${fmtNum(col.count)}</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('totalDocs').textContent = fmtNum(total);
+    document.getElementById('estimStorage').textContent = total >= 1000
+      ? (total / 1000).toFixed(1) + ' MB'
+      : total + ' KB';
+
+    const ts = new Date().toLocaleTimeString('es-AR',{hour12:false});
+    document.getElementById('statsTs').textContent = '· actualizado ' + ts;
+
+    actualizarStatsUI();
+    document.getElementById('qvStorage').textContent = total >= 1024 ? (total/1024).toFixed(1)+' MB est.' : total+' KB est.';
+    fillBar('qbStorage', 'qcStorage', total / 1024, 1024);
+
+    log(`Conteo completo: ${fmtNum(total)} documentos totales.`, 'ok');
+    
+  } catch(e) {
+    console.error('Error en recargarTodo:', e);
+    log('Error: ' + e.message, 'err');
+    alert('Error: ' + e.message);
+  } finally {
+    if (btnRecargar) {
+      btnRecargar.disabled = false;
+      btnRecargar.textContent = '🔄 ACTUALIZAR TODO';
+    }
+  }
+}
+
+// ========== PREVIEW & DELETE FUNCTIONS ==========
 async function previewLimpiar(colId, fechaInputId, prevId, badgeId) {
   const fecha = document.getElementById(fechaInputId).value;
   if (!fecha) { alert('Seleccioná una fecha.'); return; }
-  log(`Previsualizando: ${colId} anteriores a ${fecha}...`, 'info');
+  log(`Previsualizando: ${colId} < ${fecha}...`, 'info');
   const prevEl = document.getElementById(prevId);
   prevEl.className = 'cc-preview show';
   prevEl.innerHTML = 'Contando...';
 
   try {
-    const snap = await db.collection(colId).where('fecha', '<', fecha).get();
-    statsSessionActual.lecturas += 1; // Contar lectura
-    const n = snap.size;
-    document.getElementById(badgeId).textContent = fmtNum(conteos[colId] || '?');
+    const n = await contarDocs(colId, fecha);
+    actualizarStatsUI();
     prevEl.innerHTML = n > 0
-      ? `<strong>${fmtNum(n)} documentos</strong> anteriores a <strong>${fecha}</strong> encontrados. ¿Confirmar eliminación?`
-      : `<strong>Sin documentos</strong> anteriores a <strong>${fecha}</strong>. Nada para borrar.`;
-    // Habilitar botón solo si hay docs
+      ? `<strong>${fmtNum(n)} documentos</strong> < <strong>${fecha}</strong>. ¿Borrar?`
+      : `Sin documentos < <strong>${fecha}</strong>.`;
     const btnId = 'btnLimp' + colId.split('_').map(w=>w[0].toUpperCase()+w.slice(1)).join('');
     const btn = document.getElementById(btnId);
     if (btn) btn.disabled = (n === 0);
-    log(`Previsualización: ${fmtNum(n)} docs encontrados en ${colId}.`, n > 0 ? 'warn' : 'ok');
-  } catch(e) {
-    prevEl.innerHTML = 'Error: ' + e.message;
-    log('Error en previsualización: ' + e.message, 'err');
-  }
-}
-
-// IDs de botones por colección
-const btnIds = {
-  'turnos':          'btnLimpTurnos',
-  'tareas_salas':    'btnLimpTareasSalas',
-  'estudios_diario': 'btnLimpEstudios',
-  'logs':            'btnLimpLogs',
-};
-
-// ── EJECUTAR LIMPIEZA ──
-async function limpiar(colId, fechaInputId, badgeId, prevId) {
-  const fecha = document.getElementById(fechaInputId).value;
-  if (!fecha) { alert('Seleccioná una fecha.'); return; }
-  if (!confirm(`¿Borrar DEFINITIVAMENTE los documentos de "${colId}" anteriores a ${fecha}?\n\nEsta acción no se puede deshacer.`)) return;
-
-  const btnId = btnIds[colId];
-  const btn = document.getElementById(btnId);
-  if (btn) btn.disabled = true;
-  log(`Iniciando borrado: ${colId} < ${fecha}...`, 'warn');
-
-  try {
-    const snap = await db.collection(colId).where('fecha', '<', fecha).get();
-    statsSessionActual.lecturas += 1; // Contar lectura del query
-    if (snap.empty) { log('Nada que borrar.', 'ok'); return; }
-
-    let borrados = 0;
-    // Borrar en lotes de 400
-    const docs = snap.docs;
-    for (let i = 0; i < docs.length; i += 400) {
-      const batch = db.batch();
-      const lote = docs.slice(i, i + 400);
-      lote.forEach(d => { batch.delete(d.ref); borrados++; });
-      await batch.commit();
-      statsSessionActual.escrituras += lote.length; // Contar escrituras (deletes)
-      statsSessionActual.borrados += lote.length;
-      actualizarStatsUI(); // Actualizar UI en tiempo real
-      log(`  Lote ${Math.floor(i/400)+1}: ${Math.min(i+400, docs.length)} / ${docs.length} borrados...`, 'info');
-    }
-
-    log(`✅ ${fmtNum(borrados)} documentos eliminados de ${colId}.`, 'ok');
-    document.getElementById(prevId).innerHTML = `<strong style="color:#065f46">✅ ${fmtNum(borrados)} documentos eliminados.</strong>`;
-    await recargarTodo();
-  } catch(e) {
-    log('Error en borrado: ' + e.message, 'err');
-    alert('Error: ' + e.message);
-  }
-}
-
-// ── PREVISUALIZAR MASIVA ──
-async function previewMasiva() {
-  const fecha = diasAtras(30);
-  log(`Previsualizando limpieza masiva: docs anteriores a ${fecha}...`, 'info');
-  const prevEl = document.getElementById('prevMasiva');
-  prevEl.className = 'cc-preview show';
-  prevEl.innerHTML = 'Contando...';
-
-  try {
-    const [t, ts, e] = await Promise.all([
-      db.collection('turnos').where('fecha', '<', fecha).get(),
-      db.collection('tareas_salas').where('fecha', '<', fecha).get(),
-      db.collection('estudios_diario').where('fecha', '<', fecha).get(),
-    ]);
-    statsSessionActual.lecturas += 3; // Contar 3 queries
-    const total = t.size + ts.size + e.size;
-    prevEl.innerHTML = `Encontré <strong>${fmtNum(total)} documentos</strong> anteriores a <strong>${fecha}</strong>:
-      turnos (${fmtNum(t.size)}), tareas_salas (${fmtNum(ts.size)}), estudios_diario (${fmtNum(e.size)}).`;
-    document.getElementById('btnMasiva').disabled = (total === 0);
-    log(`Masiva preview: ${fmtNum(total)} docs totales.`, total > 0 ? 'warn' : 'ok');
   } catch(e) {
     prevEl.innerHTML = 'Error: ' + e.message;
     log('Error: ' + e.message, 'err');
   }
 }
 
-// ── LIMPIEZA MASIVA ──
+const btnIds = {
+  'turnos': 'btnLimpTurnos',
+  'tareas_salas': 'btnLimpTareasSalas',
+  'estudios_diario': 'btnLimpEstudios',
+  'logs': 'btnLimpLogs',
+};
+
+async function limpiar(colId, fechaInputId, badgeId, prevId) {
+  const fecha = document.getElementById(fechaInputId).value;
+  if (!fecha) { alert('Seleccioná una fecha.'); return; }
+  if (!confirm(`¿Borrar DEFINITIVAMENTE ${colId} < ${fecha}?`)) return;
+
+  const btn = document.getElementById(btnIds[colId]);
+  if (btn) btn.disabled = true;
+  log(`Borrando: ${colId} < ${fecha}...`, 'warn');
+
+  try {
+    const snap = await db.collection(colId).where('fecha', '<', fecha).get();
+    statsSessionActual.lecturas += snap.size;
+    if (snap.empty) { log('Nada que borrar.', 'ok'); return; }
+
+    let borrados = 0;
+    const docs = snap.docs;
+    for (let i = 0; i < docs.length; i += 400) {
+      const batch = db.batch();
+      const lote = docs.slice(i, i + 400);
+      lote.forEach(d => { batch.delete(d.ref); borrados++; });
+      await batch.commit();
+      statsSessionActual.borrados += lote.length;
+      actualizarStatsUI();
+    }
+    log(`✅ ${fmtNum(borrados)} documentos eliminados.`, 'ok');
+    await recargarTodo();
+  } catch(e) {
+    log('Error: ' + e.message, 'err');
+  }
+}
+
+async function previewMasiva() {
+  const fecha = diasAtras(30);
+  log('Previsualizando limpieza masiva...', 'info');
+  const prevEl = document.getElementById('prevMasiva');
+  prevEl.className = 'cc-preview show';
+  prevEl.innerHTML = 'Contando...';
+
+  try {
+    const partes = await Promise.all(['turnos', 'tareas_salas', 'estudios_diario'].map(c => contarDocs(c, fecha)));
+    actualizarStatsUI();
+    const total = partes.reduce((a, b) => a + b, 0);
+    prevEl.innerHTML = `${fmtNum(total)} docs anteriores a ${fecha}`;
+    document.getElementById('btnMasiva').disabled = (total === 0);
+  } catch(e) {
+    prevEl.innerHTML = 'Error: ' + e.message;
+  }
+}
+
 async function limpiezaMasiva() {
   const fecha = diasAtras(30);
-  if (!confirm(`¿Borrar TODOS los documentos de turnos, tareas_salas y estudios_diario anteriores a ${fecha}?\n\nEsta acción no se puede deshacer.`)) return;
+  if (!confirm(`¿Borrar TODOS < ${fecha}?`)) return;
+  const confirmacion = prompt('Escribí BORRAR para confirmar');
+  if (confirmacion !== 'BORRAR') return;
 
   const btn = document.getElementById('btnMasiva');
   btn.disabled = true;
-  log(`⚡ Limpieza masiva iniciada. Fecha corte: ${fecha}`, 'warn');
+  log('⚡ Limpieza masiva iniciada...', 'warn');
 
   try {
     for (const colId of ['turnos', 'tareas_salas', 'estudios_diario']) {
       const snap = await db.collection(colId).where('fecha', '<', fecha).get();
-      statsSessionActual.lecturas += 1; // Contar cada lectura
-      if (snap.empty) { log(`  ${colId}: sin docs que borrar.`, 'ok'); continue; }
+      statsSessionActual.lecturas += snap.size;
+      if (snap.empty) continue;
       const docs = snap.docs;
-      let b = 0;
       for (let i = 0; i < docs.length; i += 400) {
         const batch = db.batch();
-        const lote = docs.slice(i, i + 400);
-        lote.forEach(d => { batch.delete(d.ref); b++; });
+        docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
         await batch.commit();
-        statsSessionActual.escrituras += lote.length; // Contar escrituras
-        statsSessionActual.borrados += lote.length;
-        actualizarStatsUI(); // Actualizar UI en tiempo real
+        statsSessionActual.borrados += Math.min(400, docs.length - i);
+        actualizarStatsUI();
       }
-      log(`  ✅ ${colId}: ${fmtNum(b)} docs eliminados.`, 'ok');
     }
     log('⚡ Limpieza masiva completada.', 'ok');
-    document.getElementById('prevMasiva').innerHTML = '<strong style="color:#065f46">✅ Limpieza masiva completada.</strong>';
     await recargarTodo();
   } catch(e) {
-    log('Error en limpieza masiva: ' + e.message, 'err');
-    alert('Error: ' + e.message);
+    log('Error: ' + e.message, 'err');
   }
 }
+
+// ========== ACTIVITY LOGS ==========
+async function loadUserActivityLogs() {
+  const filter = document.getElementById('activityFilter').value;
+  const box = document.getElementById('activityLogBox');
+  box.innerHTML = '<div class="log-line info">Cargando...</div>';
+
+  try {
+    const snap = await db.collection('logs_actividad')
+      .orderBy('timestamp', 'desc')
+      .limit(50)
+      .get();
+    
+    statsSessionActual.lecturas += snap.size;
+    const logs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    if (logs.length === 0) {
+      box.innerHTML = '<div class="log-line info">Sin logs recientes.</div>';
+      return;
+    }
+
+    box.innerHTML = logs.map(log => {
+      const ts = log.timestamp?.toDate ? log.timestamp.toDate().toLocaleString('es-AR') : log.timestamp || '';
+      return `<div class="log-line info">${log.usuario} | ${log.accion} | ${ts}</div>`;
+    }).join('');
+
+    document.getElementById('activityTs').textContent = '· ' + logs.length + ' logs';
+  } catch(e) {
+    box.innerHTML = '<div class="log-line err">Error: ' + e.message + '</div>';
+  }
+}
+
+function exportUserLogs() {
+  const logs = JSON.parse(localStorage.getItem('user_activity_logs') || '[]');
+  if (logs.length === 0) { alert('Sin logs para exportar.'); return; }
+
+  const csvHeader = 'Usuario,Accion,Timestamp,Detalles\n';
+  const csvRows = logs.map(log =>
+    `"${log.usuario}","${log.accion}","${log.timestamp}","${JSON.stringify(log.detalles || {})}"`
+  ).join('\n');
+  
+  const csv = csvHeader + csvRows;
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `logs_${todayIso()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  log('Logs exportados.', 'ok');
+}
+
+// ========== UI FUNCTIONS ==========
+function volverAlPanel() {
+  window.location.href = 'index.html?v=' + Date.now();
+}
+
+function cerrarPestanaActual() {
+  window.close();
+}
+
+function toggleCacheOnlyMode() {
+  cacheOnlyMode = !cacheOnlyMode;
+  const btn = document.getElementById('btnCacheMode');
+  
+  if (cacheOnlyMode) {
+    btn.style.background = '#fee2e2';
+    btn.style.color = '#b91c1c';
+    btn.textContent = '💾 CACHE ONLY ✓';
+    log('⚡ MODO CACHE-ONLY ACTIVADO', 'warn');
+  } else {
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.textContent = '💾 MODO CACHE';
+    log('✅ Modo normal', 'ok');
+  }
+}
+
+function doLogin() { return; }
+
+// ============================================================
+//  BACKUP COMPLETO · Descarga toda la base como JSON
+// ============================================================
+//  Lee todas las colecciones de Firestore y arma un único archivo
+//  JSON que se descarga a la PC del usuario logueado.
+//  Funciona en Mac y Windows — usa la sesión auth del navegador.
+// ============================================================
+async function backupCompleto() {
+  const btn = document.getElementById('btnBackupCompleto');
+  const txtOriginal = btn.innerHTML;
+
+  // Lista de colecciones (las mismas que usa el script de Node)
+  const COLECCIONES = [
+    'audit_log',
+    'estudios',
+    'estudios_diario',
+    'grupos',
+    'horarios_exteriores',
+    'horarios_panol',
+    'logs',
+    'operadores',
+    'programas',
+    'salas',
+    'tareas_salas',
+    'turnos',
+    'usuarios',
+    'ausencias',
+    'controles',
+    'horarios_camara',
+    'horarios_iluminacion',
+    'horarios_sonido',
+    'horarios_tape',
+    'horarios_video'
+  ];
+
+  if (!confirm(
+    '¿Descargar backup completo de la base?\n\n' +
+    'Va a leer TODAS las colecciones de Firestore y generar un archivo JSON.\n' +
+    'Tarda aproximadamente 30-60 segundos.\n' +
+    'Gasta 1 lectura por documento (más de 60.000): conviene hacerlo una vez por semana.\n\n' +
+    'El archivo se descarga a tu carpeta de Descargas.'
+  )) return;
+
+  btn.disabled = true;
+  log('💾 Iniciando backup completo de la base de datos...', 'info');
+
+  try {
+    const usuario = (firebase.auth().currentUser && firebase.auth().currentUser.email) || 'desconocido';
+    const data = {};
+    let totalDocs = 0;
+    let coleccionesProcesadas = 0;
+
+    // Convierte tipos de Firestore a JSON serializable
+    function sanitize(obj) {
+      if (obj === null || obj === undefined) return obj;
+      if (obj && typeof obj.toDate === 'function') {
+        // Es un Timestamp de Firestore
+        return { _type: 'timestamp', _value: obj.toDate().toISOString() };
+      }
+      if (obj && typeof obj === 'object' && 'latitude' in obj && 'longitude' in obj && Object.keys(obj).length === 2) {
+        // GeoPoint
+        return { _type: 'geopoint', latitude: obj.latitude, longitude: obj.longitude };
+      }
+      if (obj && obj.path && obj.id && typeof obj.path === 'string') {
+        // DocumentReference
+        return { _type: 'reference', _value: obj.path };
+      }
+      if (Array.isArray(obj)) return obj.map(sanitize);
+      if (typeof obj === 'object') {
+        const out = {};
+        for (const k in obj) out[k] = sanitize(obj[k]);
+        return out;
+      }
+      return obj;
+    }
+
+    // Recorrer cada colección
+    for (const colName of COLECCIONES) {
+      btn.innerHTML = `⏳ ${colName}... (${coleccionesProcesadas}/${COLECCIONES.length})`;
+      try {
+        const snapshot = await db.collection(colName).get();
+        statsSessionActual.lecturas += snapshot.size;
+        const docs = {};
+        snapshot.forEach(doc => {
+          docs[doc.id] = sanitize(doc.data());
+        });
+        data[colName] = docs;
+        totalDocs += snapshot.size;
+        log(`  · ${colName}: ${snapshot.size} docs`, 'info');
+      } catch (errCol) {
+        // Si una colección no existe, sigue con la siguiente
+        log(`  ⚠️ ${colName}: ${errCol.message}`, 'warn');
+        data[colName] = {};
+      }
+      coleccionesProcesadas++;
+    }
+
+    btn.innerHTML = '⏳ Generando archivo...';
+
+    // Armar el objeto del backup (mismo formato que el script de Node)
+    const backupObj = {
+      _meta: {
+        project: 'operaciones-746b5',
+        timestamp: new Date().toISOString(),
+        generated_by: usuario,
+        source: 'C9_Limpieza_Firebase.html (browser)',
+        collections: coleccionesProcesadas,
+        total_documents: totalDocs,
+        version: 1
+      },
+      data: data
+    };
+
+    // Generar nombre con timestamp
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const fileName = `backup_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}.json`;
+
+    // Crear blob y disparar descarga
+    const json = JSON.stringify(backupObj, null, 2);
+    const sizeMb = (json.length / 1024 / 1024).toFixed(1);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    actualizarStatsUI();
+    log(`✅ BACKUP COMPLETO descargado: ${fileName}`, 'ok');
+    log(`   ${totalDocs} documentos · ${coleccionesProcesadas} colecciones · ${sizeMb} MB`, 'ok');
+
+    alert(
+      `✅ Backup descargado\n\n` +
+      `Archivo: ${fileName}\n` +
+      `Documentos: ${totalDocs}\n` +
+      `Colecciones: ${coleccionesProcesadas}\n` +
+      `Tamaño: ${sizeMb} MB\n\n` +
+      `📂 El archivo está en tu carpeta de Descargas.\n\n` +
+      `💾 Sugerencia: copialo a OneDrive/Drive o un USB para mayor seguridad.`
+    );
+
+  } catch (err) {
+    console.error('Error en backup:', err);
+    log(`❌ ERROR en backup: ${err.message}`, 'error');
+    alert(`❌ Error al hacer backup:\n\n${err.message}\n\nRevisá la consola para más detalles.`);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = txtOriginal;
+  }
+}
+
+// ========== INIT ==========
+// Espera a Firebase Auth antes de arrancar. Si no hay sesión, redirige al panel principal.
+let appStarted = false;
+function startApp(user) {
+  if (appStarted) return;
+  appStarted = true;
+  currentUser = user;
+  try { localStorage.setItem('c9_user_email', user.email); } catch(e){}
+  cargarBaseline();
+  document.getElementById('userDisplay').textContent = '👤 ' + user.email;
+  ['fechaTurnos','fechaTareasSalas','fechaEstudios','fechaLogs'].forEach(id => {
+    document.getElementById(id).value = diasAtras(30);
+  });
+  log('Dashboard listo. Haz click en "ACTUALIZAR TODO" para cargar datos.', 'ok');
+}
+let _authStateChecked = false;
+  auth.onAuthStateChanged(user => {
+  if (_authStateChecked) return;
+  _authStateChecked = true;
+  if (user) {
+    startApp(user);
+  } else {
+    console.log('[Auth] Sin sesión activa, redirigiendo al panel principal...');
+    setTimeout(() => { if (!currentUser) window.location.replace('/'); }, 1200);
+  }
+});
+
+console.log('%c✅ C9 Limpieza Firebase OPTIMIZADO cargado', 'color: #1fb56a; font-weight: bold;');
+console.log('%c⚡ OPTIMIZACIONES APLICADAS:', 'color: #2764ff; font-weight: bold;');
+console.log('  ✓ Cache agresivo para colecciones estáticas (24h)');
+console.log('  ✓ No carga automática al inicio');
+console.log('  ✓ Sin listeners duplicados');
+console.log('  ✓ Conteo único de colecciones');
 </script>
 </body>
 </html>

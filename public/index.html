@@ -2,362 +2,164 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>C9 · Dashboard · Control de Acceso</title>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C9 · Panel principal</title>
+  <link rel="icon" href="C9.jpeg">
+  <script>
+    // Antes de pintar, para evitar un destello con el tema equivocado.
+    (function(){
+      var t = null;
+      try { t = localStorage.getItem("c9_panel_tema"); } catch(e){}
+      if (t !== "claro" && t !== "oscuro") {
+        t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+      }
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
   <style>
-    :root {
-      --bg: #0c0f17;
-      --bg2: #121726;
-      --bg3: #182033;
-      --bg4: #1e2840;
-      --line: #29324b;
-      --text: #cfd8f6;
-      --dim: #6c7aa8;
-      --bright: #f1f5ff;
-      --blue: #4f8eff;
-      --violet: #a78bfa;
-      --green: #43d97b;
-      --red: #ff6b6b;
+    :root{
+      color-scheme:light;
+      --fondo:#fff; --sup:#fff; --texto:#33324a; --suave:#68667e; --linea:#e6e3ec;
+      --marca:#c81e45; --icono:#8a2668; --boton:#33324a; --boton-texto:#fff; --error:#b91c1c;
+      --hero:linear-gradient(105deg,#d81f3a 0%,#b81d55 48%,#6b267a 100%);
+      --sombra:0 12px 34px rgba(60,30,80,.17);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root[data-tema="oscuro"]{
+      color-scheme:dark;
+      --fondo:#14141c; --sup:#1f1f2a; --texto:#f2f1f5; --suave:#aba9ba; --linea:#34343f;
+      --marca:#ff6b7c; --icono:#e58ac4; --boton:#f2f1f5; --boton-texto:#1b1b25; --error:#ff8b8b;
+      --hero:linear-gradient(105deg,#7c1426 0%,#651337 48%,#341640 100%);
+      --sombra:0 12px 34px rgba(0,0,0,.45);
     }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 "Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,input{font:inherit;color:inherit}
+    button{cursor:pointer}
+    :focus-visible{outline:3px solid var(--marca);outline-offset:2px}
+    .hero :focus-visible{outline-color:#fff}
+    .hidden{display:none!important}
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
-    }
+    .hero{background:var(--hero);color:#fff;position:relative;overflow:hidden;
+      padding:22px max(40px,calc((100% - 1120px)/2)) 74px}
+    .hero::after{content:"";position:absolute;width:430px;height:430px;border-radius:50%;
+      border:92px solid rgba(255,255,255,.09);right:-70px;top:-130px;pointer-events:none}
+    .barra{display:flex;align-items:center;gap:14px;position:relative;z-index:1;flex-wrap:wrap}
+    .barra img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#fff}
+    .barra>b{font-weight:800;font-size:18px}
+    .sesion{margin-left:auto;text-align:right;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+    .sesion strong{font-weight:600}
+    .sesion span{display:block}
+    .acciones{display:flex;gap:8px}
+    .plano{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:99px;
+      padding:9px 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+    .plano:hover{background:rgba(0,0,0,.34)}
+    .hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.025em;
+      margin:40px 0 6px;position:relative;z-index:1}
+    .hero p{margin:0;font-size:18px;position:relative;z-index:1}
+    #clock{font-variant-numeric:tabular-nums}
 
-    .hdr {
-      height: 54px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      padding: 0 20px;
-      border-bottom: 1px solid var(--line);
-      background: var(--bg2);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
+    main{max-width:1200px;margin:-38px auto 0;padding:0 40px 60px;position:relative;z-index:2}
+    .buscar{display:flex;align-items:center;gap:14px;background:var(--sup);border-radius:16px;padding:0 22px;
+      box-shadow:var(--sombra);color:var(--suave);border:1px solid transparent}
+    :root[data-tema="oscuro"] .buscar{border-color:var(--linea)}
+    .buscar:focus-within{border-color:var(--marca)}
+    .buscar svg{flex:none}
+    .buscar input{flex:1;min-width:0;border:0;background:none;outline:0;padding:19px 0;font-size:18px;color:var(--texto)}
+    .buscar input::placeholder{color:var(--suave);opacity:1}
 
-    .logo {
-      font-family: 'DM Mono', monospace;
-      color: var(--blue);
-      letter-spacing: 0.22em;
-      font-weight: 600;
-      font-size: 15px;
-    }
+    h2{font-size:22px;font-weight:800;margin:40px 0 8px;letter-spacing:-.01em}
+    .areas{display:grid;gap:0 48px}
+    .areas.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .fila{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:18px;align-items:center;padding:17px 0;
+      border-top:1px solid var(--linea)}
+    .circulo{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+    .fila h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+    .fila p{margin:0;color:var(--suave);line-height:1.35}
+    .botones{display:flex;gap:8px}
+    .abrir{padding:10px 20px;min-height:44px;border-radius:99px;font-weight:600;border:1.5px solid var(--linea);background:none}
+    .abrir:hover{border-color:var(--marca)}
+    .abrir.principal{background:var(--boton);color:var(--boton-texto);border-color:var(--boton)}
+    .abrir.principal:hover{background:var(--marca);border-color:var(--marca)}
+    .listas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 48px}
+    .item{display:flex;gap:16px;align-items:center;width:100%;text-align:left;padding:15px 0;background:none;
+      border:0;border-top:1px solid var(--linea)}
+    .item svg{color:var(--icono);flex:none}
+    .item b{font-weight:800;display:block}
+    .item span{color:var(--suave);font-size:15px;line-height:1.35;display:block}
+    .item:hover b{color:var(--marca)}
+    .nada{color:var(--suave);padding:34px 0;margin:0}
 
-    .hdr-spacer {
-      flex: 1;
-    }
+    .login-overlay{position:fixed;inset:0;z-index:50;background:var(--hero);display:grid;place-items:center;padding:20px;overflow:auto}
+    .login-overlay::before{content:"";position:fixed;width:min(900px,150vw);aspect-ratio:1;border-radius:50%;
+      border:min(180px,30vw) solid rgba(255,255,255,.07);right:-18vw;bottom:-34vh;pointer-events:none}
+    .login-box{background:var(--sup);color:var(--texto);border-radius:22px;padding:34px;width:min(420px,100%);
+      box-shadow:0 24px 70px rgba(20,0,30,.4);position:relative}
+    .login-box img{height:84px;display:block;margin:0 0 18px;border-radius:12px}
+    .login-box h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 20px;line-height:1.15}
+    .login-box label{display:block;font-weight:600;margin:14px 0 6px}
+    .login-box input{width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid var(--linea);background:var(--fondo);color:var(--texto)}
+    .login-box input:focus{border-color:var(--marca);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--marca) 25%,transparent)}
+    .login-box .abrir{width:100%;margin-top:22px;min-height:50px;border-radius:12px}
+    .login-box .abrir:disabled{opacity:.6;cursor:wait}
+    .login-error{min-height:24px;margin-top:12px;color:var(--error);font-weight:600}
 
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 12px;
-      border-right: 1px solid var(--line);
-    }
-
-    .user-name {
-      color: var(--bright);
-      font-weight: 500;
-    }
-
-    .user-role {
-      font-size: 11px;
-      color: var(--dim);
-    }
-
-    .btn-logout {
-      padding: 6px 12px;
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--dim);
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-
-    .btn-logout:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    .login-container {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      padding: 20px;
-    }
-
-    .login-card {
-      background: var(--bg2);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 40px;
-      width: 100%;
-      max-width: 360px;
-    }
-
-    .login-card h1 {
-      font-size: 28px;
-      margin-bottom: 8px;
-      color: var(--bright);
-    }
-
-    .login-card p {
-      color: var(--dim);
-      margin-bottom: 24px;
-      font-size: 12px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 6px;
-      color: var(--text);
-      font-weight: 500;
-      font-size: 12px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--bg3);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      color: var(--text);
-      font-size: 12px;
-      transition: all 0.2s;
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--blue);
-      background: var(--bg4);
-    }
-
-    .btn-login {
-      width: 100%;
-      padding: 10px;
-      background: var(--blue);
-      border: none;
-      border-radius: 4px;
-      color: white;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-login:hover {
-      opacity: 0.9;
-    }
-
-    .btn-login:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .error-msg {
-      color: var(--red);
-      font-size: 11px;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    .modules-container {
-      padding: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 12px;
-    }
-
-    .module-btn {
-      aspect-ratio: 1;
-      background: var(--bg3);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px;
-      transition: all 0.2s;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .module-btn:hover {
-      background: var(--bg4);
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-
-    .module-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: white;
-    }
-
-    .module-viewer {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--bg);
-      z-index: 200;
-    }
-
-    .module-viewer.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .module-viewer-header {
-      height: 54px;
-      background: var(--bg2);
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      padding: 0 20px;
-      gap: 12px;
-    }
-
-    .module-viewer-title {
-      font-weight: 600;
-      color: var(--bright);
-      flex: 1;
-    }
-
-    .btn-close {
-      padding: 6px 12px;
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--dim);
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    .btn-close:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    .module-iframe {
-      flex: 1;
-      border: none;
-      background: var(--bg);
-    }
-
-    .loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      color: var(--dim);
-    }
-
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--line);
-      border-top-color: var(--blue);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin-right: 12px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    @media(max-width:900px){ .areas.dos{grid-template-columns:1fr} }
+    @media(max-width:640px){
+      .hero{padding:16px 18px 66px}
+      .hero h1{margin-top:28px}
+      .sesion{order:3;width:100%;margin:0;text-align:left;font-size:15px}
+      .acciones{margin-left:auto}
+      .acciones .txt{display:none}
+      main{padding:0 18px 40px}
+      .fila{grid-template-columns:48px minmax(0,1fr)}
+      .circulo{width:48px;height:48px}
+      .botones{grid-column:1/-1}
+      .botones .abrir{flex:1}
+      .login-box{padding:26px 22px}
     }
   </style>
 </head>
 <body>
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="login-container">
-    <div class="login-card">
-      <h1>🔐 C9</h1>
-      <p>Acceso al sistema de control</p>
-      
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="email" required>
-        </div>
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="password" required>
-        </div>
-        <button type="submit" class="btn-login" id="btnLogin">Ingresar</button>
-        <div class="error-msg" id="errorMsg"></div>
-      </form>
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <img src="C9.jpeg" alt="elnueve">
+      <h1>Panel de operaciones</h1>
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="tu@email.com" autocomplete="off">
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="new-password">
+      <button class="abrir principal" id="btnLogin">Ingresar</button>
+      <div class="login-error" id="errorMsg" role="alert"></div>
     </div>
   </div>
 
-  <!-- MAIN VIEW -->
-  <div id="mainView" style="display: none; height: 100vh; display: flex; flex-direction: column;">
-    <!-- Header -->
-    <div class="hdr">
-      <div class="logo">C9</div>
-      <div class="hdr-spacer"></div>
-      <div class="user-info">
-        <div>
-          <div class="user-name" id="userName">-</div>
-          <div class="user-role" id="userRole">admin</div>
-        </div>
-      </div>
-      <button class="btn-logout" onclick="logout()">Salir</button>
-    </div>
-
-    <!-- Modules Grid -->
-    <div style="flex: 1; overflow-y: auto;">
-      <div class="modules-container" id="modulesContainer">
-        <!-- Se llenará dinámicamente -->
+  <header class="hero">
+    <div class="barra">
+      <img src="C9.jpeg" alt="">
+      <b>Operaciones</b>
+      <div class="sesion" id="sessionText">Sesión no iniciada</div>
+      <div class="acciones">
+        <button class="plano" id="btnTema"></button>
+        <button class="plano" id="btnLogout">Salir</button>
       </div>
     </div>
-  </div>
+    <h1 id="saludo">Hola</h1>
+    <p><span id="fechaHoy"></span>, <span id="clock">--:--:--</span></p>
+  </header>
 
-  <!-- MODULE VIEWER -->
-  <div id="moduleViewer" class="module-viewer">
-    <div class="module-viewer-header">
-      <span class="module-viewer-title" id="moduleViewerTitle">Módulo</span>
-      <button class="btn-close" onclick="closeModule()">Cerrar</button>
+  <main>
+    <div class="buscar">
+      <span id="iconoBuscar" style="display:flex"></span>
+      <input id="searchInput" type="search" placeholder="¿Qué módulo necesitás?" aria-label="Buscar módulo">
     </div>
-    <iframe id="moduleIframe" class="module-iframe"></iframe>
-  </div>
-
-  <!-- LOADING -->
-  <div id="loadingView" class="loading" style="display: none;">
-    <div class="spinner"></div>
-    <span>Cargando...</span>
-  </div>
+    <div id="sectionsHost"></div>
+  </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
@@ -368,135 +170,383 @@
       appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
     };
 
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // Mapeo de módulos HTML
-    const modulesMap = {
-      'Estudios': 'Estudios.html',
-      'Sonido': 'Sonido.html',
-      'Video': 'Video.html',
-      'Camara': 'Camara.html',
-      'Iluminacion': 'Iluminacion.html',
-      'Empleados_consulta': 'Empleados_consulta.html',
-      'Base_de_datos': 'Base_de_datos.html',
-      'Asignaciones_Programas': 'Asignaciones_Programas.html',
-      'Tape': 'Tape.html',
-      'C9_Limpieza_Firebase': 'C9_Limpieza_Firebase.html',
-      'Estudios_admin': 'Estudios_admin.html'
-    };
+    const MODULES = [
+      { id:"Tape", aliases:["Tape"], file:"Tape.html", title:"Tape", icon:"📼", group:"Operación diaria", desc:"Planificación y carga diaria de Tape." },
+      { id:"Camara", aliases:["Camara"], file:"Camara.html", title:"Cámaras", icon:"🎥", group:"Operación diaria", desc:"Gantt y carga operativa de cámaras." },
+      { id:"Sonido", aliases:["Sonido"], file:"Sonido.html", title:"Sonido", icon:"🎙️", group:"Operación diaria", desc:"Asignaciones y turnos del área de sonido." },
+      { id:"Iluminacion", aliases:["Iluminacion"], file:"Iluminacion.html", title:"Iluminación", icon:"💡", group:"Operación diaria", desc:"Control diario y distribución de iluminación." },
+      { id:"Video", aliases:["Video"], file:"Video.html", title:"Video", icon:"🖥️", group:"Operación diaria", desc:"Gestión diaria de video y bloques." },
+
+      { id:"Estudios", aliases:["Estudios"], file:"Estudios.html", title:"Estudios", icon:"🏢", group:"Operación diaria", desc:"Vista diaria de estudios y controles en tiempo real." },
+      { id:"Estudios_admin", aliases:["Estudios_admin"], file:"Estudios_admin.html", title:"Estudios admin", icon:"🛠️", group:"Administración", desc:"Administración de estudios, controles y bloques." },
+      { id:"Base_de_datos", aliases:["Base_de_datos"], file:"Base_de_datos.html", title:"Base de datos", icon:"🗂️", group:"Administración", desc:"Alta, edición y control general de datos base." },
+      { id:"Limpieza", aliases:["Limpieza","C9_Limpieza_Firebase"], file:"C9_Limpieza_Firebase.html", title:"Limpieza Firebase", icon:"🧹", group:"Administración", desc:"Mantenimiento, cuotas y limpieza de Firebase." },
+
+      { id:"Asignaciones", aliases:["Asignaciones","Asignaciones_Programas"], file:"Asignaciones_Programas.html", title:"Asignaciones por programa", icon:"📺", group:"Consultas", desc:"Consulta de programa, estudio, control y operadores." },
+      { id:"Empleados_consulta", aliases:["Empleados_consulta"], file:"Empleados_consulta.html", title:"Consulta de empleado", icon:"👤", group:"Consultas", desc:"Historial, horarios y actividades por empleado." },
+      { id:"Exteriores", aliases:["Exteriores"], file:"Exteriores.html", title:"Exteriores", icon:"🚚", group:"Operación diaria", desc:"Carga de entrada, salida y ausencias del personal de Exteriores." },
+      { id:"Exteriores_vista", aliases:["Exteriores_vista"], file:"Exteriores_vista.html", title:"Exteriores vista", icon:"👀", group:"Consultas", desc:"Vista visual de operadores y horarios cargados en Exteriores." },
+      { id:"Panol", aliases:["Panol"], file:"Panol.html", title:"Pañol", icon:"📦", group:"Operación diaria", desc:"Carga de entrada, salida y ausencias del personal de Pañol." },
+      { id:"Panol_vista", aliases:["Panol_vista"], file:"Panol_vista.html", title:"Pañol vista", icon:"👀", group:"Consultas", desc:"Vista visual de operadores y horarios cargados en Pañol." },
+      { id:"Control_Fichadas_Tape", aliases:["Control_Fichadas_Tape","Control_Fichadas","Tape_Fichadas"], file:"Control_Fichadas_Tape.html", title:"Tape", icon:"🕒", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de TAPE." },
+      { id:"Control_Fichadas_Sonido", aliases:["Control_Fichadas_Sonido","Sonido_Fichadas"], file:"Control_Fichadas_Sonido.html", title:"Sonido", icon:"🎧", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de SONIDO." },
+      { id:"Control_Fichadas_Camaras", aliases:["Control_Fichadas_Camaras","Camaras_Fichadas","Control_Fichadas_Camera"], file:"Control_Fichadas_Camaras.html", title:"Cámaras", icon:"📷", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de CAMARAS." },
+      { id:"Control_Fichadas_Video", aliases:["Control_Fichadas_Video","Video_Fichadas"], file:"Control_Fichadas_Video.html", title:"Video", icon:"🎬", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de VIDEO." },
+      { id:"MasterTape", aliases:["MasterTape","Master_Tape"], file:"MasterTape.html", title:"Master Tape", icon:"🎞️", group:"Operación diaria", desc:"Planificación y carga diaria de Master Tape." }
+    ];
 
     let currentUser = null;
+    let allowedModules = [];
+    let sessionUid = null;  // UID cuya sesión está cargada o en carga
+    let loadSeq = 0;        // Identifica la última carga; descarta resultados de cargas viejas
 
-    // Monitorear cambios de autenticación
-    auth.onAuthStateChanged(async (user) => {
-      if (user) {
-        currentUser = user;
-        await loadUserModules(user.uid);
-        showMainView();
-      } else {
-        showLoginView();
-      }
-    });
+    const $ = id => document.getElementById(id);
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-      const btnLogin = document.getElementById('btnLogin');
-      const errorMsg = document.getElementById('errorMsg');
+    function tickClock(){
+      const ahora = new Date();
+      const fecha = ahora.toLocaleDateString("es-AR", { weekday:"long", day:"numeric", month:"long" });
+      $("clock").textContent = ahora.toLocaleTimeString("es-AR", { hour12:false });
+      $("fechaHoy").textContent = fecha[0].toUpperCase() + fecha.slice(1);
+    }
+    setInterval(tickClock, 1000); tickClock();
 
-      btnLogin.disabled = true;
-      errorMsg.textContent = '';
-
-      try {
-        const userCredential = await auth.signInWithEmailAndPassword(email, password);
-        currentUser = userCredential.user;
-        await loadUserModules(userCredential.user.uid);
-      } catch (error) {
-        errorMsg.textContent = 'Email o contraseña incorrectos';
-      } finally {
-        btnLogin.disabled = false;
-      }
+    function normalizeText(v){
+      return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     }
 
-    async function loadUserModules(userId) {
-      try {
-        // Buscar en la colección usuarios por email
-        const email = currentUser.email;
-        const userQuery = await db.collection('usuarios')
-          .where('email', '==', email)
-          .get();
+    function unique(arr){ return [...new Set(arr)]; }
 
-        if (userQuery.empty) {
-          console.error('Usuario no encontrado en Firestore');
-          logout();
-          return;
-        }
+    // Dónde se muestra cada módulo: como área, o en las listas de abajo.
+    // "parte" es el texto del botón dentro de su área.
+    const UBICACION = {
+      Tape:{area:"Tape",parte:"Abrir"}, Control_Fichadas_Tape:{area:"Tape",parte:"Fichadas"},
+      Camara:{area:"Cámaras",parte:"Abrir"}, Control_Fichadas_Camaras:{area:"Cámaras",parte:"Fichadas"},
+      Sonido:{area:"Sonido",parte:"Abrir"}, Control_Fichadas_Sonido:{area:"Sonido",parte:"Fichadas"},
+      Iluminacion:{area:"Iluminación",parte:"Abrir"},
+      Video:{area:"Video",parte:"Abrir"}, Control_Fichadas_Video:{area:"Video",parte:"Fichadas"},
+      Exteriores:{area:"Exteriores",parte:"Abrir"}, Exteriores_vista:{area:"Exteriores",parte:"Vista"},
+      Panol:{area:"Pañol",parte:"Abrir"}, Panol_vista:{area:"Pañol",parte:"Vista"},
+      Estudios:{lista:"Consultas"}, Empleados_consulta:{lista:"Consultas"}, Asignaciones:{lista:"Consultas"},
+      Estudios_admin:{lista:"Administración"}, Base_de_datos:{lista:"Administración"}, Limpieza:{lista:"Administración"},
+      MasterTape:{area:"Master Tape",parte:"Abrir"}
+    };
 
-        const userData = userQuery.docs[0].data();
-        const modulos = userData.modulos || [];
-        const nombre = userData.nombre || email;
+    const AREAS = [
+      { nombre:"Tape", icono:"tape", color:"#c81e38", desc:"Planificación y carga diaria" },
+      { nombre:"Cámaras", icono:"camara", color:"#c2570f", desc:"Gantt y carga operativa" },
+      { nombre:"Sonido", icono:"mic", color:"#1f7f56", desc:"Asignaciones y turnos" },
+      { nombre:"Iluminación", icono:"luz", color:"#8f6a00", desc:"Control diario y distribución" },
+      { nombre:"Video", icono:"monitor", color:"#2b68bd", desc:"Gestión diaria y bloques" },
+      { nombre:"Exteriores", icono:"camion", color:"#7445b0", desc:"Entradas, salidas y ausencias" },
+      { nombre:"Pañol", icono:"caja", color:"#a8226e", desc:"Entradas, salidas y ausencias" },
+      { nombre:"Master Tape", icono:"mastape", color:"#0e7490", desc:"Planificación y carga diaria" }
+    ];
 
-        // Actualizar UI
-        document.getElementById('userName').textContent = nombre;
-        document.getElementById('userRole').textContent = email;
+    const ICONOS = {
+      tape:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="15.5" cy="12" r="2"/><path d="M10.5 12h3"/>',
+      camara:'<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/>',
+      mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+      luz:'<path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.6.5-.9 1.1-1 2h-5c-.1-.9-.4-1.5-1-2Z"/>',
+      monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+      camion:'<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+      caja:'<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+      mastape:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="11.5" r="2"/><circle cx="15.5" cy="11.5" r="2"/><path d="M10.5 11.5h3M6 18l2-2h8l2 2"/>',
+      Estudios:'<path d="M4 21V5l8-2 8 2v16M4 21h16M9 8h1M14 8h1M9 12h1M14 12h1M10.5 21v-4h3v4"/>',
+      Empleados_consulta:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>',
+      Asignaciones:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2.5V6M16 2.5V6M4 10h16M8 14h3M8 17h6"/>',
+      Estudios_admin:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/>',
+      Base_de_datos:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+      Limpieza:'<path d="M14 4 20 10M17 7l-7 7M10 11l3 3-5 6H4v-4z"/>',
+      otro:'<rect x="4" y="4" width="16" height="16" rx="3"/>',
+      buscar:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+      sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.500 12h2M19.5 12h2M5.3 5.3l1.400 1.400M17.3 17.3l1.400 1.400M5.3 18.7l1.400-1.400M17.3 6.7l1.400-1.400"/>',
+      luna:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.500Z"/>'
+    };
 
-        // Mostrar módulos
-        renderModules(modulos);
-      } catch (error) {
-        console.error('Error al cargar módulos:', error);
-      }
+    function icono(nombre, tam){
+      return `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[nombre] || ICONOS.otro}</svg>`;
     }
 
-    function renderModules(modulos) {
-      const container = document.getElementById('modulesContainer');
-      container.innerHTML = '';
-
-      modulos.forEach(moduloName => {
-        const btn = document.createElement('button');
-        btn.className = 'module-btn';
-        btn.textContent = moduloName;
-        btn.onclick = () => openModule(moduloName);
-        container.appendChild(btn);
-      });
+    function escapar(t){
+      return String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     }
 
-    function openModule(moduleName) {
-      const htmlFile = modulesMap[moduleName];
-      if (!htmlFile) {
-        alert(`No se encontró el archivo para ${moduleName}`);
+    function getVisibleModules(){
+      const search = normalizeText($("searchInput").value.trim());
+      return MODULES
+        .filter(m => (m.aliases || [m.id]).some(alias => allowedModules.includes(alias)))
+        .filter(m => {
+          const u = UBICACION[m.id] || {};
+          return !search || normalizeText([m.title, m.desc, m.group, u.area, u.parte, u.lista].join(" ")).includes(search);
+        });
+    }
+
+    function renderSections(){
+      const host = $("sectionsHost");
+      if(!currentUser){ host.innerHTML = ""; return; }
+      const visible = getVisibleModules();
+
+      if(!visible.length){
+        host.innerHTML = `<p class="nada">${allowedModules.length
+          ? "Ningún módulo coincide con la búsqueda."
+          : "Todavía no tenés módulos habilitados. Avisá a un administrador."}</p>`;
         return;
       }
 
-      document.getElementById('moduleViewerTitle').textContent = moduleName;
-      document.getElementById('moduleIframe').src = htmlFile;
-      document.getElementById('moduleViewer').classList.add('active');
+      const areas = AREAS
+        .map(a => ({ ...a, mods: visible.filter(m => (UBICACION[m.id] || {}).area === a.nombre) }))
+        .filter(a => a.mods.length)
+        .map(a => ({ ...a, mods: a.mods.sort((x,y) => (UBICACION[y.id].parte === "Abrir") - (UBICACION[x.id].parte === "Abrir")) }));
+      const todas = MODULES.filter(m => (m.aliases || [m.id]).some(alias => allowedModules.includes(alias)))
+        .map(m => (UBICACION[m.id] || {}).area).filter(Boolean);
+      const tituloAreas = unique(todas).length === AREAS.length ? "Áreas" : "Tus áreas";
+
+      const htmlAreas = areas.length ? `<section><h2>${tituloAreas}</h2><div class="areas ${areas.length > 4 ? "dos" : ""}">${areas.map(a => `
+        <div class="fila" style="--c:${a.color}">
+          <div class="circulo">${icono(a.icono, 27)}</div>
+          <div><h3>${a.nombre}</h3><p>${a.desc}</p></div>
+          <div class="botones">${a.mods.map((m,i) => {
+            const parte = UBICACION[m.id].parte;
+            return `<button class="abrir ${i === 0 ? "principal" : ""}" data-modulo="${m.id}" aria-label="${parte === "Abrir" ? "Abrir " + a.nombre : parte + " de " + a.nombre}">${parte}</button>`;
+          }).join("")}</div>
+        </div>`).join("")}</div></section>` : "";
+
+      // Un módulo nuevo sin ubicación aparece igual, en "Otros".
+      const listas = ["Consultas","Administración","Otros"].map(nombre => {
+        const mods = visible.filter(m => {
+          const u = UBICACION[m.id];
+          return nombre === "Otros" ? !u : u && u.lista === nombre;
+        });
+        return mods.length ? `<section><h2>${nombre}</h2>${mods.map(m => `
+          <button class="item" data-modulo="${m.id}">${icono(m.id, 26)}<div><b>${escapar(m.title)}</b><span>${escapar(m.desc)}</span></div></button>`).join("")}</section>` : "";
+      }).join("");
+
+      host.innerHTML = htmlAreas + (listas ? `<div class="listas">${listas}</div>` : "");
     }
 
-    function closeModule() {
-      document.getElementById('moduleViewer').classList.remove('active');
-      document.getElementById('moduleIframe').src = '';
+    $("sectionsHost").addEventListener("click", e => {
+      const b = e.target.closest("[data-modulo]");
+      if(b) openModule(b.dataset.modulo);
+    });
+
+    function pintarTema(){
+      const oscuro = document.documentElement.dataset.tema === "oscuro";
+      $("btnTema").innerHTML = icono(oscuro ? "sol" : "luna", 19) + `<span class="txt">${oscuro ? "Claro" : "Oscuro"}</span>`;
+      $("btnTema").setAttribute("aria-label", oscuro ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    }
+    $("btnTema").addEventListener("click", () => {
+      const t = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+      document.documentElement.dataset.tema = t;
+      try { localStorage.setItem("c9_panel_tema", t); } catch(e){}
+      pintarTema();
+    });
+    pintarTema();
+    $("iconoBuscar").innerHTML = icono("buscar", 22);
+
+    document.addEventListener("keydown", e => {
+      if(e.key === "/" && currentUser && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){
+        e.preventDefault();
+        $("searchInput").focus();
+      }
+    });
+
+    function openModule(moduleId){
+      const mod = MODULES.find(m => m.id === moduleId);
+      if(!mod) return;
+      window.open(mod.file + "?v=" + Date.now(), "_blank", "noopener");
+    }
+    window.openModule = openModule;
+
+    // Sin admins por email: los permisos salen del perfil en usuarios.
+    const ADMIN_EMAILS = [];
+
+    // Error definitivo del perfil (no existe / desactivado), distinto de una lectura fallida.
+    function profileError(message){
+      const e = new Error(message);
+      e.isProfileError = true;
+      return e;
     }
 
-    function showLoginView() {
-      document.getElementById('loginView').style.display = 'flex';
-      document.getElementById('mainView').style.display = 'none';
-      document.getElementById('moduleViewer').classList.remove('active');
+    async function resolveUserModules(user){
+      let doc = null;
+      let readError = null;
+      const isExplicitAdmin = ADMIN_EMAILS.includes(String(user.email || "").toLowerCase());
+
+      // source:"server": sin conexión, una query normal devuelve vacío desde caché
+      // en vez de fallar, y parecería que el perfil no existe.
+      try {
+        const uidDoc = await db.collection("usuarios").doc(user.uid).get({ source: "server" });
+        if (uidDoc.exists) doc = { id: uidDoc.id, ...uidDoc.data() };
+      } catch(e) {
+        console.warn("No se pudo leer usuarios/{uid}:", e);
+        readError = e;
+      }
+
+      if (!doc) {
+        try {
+          const snap = await db.collection("usuarios").where("email", "==", user.email).limit(1).get({ source: "server" });
+          if (!snap.empty) {
+            const d = snap.docs[0];
+            doc = { id: d.id, ...d.data() };
+          }
+        } catch(e) {
+          console.warn("No se pudo buscar usuario por email:", e);
+          readError = readError || e;
+        }
+      }
+
+      if (!doc) {
+        // Si alguna lectura falló, no se puede afirmar que el perfil no existe.
+        // Vale también para admins: podrían estar desactivados.
+        if (readError) throw readError;
+        // Un admin explícito puede entrar sin documento en usuarios.
+        if (!isExplicitAdmin) {
+          throw profileError("No existe un perfil para este usuario. Avisá a un administrador.");
+        }
+        doc = {};
+      }
+
+      if (doc.activo === false) {
+        throw profileError("Usuario desactivado. Avisá a un administrador.");
+      }
+
+      let modulos = Array.isArray(doc.modulos) ? doc.modulos : [];
+
+      // Acceso total SOLO para admins explícitos.
+      // Antes cualquier email que contuviera 'canal9' veía todo.
+      if (isExplicitAdmin) {
+        modulos = MODULES.flatMap(m => [m.id, ...(m.aliases || [])]);
+      }
+
+      return { modulos: [...new Set(modulos.filter(Boolean))], nombre: doc.nombre || "", rol: doc.rol || "" };
     }
 
-    function showMainView() {
-      document.getElementById('loginView').style.display = 'none';
-      document.getElementById('mainView').style.display = 'flex';
+    function loginErrorMessage(e){
+      const code = String((e && e.code) || "");
+      const detail = String((e && e.message) || "");
+      // No se distingue email inexistente de clave incorrecta, para no revelar qué cuentas existen.
+      const badCredentials = [
+        "auth/invalid-credential", "auth/invalid-login-credentials",
+        "auth/wrong-password", "auth/user-not-found"
+      ];
+      if (badCredentials.includes(code) || detail.includes("INVALID_LOGIN_CREDENTIALS")) {
+        return "Email o contraseña incorrectos.";
+      }
+      if (code === "auth/invalid-email") return "El email no tiene un formato válido.";
+      if (code === "auth/user-disabled") return "Usuario desactivado. Avisá a un administrador.";
+      if (code === "auth/too-many-requests") return "Demasiados intentos. Esperá unos minutos y volvé a probar.";
+      if (code === "auth/network-request-failed") return "Sin conexión con el servidor. Revisá internet y volvé a ingresar.";
+      return "No se pudo iniciar sesión. Volvé a intentar." + (code ? ` (${code})` : "");
     }
 
-    async function logout() {
-      await auth.signOut();
-      document.getElementById('email').value = '';
-      document.getElementById('password').value = '';
-      showLoginView();
+    async function handleLogin(){
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      const btn = $("btnLogin");
+      const err = $("errorMsg");
+
+      if (!email || !password) {
+        err.textContent = "Completá email y contraseña.";
+        return;
+      }
+
+      btn.disabled = true;
+      err.textContent = "";
+
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        await auth.signInWithEmailAndPassword(email, password);
+        $("password").value = "";  // No dejar la contraseña en el DOM
+        // Al reingresar con la misma cuenta, onAuthStateChanged no vuelve a dispararse.
+        // loadSession ignora la llamada si ya hay una carga en curso o completada.
+        if (auth.currentUser) await loadSession(auth.currentUser);
+      } catch(e) {
+        console.error(e);
+        err.textContent = loginErrorMessage(e);
+      } finally {
+        btn.disabled = false;
+      }
     }
+
+    function resetPanel(){
+      currentUser = null;
+      allowedModules = [];
+      $("sessionText").textContent = "Sesión no iniciada";
+      $("saludo").textContent = "Hola";
+      $("searchInput").value = "";
+      $("sectionsHost").innerHTML = "";
+    }
+
+    function applyUser(user, perfil){
+      currentUser = user;
+      allowedModules = perfil.modulos;
+
+      const email = user.email || "-";
+      const nombre = String(perfil.nombre).trim().split(/\s+/)[0] || email.split("@")[0];
+      $("loginOverlay").classList.add("hidden");
+      $("saludo").textContent = "Hola, " + nombre;
+      $("sessionText").innerHTML = `<strong>${escapar(email)}</strong><span>${perfil.rol === "admin" ? "Administrador" : "Operador"}</span>`;
+      renderSections();
+    }
+
+    function loadErrorMessage(e){
+      if (e && e.isProfileError) return e.message;
+      if (e && e.code === "permission-denied") return "Sin permiso para leer tu perfil. Avisá a un administrador.";
+      if (e && e.code === "unavailable") return "Sin conexión con el servidor. Revisá internet y volvé a ingresar.";
+      return "No se pudieron cargar los permisos. Volvé a intentar.";
+    }
+
+    async function loadSession(user){
+      if (sessionUid === user.uid) return;  // Evita cargas duplicadas de la misma cuenta
+      sessionUid = user.uid;
+      const seq = ++loadSeq;
+      resetPanel();  // Si cambió la cuenta, no mostrar datos de la anterior
+      try {
+        const perfil = await resolveUserModules(user);
+        if (seq !== loadSeq) return;  // Hubo logout o cambio de cuenta mientras cargaba
+        applyUser(user, perfil);
+      } catch(e) {
+        console.error(e);
+        if (seq !== loadSeq) return;
+        sessionUid = null;  // Antes de signOut: así el evento de logout no borra el mensaje
+        resetPanel();
+        $("errorMsg").textContent = loadErrorMessage(e);
+        $("loginOverlay").classList.remove("hidden");
+
+        // Solo se cierra la sesión si el perfil es inválido. Ante una lectura fallida se
+        // conserva, para no desloguear por un corte de red.
+        if (e && e.isProfileError && auth.currentUser && auth.currentUser.uid === user.uid) {
+          try { await auth.signOut(); } catch(err) { console.warn("No se pudo cerrar la sesión:", err); }
+        }
+      }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      if (!user && !sessionUid) return;  // Sin usuario y logout ya procesado
+
+      if (user) {
+        await loadSession(user);
+      } else {
+        sessionUid = null;  // Permite volver a loguear
+        loadSeq++;          // Invalida una carga en curso
+        resetPanel();
+        $("loginOverlay").classList.remove("hidden");
+        $("errorMsg").textContent = "";
+        $("email").value = "";
+        $("password").value = "";
+      }
+    });
+
+    $("btnLogin").addEventListener("click", handleLogin);
+    $("password").addEventListener("keydown", e => { if(e.key === "Enter") handleLogin(); });
+    $("email").addEventListener("keydown", e => { if(e.key === "Enter") handleLogin(); });
+    $("btnLogout").addEventListener("click", () => auth.signOut());
+    $("searchInput").addEventListener("input", renderSections);
+
   </script>
 </body>
 </html>

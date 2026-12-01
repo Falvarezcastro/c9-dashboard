@@ -1,440 +1,201 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>C9 · Consulta de Empleado</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C9 · Consulta de empleado</title>
+<link rel="icon" href="C9.jpeg">
+<script src="c9-tema.js"></script>
+<link rel="stylesheet" href="c9-estilo.css">
 <style>
-:root{
-  --bg:#0c0f17;--bg2:#121726;--bg3:#182033;--line:#29324b;--line2:#1e2840;
-  --text:#cfd8f6;--muted:#6c7aa8;--bright:#f1f5ff;
-  --blue:#4f8eff;--green:#43d97b;--red:#ff6b6b;--yellow:#f5c542;--orange:#ff9f43;
-  --shadow:0 8px 24px rgba(0,0,0,.25);
+main{max-width:1400px;margin:0 auto;padding:24px 24px 48px}
+.filtros{background:var(--sup);border:1px solid var(--linea);border-radius:18px;padding:22px;display:grid;
+  grid-template-columns:minmax(220px,1.6fr) minmax(150px,1fr) minmax(150px,1fr) auto auto;gap:16px;align-items:end}
+.filtros.loading{opacity:.65;pointer-events:none}
+.pie{grid-column:1/-1;display:flex;gap:10px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.detalle{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}
+.detalle input{width:20px;height:20px;accent-color:var(--marca);margin:0}
+.status{display:flex;align-items:center;gap:8px;color:var(--suave)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--suave)}
+.dot.ok{background:#22a06b}.dot.err{background:#d92d3a}.dot.sync{background:#d99a12}
+.msg{display:none;grid-column:1/-1;padding:11px 15px;border-radius:12px;font-weight:600}
+.msg.ok{display:block;background:var(--ok-suave);color:var(--ok)}
+.msg.err{display:block;background:var(--error-suave);color:var(--error)}
+.msg.info{display:block;background:var(--info-suave);color:var(--info)}
+.opciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.opciones:empty{display:none}
+.opcion{text-align:left;padding:9px 16px;min-height:48px;border-radius:12px;border:1.5px solid var(--linea);background:var(--sup);line-height:1.3}
+.opcion:hover{border-color:var(--marca)}.opcion b{font-weight:600}.opcion span{display:block;color:var(--suave);font-size:15px}
+.titulo{font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.25;margin:34px 0 16px;color:var(--suave)}
+.titulo span{color:var(--texto)}
+.resumen{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--linea);border-radius:18px;background:var(--sup);margin:0 0 20px}
+.resumen div{padding:18px 22px;min-width:0}.resumen div+div{border-left:1px solid var(--linea)}
+.resumen dt{color:var(--suave)}.resumen dd{margin:2px 0 0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.resumen .chico{font-size:21px;line-height:1.6}
+.tabla{background:var(--sup);border:1px solid var(--linea);border-radius:18px;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--suave);padding:13px 16px;border-bottom:1px solid var(--linea);white-space:nowrap;background:var(--sup2)}
+td{padding:14px 16px;border-bottom:1px solid var(--linea);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.today td{background:var(--marca-suave)}
+tr.no-work td{color:var(--suave)}
+.fecha{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dia small{display:block;font-size:14px;font-weight:600;color:var(--marca)}
+.time-big{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.time-empty{white-space:nowrap}
+.hours{font-weight:800;font-variant-numeric:tabular-nums}
+.acts{font-variant-numeric:tabular-nums}
+.main-text{font-weight:600}.sub-text{display:block;color:var(--suave);font-size:15px}
+.multi div+div{margin-top:5px}
+.hide-extra .extra{display:none}
+.empty{padding:34px;text-align:center;color:var(--suave)}
+.rango{color:var(--suave);margin:14px 2px 0}
+@media(max-width:1000px){.filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros .emp{grid-column:1/-1}.resumen{grid-template-columns:1fr 1fr}.resumen div:nth-child(3){border-left:0}.resumen div:nth-child(n+3){border-top:1px solid var(--linea)}}
+@media(max-width:760px){
+  main{padding:16px 16px 40px}.filtros{padding:16px}
+  .resumen div{padding:14px 16px}.resumen dd{font-size:23px}.resumen .chico{font-size:17px}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  table,tbody,tr,td{display:block}
+  tr{padding:14px 16px;border-bottom:1px solid var(--linea)}tr:last-child{border-bottom:0}tr.today{background:var(--marca-suave)}
+  td{padding:3px 0;border:0}td:empty{display:none}
+  .fecha{display:inline-block;margin-right:10px}.dia{display:inline-block}.dia small{display:inline;margin-left:8px}tr.today td{background:none}
+  td[data-l]{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px}td[data-l]::before{content:attr(data-l);color:var(--suave)}
+  .hide-extra td.extra{display:none}
 }
-body.light{
-  --bg:#f3f5f9;--bg2:#ffffff;--bg3:#eef3fb;--line:#d7dde8;--line2:#e8edf5;
-  --text:#162033;--muted:#66748a;--bright:#0f172a;
-  --blue:#2563eb;--green:#16a34a;--red:#dc2626;--yellow:#ca8a04;--orange:#ea580c;
-  --shadow:0 8px 18px rgba(17,24,39,.06);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px}
-.topbar{height:54px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
-.c9{font-weight:900;font-size:18px;color:var(--blue);letter-spacing:1px}
-.brand-title{font-weight:700;font-size:15px;color:var(--bright)}
-.pill{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(79,142,255,.15);color:var(--blue);border:1px solid rgba(79,142,255,.25)}
-.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-.clock{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.theme-btn{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted);cursor:pointer;font-size:13px}
-.status-bar{display:flex;align-items:center;gap:8px;padding:10px 20px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg2)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
-.dot.ok{background:var(--green)}.dot.err{background:var(--red)}.dot.sync{background:var(--yellow);animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.wrap{max-width:1400px;margin:0 auto;padding:20px}
-.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
-.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr auto auto;gap:12px;align-items:end}
-.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
-.field input{width:100%;padding:11px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:14px;outline:none}
-.field input:focus{border-color:var(--blue)}
-.btn{padding:11px 20px;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
-.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#3b7aff}
-.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--line)}.btn-secondary:hover{background:var(--line)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
-.card .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
-.card .v{font-size:18px;font-weight:700;color:var(--bright)}
-.emp-box{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.section-title{font-size:13px;font-weight:700;color:var(--bright);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}
-thead th{background:var(--bg3);padding:10px 10px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap}
-tbody td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:top}
-tbody tr:hover{background:var(--bg3)}
-.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;margin:1px}
-.tag-pend{background:rgba(79,142,255,.15);color:var(--blue)}
-.tag-curso{background:rgba(245,197,66,.15);color:var(--yellow)}
-.tag-listo{background:rgba(67,217,123,.15);color:var(--green)}
-.tag-cancel{background:rgba(255,107,107,.15);color:var(--red)}
-.tag-aus{background:rgba(156,163,175,.15);color:var(--muted)}
-.tag-def{background:var(--bg3);color:var(--text)}
-.mini{font-size:11px;color:var(--muted);margin-top:2px}
-.muted{color:var(--muted)}
-.empty{text-align:center;color:var(--muted);padding:32px;font-size:13px}
-.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:700;display:none}
-.msg.ok{display:block;background:rgba(67,217,123,.1);color:var(--green);border:1px solid rgba(67,217,123,.25)}
-.msg.err{display:block;background:rgba(255,107,107,.1);color:var(--red);border:1px solid rgba(255,107,107,.25)}
-.msg.info{display:block;background:rgba(79,142,255,.1);color:var(--blue);border:1px solid rgba(79,142,255,.2)}
-@media(max-width:900px){.filters,.summary,.emp-box{grid-template-columns:1fr}}
+@media print{.filtros{display:none}.tabla,.resumen{border-radius:0}}
 </style>
 </head>
 <body>
-
-<div class="topbar">
-  <div style="display:flex;align-items:center;gap:10px">
-    <div class="c9">C9</div>
-    <div class="brand-title">Consulta de Empleado</div>
-    <div class="pill">ACTIVIDADES · INGRESOS · HORARIOS</div>
-  </div>
-  <div class="topbar-right">
-    <div class="clock" id="clock">--:--:--</div>
-    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️</button>
-  </div>
-</div>
-
-<div class="status-bar">
-  <div class="dot" id="statusDot"></div>
-  <span id="statusMsg">Conectando...</span>
-</div>
-
-<div class="wrap">
-  <!-- FILTROS -->
-  <div class="panel">
-    <div class="filters">
-      <div class="field">
-        <label>Legajo o nombre</label>
-        <input type="text" id="busquedaEmpleado" list="listaEmpleados" placeholder="Ej: Gonzalez o 1234" autocomplete="off"/>
-        <datalist id="listaEmpleados"></datalist>
-      </div>
-      <div class="field">
-        <label>Fecha desde</label>
-        <input type="date" id="fechaDesde"/>
-      </div>
-      <div class="field">
-        <label>Fecha hasta</label>
-        <input type="date" id="fechaHasta"/>
-      </div>
-      <button class="btn btn-primary" id="btnFiltrar">BUSCAR</button>
-      <button class="btn btn-secondary" id="btnLimpiar">LIMPIAR</button>
-    </div>
-    <div class="msg" id="msg"></div>
-  </div>
-
-  <!-- RESUMEN -->
-  <div class="summary">
-    <div class="card"><div class="k">Registros</div><div class="v" id="totalRegistros">0</div></div>
-    <div class="card"><div class="k">Días</div><div class="v" id="totalDias">0</div></div>
-    <div class="card"><div class="k">Horas turno</div><div class="v" id="totalHoras">0.0</div></div>
-    <div class="card"><div class="k">Actividades</div><div class="v" id="totalActividades">0</div></div>
-    <div class="card"><div class="k">Primer ingreso</div><div class="v" id="primerIngreso">-</div></div>
-  </div>
-
-  <!-- DATOS DEL EMPLEADO -->
-  <div class="panel">
-    <div class="section-title">👤 Datos del empleado</div>
-    <div class="emp-box">
-      <div class="card"><div class="k">Legajo</div><div class="v" id="datoLegajo">-</div></div>
-      <div class="card"><div class="k">Nombre</div><div class="v" id="datoNombre">-</div></div>
-      <div class="card"><div class="k">Sector habitual</div><div class="v" id="datoSector">-</div></div>
-      <div class="card"><div class="k">Último egreso</div><div class="v" id="datoEgreso">-</div></div>
+<header class="c9-barra">
+  <img src="C9.jpeg" alt="elnueve">
+  <h1>Consulta de empleado</h1>
+  <div class="c9-hora" id="clock">--:--:--</div>
+  <button class="c9-plano" data-c9-tema></button>
+  <a class="c9-plano" href="index.html">Panel</a>
+</header>
+<main>
+  <div class="filtros" id="filterBox">
+    <div class="c9-campo emp"><label for="busquedaEmpleado">Empleado</label><input id="busquedaEmpleado" list="listaEmpleados" placeholder="Nombre o legajo" autocomplete="off"><datalist id="listaEmpleados"></datalist></div>
+    <div class="c9-campo"><label for="fechaDesde">Desde</label><input type="date" id="fechaDesde"></div>
+    <div class="c9-campo"><label for="fechaHasta">Hasta</label><input type="date" id="fechaHasta"></div>
+    <button class="c9-btn principal" id="btnFiltrar">Buscar</button>
+    <button class="c9-btn" id="btnLimpiar">Limpiar</button>
+    <div class="msg" id="msg" role="status"></div>
+    <div class="opciones" id="opciones"></div>
+    <div class="pie">
+      <label class="detalle"><input type="checkbox" id="chkExtra" checked> Mostrar horas, actividades, programas, controles y observaciones</label>
+      <div class="status"><span class="dot sync" id="statusDot"></span><span id="statusMsg">Verificando sesión...</span></div>
     </div>
   </div>
-
-  <!-- TABLA DETALLE -->
-  <div class="panel">
-    <div class="section-title">📋 Detalle diario</div>
-    <div class="table-wrap">
+  <div id="resultadoBox">
+    <h2 class="titulo" id="tituloResultado">Elegí un empleado y un período</h2>
+    <dl class="resumen">
+      <div><dt>Días trabajados</dt><dd id="totalDias">0</dd></div>
+      <div><dt>Horas trabajadas</dt><dd id="totalHoras">0.0</dd></div>
+      <div><dt>Actividades</dt><dd id="totalActividades">0</dd></div>
+      <div><dt>Primer ingreso</dt><dd class="chico" id="primerIngreso">-</dd></div>
+    </dl>
+    <div class="tabla">
       <table>
-        <thead>
-          <tr>
-            <th>Fecha</th><th>Día</th><th>Legajo</th><th>Empleado</th>
-            <th>Ingreso empresa</th><th>Entrada turno</th><th>Salida turno</th>
-            <th>Egreso empresa</th><th>Horas</th><th>Sector</th>
-            <th>Actividades</th><th>Observaciones</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Fecha</th><th>Día</th><th>Ingreso - Egreso</th><th class="extra">Horas</th><th class="extra">Actividades</th><th class="extra">Programas y estudios</th><th class="extra">Controles</th><th class="extra">Observaciones</th></tr></thead>
         <tbody id="tablaBody"></tbody>
       </table>
+      <div id="sinResultados" class="empty">Los días del período aparecen acá.</div>
     </div>
-    <div id="sinResultados" class="empty" style="display:none">No hay datos para ese legajo, nombre o rango de fechas.</div>
+    <p class="rango" id="rangeFooter"></p>
   </div>
-</div>
-
+</main>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
-  authDomain: "operaciones-746b5.firebaseapp.com",
-  projectId: "operaciones-746b5",
-  storageBucket: "operaciones-746b5.firebasestorage.app",
-  messagingSenderId: "259817619945",
-  appId: "1:259817619945:web:3fb7d890e4a491e6774b78"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const auth = firebase.auth();
+const firebaseConfig={apiKey:"AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",authDomain:"operaciones-746b5.firebaseapp.com",projectId:"operaciones-746b5",storageBucket:"operaciones-746b5.firebasestorage.app",messagingSenderId:"259817619945",appId:"1:259817619945:web:3fb7d890e4a491e6774b78"};
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(); const db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const diasSemana=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+let currentUser=null;
+function cleanStr(v){return String(v??'').trim();}
+function normalizeText(v){return cleanStr(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function todayIso(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function addDaysIso(iso,delta){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+delta);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function formatDate(iso){if(!iso)return'-';const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`;}
+function diaSemana(iso){const d=new Date(iso+'T12:00:00');return diasSemana[d.getDay()];}
+function minutesBetween(a,b){if(!a||!b)return 0;const m1=String(a).match(/^(\d{1,2}):(\d{2})/),m2=String(b).match(/^(\d{1,2}):(\d{2})/);if(!m1||!m2)return 0;let x=(+m2[1]*60+(+m2[2]))-(+m1[1]*60+(+m1[2]));if(x<0)x+=1440;return x;}
+function timeRange(a,b){return a&&b?`${a} - ${b}`:'--:-- - --:--';}
+function setStatus(type,msg){$('statusDot').className='dot '+(type==='ok'?'ok':type==='error'?'err':'sync');$('statusMsg').textContent=msg;}
+function showMsg(text,type='ok'){const el=$('msg');el.textContent=text;el.className='msg '+(type==='error'?'err':type==='info'?'info':'ok');}
+function hideMsg(){$('msg').className='msg';$('opciones').innerHTML='';}
+function setLoading(on){$('filterBox').classList.toggle('loading',on);$('btnFiltrar').textContent=on?'Buscando...':'Buscar';}
+function tick(){ $('clock').textContent=new Date().toLocaleTimeString('es-AR',{hour12:false}); } setInterval(tick,1000); tick();
+function getFirst(t,keys){for(const k of keys){const v=cleanStr(t[k]);if(v)return v;}return '';}
+function pickProgram(t){return getFirst(t,['programa','actividad','titulo','nombre_programa'])||'Actividad';}
+function pickStudio(t){return getFirst(t,['estudio','sala','ubicacion','tipo_estudio']);}
+function pickControl(t){return getFirst(t,['control','control_asignado','controlEnUso','control_en_uso','controlSala','control_sala']);}
+function unique(arr){return [...new Set(arr.map(cleanStr).filter(Boolean))];}
+function datesBetween(desde,hasta){const out=[];let cur=desde;while(cur<=hasta){out.push(cur);cur=addDaysIso(cur,1);if(out.length>370)break;}return out;}
+function toggleExtra(){ $('resultadoBox').classList.toggle('hide-extra', !$('chkExtra').checked); }
+$('chkExtra').addEventListener('change',toggleExtra); toggleExtra();
 
-const diasSemana = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const $ = id => document.getElementById(id);
-
-// ===== HELPERS =====
-function hoyIso(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function sumarDiasIso(iso, delta){ const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+delta); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function escaparHtml(v){ return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function cleanStr(v){ return String(v??'').trim(); }
-function normalizeText(v){ return cleanStr(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-function formatearFecha(iso){
-  if(!iso) return '-';
-  const [y,m,d] = iso.split('-');
-  const dt = new Date(iso+'T12:00:00');
-  return `${d}/${m}/${y}`;
+auth.onAuthStateChanged(user=>{currentUser=user||null;if(!currentUser){setStatus('error','Sin sesión');showMsg('No hay sesión iniciada. Entrá primero desde el Panel Principal con tu usuario.','error');return;}setStatus('ok','Firebase conectado');cargarOperadores();});
+// Los operadores se leen una vez y se reutilizan; se releen si no aparece la persona buscada.
+let operadoresCache=null,operadoresTs=0;
+function operadoresRecientes(){return Date.now()-operadoresTs<60000;}
+async function leerOperadores(forzar=false){
+  if(!operadoresCache||forzar){
+    const snap=await db.collection('operadores').orderBy('nombre').get();
+    operadoresCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+    operadoresTs=Date.now();
+  }
+  return operadoresCache;
 }
-function diaSemana(iso){
-  if(!iso) return '-';
-  return diasSemana[new Date(iso+'T12:00:00').getDay()];
+// ===== TURNOS DE UNA PERSONA, SIN LEER LOS DE TODOS =====
+// En turnos viejos el nombre puede estar con otras mayúsculas o acentos. Por eso se pide:
+// los turnos de su área (se filtran después, como siempre) y, en cualquier área, los que
+// coinciden por legajo o por alguna forma escrita del nombre.
+function variantesNombre(nombre){
+  const base=String(nombre||''),limpio=base.trim().replace(/\s+/g,' '),sin=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,''),titulo=t=>t.toLowerCase().replace(/(^|[\s'.-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  return [...new Set([base,limpio,limpio.toUpperCase(),titulo(limpio),sin(limpio),sin(limpio).toUpperCase(),titulo(sin(limpio))].filter(Boolean))];
 }
-function minutosEntre(ini, fin){
-  if(!ini||!fin) return 0;
-  const [h1,m1]=ini.split(':').map(Number);
-  const [h2,m2]=fin.split(':').map(Number);
-  let mins = (h2*60+m2) - (h1*60+m1);
-  if(mins<0) mins+=1440;
-  return mins;
+async function turnosDePersona(ops,desde,hasta){
+  const fechas=datesBetween(desde,hasta),filtros=[];
+  unique(ops.map(o=>o.area)).forEach(a=>filtros.push(['area',a]));
+  unique(ops.map(o=>o.legajo)).forEach(l=>filtros.push(['legajo',l]));
+  [...new Set(ops.flatMap(o=>variantesNombre(o.nombre)))].forEach(v=>filtros.push(['operador',v],['nombre',v]));
+  const consultas=[];
+  for(let i=0;i<fechas.length;i+=30) filtros.forEach(([campo,valor])=>consultas.push(db.collection('turnos').where(campo,'==',valor).where('fecha','in',fechas.slice(i,i+30)).get()));
+  const turnos=new Map();
+  (await Promise.all(consultas)).forEach(s=>s.docs.forEach(d=>turnos.set(d.id,{id:d.id,...d.data()})));
+  // Mismo orden que la consulta anterior: por fecha y después por id.
+  return [...turnos.values()].sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.id<b.id?-1:a.id>b.id?1:0);
 }
-function horasTexto(ini, fin){
-  const m = minutosEntre(ini, fin);
-  if(!m) return '0.0';
-  return (m/60).toFixed(1);
+async function cargarOperadores(){try{const ops=(await leerOperadores()).filter(o=>o.nombre);$('listaEmpleados').innerHTML=ops.map(o=>{const n=escapeHtml(o.nombre||'');const l=escapeHtml(o.legajo||'');return (l?`<option value="${l}">${l} - ${n}</option>`:'')+`<option value="${n}">${n}</option>`;}).join('');}catch(e){console.error(e);}}
+// Devuelve grupos de operadores, uno por persona (mismo nombre). Si el legajo o el nombre
+// coinciden exactos, solo ese; si no, todas las personas cuyo nombre contiene el texto.
+function buscarPersonas(ops,texto,textoNorm){
+  const nombre=o=>normalizeText(o.nombre||'');
+  let match=ops.filter(o=>cleanStr(o.legajo||'')===texto);
+  if(!match.length) match=ops.filter(o=>nombre(o)===textoNorm);
+  if(!match.length) match=ops.filter(o=>nombre(o).includes(textoNorm));
+  const grupos=new Map();
+  match.forEach(o=>{const k=nombre(o);if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(o);});
+  return [...grupos.values()].sort((a,b)=>(a[0].nombre||'').localeCompare(b[0].nombre||'','es'));
 }
-
-function setStatus(tipo, msg){
-  $('statusDot').className = 'dot ' + (tipo==='ok'?'ok':tipo==='error'?'err':'sync');
-  $('statusMsg').textContent = msg;
+function mostrarOpciones(personas){
+  const max=24;
+  showMsg(personas.length>max?`Coinciden ${personas.length} personas. Elegí una o escribí más letras.`:`Coinciden ${personas.length} personas. Elegí una:`,'info');
+  $('opciones').innerHTML=personas.slice(0,max).map(p=>{const o=p[0],extra=[o.area,o.legajo?'legajo '+o.legajo:''].map(cleanStr).filter(Boolean).join(', ');return `<button type="button" class="opcion" data-nombre="${escapeHtml(o.nombre)}"><b>${escapeHtml(o.nombre)}</b>${extra?`<span>${escapeHtml(extra)}</span>`:''}</button>`;}).join('');
 }
-function showMsg(text, tipo='ok'){
-  const el=$('msg'); el.textContent=text; el.className='msg '+(tipo==='error'?'err':tipo==='info'?'info':'ok');
-}
-function hideMsg(){ $('msg').className='msg'; }
-function setLoading(on){ $('btnFiltrar').disabled=on; $('btnFiltrar').textContent=on?'Buscando...':'BUSCAR'; }
-
-// ===== CLOCK & THEME =====
-function tick(){ const d=new Date(); $('clock').textContent=d.toLocaleTimeString('es-AR',{hour12:false}); }
-setInterval(tick,1000); tick();
-function toggleTheme(){
-  document.body.classList.toggle('light');
-  $('themeBtn').textContent = document.body.classList.contains('light')?'🌙':'☀️';
-  localStorage.setItem('c9_emp_theme', document.body.classList.contains('light')?'light':'dark');
-}
-if(localStorage.getItem('c9_emp_theme')==='light'){ document.body.classList.add('light'); $('themeBtn').textContent='🌙'; }
-
-// ===== AUTH ANÓNIMO =====
-auth.signInAnonymously()
-  .then(() => { setStatus('ok','Firebase conectado'); cargarOperadores(); })
-  .catch(err => setStatus('error','Error: '+err.message));
-
-// ===== CARGAR LISTA DE OPERADORES =====
-async function cargarOperadores(){
-  try {
-    const snap = await db.collection('operadores').orderBy('nombre').get();
-    const ops = snap.docs.map(d => d.data()).filter(o => o.nombre);
-    $('listaEmpleados').innerHTML = ops.map(o => {
-      const n = escaparHtml(o.nombre||'');
-      const l = escaparHtml(o.legajo||'');
-      return (l ? `<option value="${l}">${l} - ${n}</option>` : '') + `<option value="${n}">${n}</option>`;
-    }).join('');
-  } catch(err){ console.error(err); }
-}
-
-// ===== BUSCAR =====
-async function aplicarFiltro(){
-  hideMsg();
-  limpiarPantalla();
-  const texto = cleanStr($('busquedaEmpleado').value);
-  const desde = $('fechaDesde').value;
-  const hasta = $('fechaHasta').value;
-  if(!texto){ showMsg('Ingresá legajo o nombre.','error'); return; }
-  if(desde && hasta && desde > hasta){ showMsg('La fecha desde no puede ser mayor que hasta.','error'); return; }
-  setLoading(true);
-  setStatus('sync','Consultando...');
-  try {
-    const textoNorm = normalizeText(texto);
-
-    // Buscar operadores que coincidan con el texto
-    const opsSnap = await db.collection('operadores').get();
-    const todosOps = opsSnap.docs.map(d => ({id:d.id,...d.data()}));
-    const opsMatch = todosOps.filter(o =>
-      normalizeText(o.nombre||'').includes(textoNorm) ||
-      cleanStr(o.legajo||'') === texto
-    );
-
-    if(!opsMatch.length){
-      showMsg('No se encontró ningún operador con ese nombre o legajo.','error');
-      setStatus('ok','Sin resultados');
-      return;
-    }
-
-    // Cargar turnos del rango
-    let turnosQuery = db.collection('turnos');
-    if(desde) turnosQuery = turnosQuery.where('fecha','>=',desde);
-    if(hasta) turnosQuery = turnosQuery.where('fecha','<=',hasta);
-    const turnosSnap = await turnosQuery.get();
-    const todosTurnos = turnosSnap.docs.map(d => ({id:d.id,...d.data()}));
-
-    // Filtrar turnos que coincidan con los operadores encontrados
-    const nombresMatch = new Set(opsMatch.map(o => normalizeText(o.nombre||'')));
-    const legajosMatch = new Set(opsMatch.map(o => cleanStr(o.legajo||'')).filter(Boolean));
-
-    const turnosFiltrados = todosTurnos.filter(t => {
-      const n = normalizeText(t.operador||t.nombre||'');
-      const l = cleanStr(t.legajo||'');
-      return nombresMatch.has(n) || (l && legajosMatch.has(l));
-    });
-
-    // Armar estructura por empleado → día
-    const opMap = {};
-    opsMatch.forEach(o => { opMap[normalizeText(o.nombre||'')] = o; });
-
-    const empleadosMap = {};
-    turnosFiltrados.forEach(t => {
-      const nNorm = normalizeText(t.operador||t.nombre||'');
-      const op = opMap[nNorm] || opsMatch[0];
-      const key = nNorm;
-      if(!empleadosMap[key]){
-        empleadosMap[key] = {
-          legajo: cleanStr(op.legajo||''),
-          nombre: cleanStr(op.nombre||t.operador||t.nombre||''),
-          subarea: cleanStr(op.subarea||''),
-          area: cleanStr(op.area||''),
-          dias: {}
-        };
-      }
-      const fecha = cleanStr(t.fecha||'');
-      if(!empleadosMap[key].dias[fecha]) empleadosMap[key].dias[fecha] = [];
-      empleadosMap[key].dias[fecha].push(t);
-    });
-
-    const empleados = Object.values(empleadosMap);
-    if(!empleados.length){
-      showMsg(`Se encontró el operador pero no tiene actividades en ese rango de fechas.`,'info');
-      setStatus('ok','Sin actividades en el rango');
-      return;
-    }
-
-    renderTabla(empleados);
-    actualizarResumen(empleados);
-    actualizarFicha(empleados);
-    setStatus('ok',`${turnosFiltrados.length} registro(s) · ${empleados.length} empleado(s)`);
-    showMsg(`Consulta correcta.`,'ok');
-
-  } catch(err){
-    showMsg('Error: '+(err.message||err),'error');
-    setStatus('error','Error en consulta');
-    console.error(err);
-  } finally { setLoading(false); }
-}
-
-// ===== RENDER TABLA =====
-function renderTabla(empleados){
-  const filas = [];
-  empleados.forEach(emp => {
-    Object.keys(emp.dias).sort().forEach(fecha => {
-      const turnos = emp.dias[fecha];
-      const ingresoEmp = turnos.map(t=>cleanStr(t.empresa_entrada||t.ingreso_empresa||'')).filter(Boolean).sort()[0]||'';
-      const egresoEmp  = turnos.map(t=>cleanStr(t.empresa_salida||t.egreso_empresa||'')).filter(Boolean).sort().reverse()[0]||'';
-      const entradaTurno = turnos.map(t=>cleanStr(t.ini||t.hora_ini||'')).filter(Boolean).sort()[0]||'';
-      const salidaTurno  = turnos.map(t=>cleanStr(t.fin||t.hora_fin||'')).filter(Boolean).sort().reverse()[0]||'';
-      const horas = horasTexto(entradaTurno, salidaTurno);
-      filas.push({ legajo:emp.legajo, nombre:emp.nombre, subarea:emp.subarea, fecha, ingresoEmp, egresoEmp, entradaTurno, salidaTurno, horas, turnos });
-    });
-  });
-
-  if(!filas.length){ $('sinResultados').style.display='block'; return; }
-  $('sinResultados').style.display='none';
-
-  $('tablaBody').innerHTML = filas.map(f => {
-    const actHtml = f.turnos.map(t => {
-      const estado = cleanStr(t.estado||'');
-      const cls = estado==='listo'?'tag-listo':estado==='en_curso'?'tag-curso':estado==='cancelado'?'tag-cancel':estado==='ausente'?'tag-aus':'tag-def';
-      const prog = escaparHtml(cleanStr(t.programa||''));
-      const sala = escaparHtml(cleanStr(t.sala||t.estudio||''));
-      const ini  = escaparHtml(cleanStr(t.ini||t.hora_ini||''));
-      const fin  = escaparHtml(cleanStr(t.fin||t.hora_fin||''));
-      return `<div style="margin-bottom:6px"><span class="tag ${cls}">${escaparHtml(estado)||'pendiente'}</span> <span class="tag tag-def">${prog||'Actividad'}</span>${sala?` · <span class="mini">${sala}</span>`:''}${ini?`<div class="mini">🕐 ${ini}${fin?' → '+fin:''}</div>`:''}</div>`;
-    }).join('');
-    const obs = f.turnos.map(t=>cleanStr(t.notas||'')).filter(Boolean).map(escaparHtml).join('<br>')||'<span class="muted">-</span>';
-    return `<tr>
-      <td>${formatearFecha(f.fecha)}</td>
-      <td>${diaSemana(f.fecha)}</td>
-      <td><strong>${escaparHtml(f.legajo||'-')}</strong></td>
-      <td>${escaparHtml(f.nombre)}</td>
-      <td>${f.ingresoEmp||'<span class="muted">-</span>'}</td>
-      <td>${f.entradaTurno||'<span class="muted">-</span>'}</td>
-      <td>${f.salidaTurno||'<span class="muted">-</span>'}</td>
-      <td>${f.egresoEmp||'<span class="muted">-</span>'}</td>
-      <td>${f.horas}</td>
-      <td>${escaparHtml(f.subarea||'-')}</td>
-      <td>${actHtml}</td>
-      <td>${obs}</td>
-    </tr>`;
-  }).join('');
-}
-
-// ===== RESUMEN Y FICHA =====
-function actualizarResumen(empleados){
-  let totalReg=0, dias=new Set(), totalMin=0, totalActs=0, primerIng=null;
-  empleados.forEach(emp => {
-    Object.keys(emp.dias).forEach(fecha => {
-      dias.add(fecha);
-      const turnos = emp.dias[fecha];
-      totalReg += turnos.length;
-      totalActs += turnos.length;
-      const ini = turnos.map(t=>cleanStr(t.ini||t.hora_ini||'')).filter(Boolean).sort()[0]||'';
-      const fin = turnos.map(t=>cleanStr(t.fin||t.hora_fin||'')).filter(Boolean).sort().reverse()[0]||'';
-      totalMin += minutosEntre(ini, fin);
-      const ingEmp = turnos.map(t=>cleanStr(t.empresa_entrada||'')).filter(Boolean).sort()[0]||'';
-      if(ingEmp && (!primerIng || fecha < primerIng.fecha)) primerIng = {fecha, hora: ingEmp};
-    });
-  });
-  $('totalRegistros').textContent = totalReg;
-  $('totalDias').textContent = dias.size;
-  $('totalHoras').textContent = (totalMin/60).toFixed(1);
-  $('totalActividades').textContent = totalActs;
-  $('primerIngreso').textContent = primerIng ? `${formatearFecha(primerIng.fecha)} ${primerIng.hora}` : '-';
-}
-
-function actualizarFicha(empleados){
-  const emp = empleados[0];
-  $('datoLegajo').textContent = emp.legajo || '-';
-  $('datoNombre').textContent = emp.nombre || '-';
-  $('datoSector').textContent = emp.subarea || emp.area || '-';
-  // Último egreso
-  let ultimoEgreso = '';
-  let ultimaFecha = '';
-  Object.keys(emp.dias).sort().reverse().forEach(fecha => {
-    if(ultimoEgreso) return;
-    const eg = emp.dias[fecha].map(t=>cleanStr(t.empresa_salida||'')).filter(Boolean).sort().reverse()[0]||'';
-    if(eg){ ultimoEgreso=eg; ultimaFecha=fecha; }
-  });
-  $('datoEgreso').textContent = ultimoEgreso ? `${formatearFecha(ultimaFecha)} ${ultimoEgreso}` : '-';
-}
-
-function limpiarPantalla(){
-  $('tablaBody').innerHTML='';
-  $('sinResultados').style.display='none';
-  ['totalRegistros','totalDias','totalActividades'].forEach(id=>$(id).textContent='0');
-  $('totalHoras').textContent='0.0';
-  $('primerIngreso').textContent='-';
-  ['datoLegajo','datoNombre','datoSector','datoEgreso'].forEach(id=>$(id).textContent='-');
-}
-
-function limpiarFiltros(){
-  $('busquedaEmpleado').value='';
-  const hoy=hoyIso();
-  $('fechaHasta').value=hoy;
-  $('fechaDesde').value=sumarDiasIso(hoy,-7);
-  limpiarPantalla();
-  hideMsg();
-}
-
-// ===== INIT =====
-$('btnFiltrar').addEventListener('click', aplicarFiltro);
-$('btnLimpiar').addEventListener('click', limpiarFiltros);
-$('busquedaEmpleado').addEventListener('keydown', e=>{ if(e.key==='Enter') aplicarFiltro(); });
-const hoy=hoyIso();
-$('fechaHasta').value=hoy;
-$('fechaDesde').value=sumarDiasIso(hoy,-7);
+async function aplicarFiltro(){hideMsg();limpiarPantalla();const texto=cleanStr($('busquedaEmpleado').value);const desde=$('fechaDesde').value;const hasta=$('fechaHasta').value;if(!texto){showMsg('Ingresá legajo o nombre.','error');return;}if(!desde||!hasta){showMsg('Elegí fecha desde y fecha hasta.','error');return;}if(desde>hasta){showMsg('La fecha desde no puede ser mayor que hasta.','error');return;}setLoading(true);setStatus('sync','Consultando...');try{const textoNorm=normalizeText(texto);let todosOps=await leerOperadores();let personas=buscarPersonas(todosOps,texto,textoNorm);if(!personas.length&&!operadoresRecientes()){todosOps=await leerOperadores(true);personas=buscarPersonas(todosOps,texto,textoNorm);}if(personas.length>1){mostrarOpciones(personas);setStatus('ok',`${personas.length} coincidencias`);return;}const opsMatch=personas[0]||[];if(!opsMatch.length){showMsg('No se encontró ningún operador con ese nombre o legajo.','error');setStatus('ok','Sin resultados');return;}const todosTurnos=await turnosDePersona(opsMatch,desde,hasta);const nombresMatch=new Set(opsMatch.map(o=>normalizeText(o.nombre||'')));const legajosMatch=new Set(opsMatch.map(o=>cleanStr(o.legajo||'')).filter(Boolean));const turnosFiltrados=todosTurnos.filter(t=>{const n=normalizeText(t.operador||t.nombre||'');const l=cleanStr(t.legajo||'');return nombresMatch.has(n)||(l&&legajosMatch.has(l));});const empleado=opsMatch[0]||{};renderLista({empleado,turnos:turnosFiltrados,desde,hasta});setStatus('ok',`${turnosFiltrados.length} actividad(es)`);showMsg('Consulta correcta.','ok');}catch(e){showMsg('Error: '+(e.message||e),'error');setStatus('error','Error en consulta');console.error(e);}finally{setLoading(false);}}
+function renderLista({empleado,turnos,desde,hasta}){const porFecha={};turnos.forEach(t=>{const f=cleanStr(t.fecha);if(!porFecha[f])porFecha[f]=[];porFecha[f].push(t);});let totalDias=0,totalMin=0,totalActs=0,primer=null;const filas=datesBetween(desde,hasta).reverse().map(fecha=>{const ts=porFecha[fecha]||[];const ingreso=getBest(ts,['empresa_entrada','ingreso_empresa','ingreso','entrada_empresa','ini','hora_ini'],true);const egreso=getBest(ts,['empresa_salida','egreso_empresa','egreso','salida_empresa','fin','hora_fin'],false);const min=minutesBetween(ingreso,egreso);const horas=(min/60).toFixed(1);const has=ts.length>0;if(has){totalDias++;totalActs+=ts.length;totalMin+=min;if(ingreso&&(!primer||fecha<primer.fecha))primer={fecha,hora:ingreso};}
+const progs=unique(ts.map(t=>pickProgram(t))).map(p=>{const t=ts.find(x=>pickProgram(x)===p)||{};const est=pickStudio(t);return `<div><span class="main-text">${escapeHtml(p)}</span>${est?`<span class="sub-text">${escapeHtml(est)}</span>`:''}</div>`;}).join('')||'-';
+const controls=unique(ts.map(pickControl)).map(c=>`<div>${escapeHtml(c)}</div>`).join('')||'-';const obs=unique(ts.map(t=>getFirst(t,['notas','observaciones','obs']))).map(escapeHtml).join('<br>')||(has?'Horario empresa':'Sin actividad');const dia=diaSemana(fecha);const today=fecha===todayIso();const clsDia=today?'today':has?'work':'off';return `<tr class="${today?'today ':''}${!has?'no-work':''}">
+<td class="fecha">${formatDate(fecha)}</td><td class="dia ${clsDia}">${dia}${today?'<small>Hoy</small>':''}</td><td>${has?`<span class="time-big">${escapeHtml(timeRange(ingreso,egreso))}</span>`:`<span class="time-empty">Sin actividad</span>`}</td><td class="extra" ${has?'data-l="Horas"':''}>${has?`<span class="hours ${min?'':'zero'}">${horas}</span>`:''}</td><td class="extra acts" ${has?'data-l="Actividades"':''}>${has?`<span>${ts.length}</span>`:''}</td><td class="extra multi" ${has?'data-l="Programas"':''}>${has?`<div>${progs}</div>`:''}</td><td class="extra multi" ${has?'data-l="Controles"':''}>${has?`<div>${controls}</div>`:''}</td><td class="extra obs" ${has?'data-l="Observaciones"':''}>${has?`<div>${obs}</div>`:''}</td></tr>`;});$('tablaBody').innerHTML=filas.join('');$('sinResultados').style.display=filas.length?'none':'block';$('totalDias').textContent=totalDias;$('totalHoras').textContent=(totalMin/60).toFixed(1);$('totalActividades').textContent=totalActs;$('primerIngreso').textContent=primer?`${formatDate(primer.fecha)} ${primer.hora}`:'-';const nom=escapeHtml(empleado.nombre||$('busquedaEmpleado').value);$('tituloResultado').innerHTML=`<span>${nom}</span>, del ${formatDate(desde)} al ${formatDate(hasta)}`;$('rangeFooter').textContent=`Mostrando del ${formatDate(desde)} al ${formatDate(hasta)}`;}
+function getBest(turnos,keys,first){const vals=[];turnos.forEach(t=>keys.forEach(k=>{const v=cleanStr(t[k]);if(v)vals.push(v);}));vals.sort();return first?vals[0]||'':vals.reverse()[0]||'';}
+function limpiarPantalla(){$('tablaBody').innerHTML='';$('sinResultados').style.display='block';$('totalDias').textContent='0';$('totalHoras').textContent='0.0';$('totalActividades').textContent='0';$('primerIngreso').textContent='-';$('tituloResultado').textContent='Elegí un empleado y un período';$('rangeFooter').textContent='';}
+function limpiarFiltros(){$('busquedaEmpleado').value='';const h=todayIso();$('fechaHasta').value=h;$('fechaDesde').value=addDaysIso(h,-7);limpiarPantalla();hideMsg();}
+$('opciones').addEventListener('click',e=>{const b=e.target.closest('.opcion');if(!b)return;$('busquedaEmpleado').value=b.dataset.nombre;aplicarFiltro();});$('btnFiltrar').addEventListener('click',aplicarFiltro);$('btnLimpiar').addEventListener('click',limpiarFiltros);$('busquedaEmpleado').addEventListener('keydown',e=>{if(e.key==='Enter')aplicarFiltro();});
+const h=todayIso();$('fechaHasta').value=h;$('fechaDesde').value=addDaysIso(h,-7);
 </script>
 </body>
 </html>

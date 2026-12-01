@@ -39,87 +39,6 @@
     }
 
 
-    /* LOGIN FIREBASE */
-    .login-overlay{
-      position:fixed;
-      inset:0;
-      background:rgba(10,16,28,.68);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:20px;
-      z-index:9999;
-      backdrop-filter:blur(6px);
-    }
-    .login-box{
-      width:100%;
-      max-width:420px;
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:18px;
-      box-shadow:0 20px 45px rgba(0,0,0,.20);
-      padding:24px;
-    }
-    .login-logo{
-      width:56px;
-      height:56px;
-      border-radius:16px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background:var(--blue);
-      color:#fff;
-      font-size:24px;
-      font-weight:700;
-      margin-bottom:14px;
-    }
-    .login-area{
-      font-size:20px;
-      font-weight:700;
-      letter-spacing:.03em;
-      margin-bottom:18px;
-    }
-    .login-box input{
-      width:100%;
-      height:46px;
-      border:1px solid var(--line);
-      border-radius:12px;
-      padding:0 14px;
-      font-size:14px;
-      outline:none;
-      background:#fff;
-      color:#162033;
-      margin-bottom:12px;
-    }
-    .login-box input:focus{
-      border-color:var(--blue);
-      box-shadow:0 0 0 3px rgba(39,100,255,.12);
-    }
-    .btn-login{
-      width:100%;
-      height:46px;
-      border:none;
-      border-radius:12px;
-      background:var(--blue);
-      color:#fff;
-      font-weight:700;
-      font-size:14px;
-      cursor:pointer;
-    }
-    .btn-login:hover{filter:brightness(1.05)}
-    .login-err{
-      min-height:18px;
-      margin-top:12px;
-      color:var(--danger);
-      font-size:13px;
-      font-weight:700;
-    }
-    .login-hint{
-      margin-top:10px;
-      color:var(--muted);
-      font-size:12px;
-    }
-
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;transition:background .3s,color .3s}
     .wrap{max-width:1620px;margin:0 auto;padding:12px}
@@ -218,6 +137,13 @@
     /* BARRAS CON COLORES POR PROGRAMA + BORDE POR ESTADO */
     .bar{position:absolute;height:18px;top:5px;border-radius:5px;padding:0 5px;font-size:9px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:3px solid;box-shadow:0 1px 4px rgba(0,0,0,.22);pointer-events:auto;color:#fff;display:flex;align-items:center;transition:opacity .15s,transform .1s;cursor:pointer}
     .bar:hover{opacity:.85;transform:scale(1.03);z-index:10}
+
+    .empresa-sombra{
+      border-radius:5px;
+      background:rgba(150,161,178,0.13);
+      border:2.5px dashed rgba(150,161,178,0.55);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+    }
     /* Estados (bordes) */
     .bar.pending{border-color:#3B82F6}
     .bar.inprogress{border-color:#F59E0B}
@@ -279,6 +205,14 @@
     .vac-periodo-item .dias{color:var(--muted);font-size:11px}
     .vac-periodo-item .notas{color:var(--muted);font-size:11px;font-style:italic}
     .vac-periodo-item .acciones{margin-left:auto;display:flex;gap:5px}
+    .mail-import-modal{max-width:860px;width:95vw}
+    .mail-import-preview{width:100%;border-collapse:collapse;font-size:12px}
+    .mail-import-preview th{background:var(--blue);color:#fff;padding:6px 10px;text-align:left;font-size:11px;font-weight:700;white-space:nowrap}
+    .mail-import-preview td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    .mail-import-preview tr.sin-match td{background:#fff9e6}
+    .mail-import-preview tr.con-match td{background:transparent}
+    .mail-import-preview .nombre-match{font-weight:700;font-size:12px}
+    .mail-import-preview .nombre-no-match{color:#b45309;font-weight:700;font-size:11px}
     .prog-checklist{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px}
     .prog-item{display:grid;grid-template-columns:22px 1fr 45px 45px 80px 80px;gap:4px;align-items:center;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
     .prog-item .prog-est,.prog-item .prog-ctrl{font-size:11px;color:var(--sub);text-align:center;font-weight:500}
@@ -366,37 +300,45 @@
 .cam-tape-arrow{color:var(--muted);font-weight:700;padding-bottom:10px}
 .cam-tape-sep{color:var(--line);font-weight:400;font-size:20px;padding-bottom:8px}
 
+
+
+/* ===== ESTUDIOS GANTT estilo referencia ===== */
+.est-ref-wrap{overflow:auto;background:var(--gantt-cell)}
+.est-ref-table{border-collapse:collapse;width:max-content;min-width:100%;table-layout:fixed}
+.est-ref-table th{background:var(--gantt-head);border:1px solid var(--line2);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 0;text-align:center;position:sticky;top:0;z-index:8;box-shadow:0 1px 0 var(--line)}
+.est-ref-table th.est-name{width:220px;min-width:220px;text-align:left;padding-left:14px;left:0;z-index:10}
+.est-ref-table th.est-hour{width:52px;min-width:52px;color:var(--text);text-align:left;padding:8px 0 8px 8px}
+.est-ref-table.est-half-step th.est-hour{width:44px;min-width:44px;padding-left:6px;font-size:9px}
+.est-ref-row td{border-bottom:1px solid var(--line2)}
+.est-ref-namecell{width:220px;min-width:220px;background:var(--gantt-cell);padding:6px 8px;border-right:1px solid var(--line2);vertical-align:middle;position:sticky;left:0;z-index:6;box-shadow:2px 0 0 var(--line2)}
+.est-ref-namecell .n1{font-weight:700;font-size:11px;color:var(--text)}
+.est-ref-namecell .n2{font-size:9px;color:var(--muted);margin-top:1px}
+.est-ref-timeline{position:relative;height:32px;background:var(--gantt-cell);overflow:visible}
+.est-ref-gridline{position:absolute;top:0;width:1px;height:100%;background:rgba(108,122,168,.22);opacity:1}
+.est-ref-gridline.major{width:2px;background:rgba(108,122,168,.45)}
+.est-ref-now{position:absolute;top:0;width:2px;height:100%;background:var(--danger);z-index:5;box-shadow:0 0 6px var(--danger)}
+.est-ref-block{position:absolute;top:5px;height:18px;border-radius:5px;display:flex;align-items:center;gap:6px;padding:0 6px;font-size:9px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.est-ref-chip{font-size:9px;padding:2px 6px;background:rgba(255,255,255,.18);border-radius:4px;color:#fff;font-weight:800}
+.est-ref-vivo{border:2px solid rgba(255,255,255,.25)}
+.est-ref-grabado{border:2px dashed rgba(255,255,255,.55);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.14),rgba(255,255,255,.14) 3px,rgba(0,0,0,.14) 3px,rgba(0,0,0,.14) 6px)}
+.est-ref-especial{border:2px solid #f59e0b;box-shadow:0 0 8px rgba(245,158,11,.45)}
+
+  /* ===== PRINT / PDF ===== */
+  @media print {
+    @page { size: A3 landscape; margin: 6mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .topbar, .tabs, .wrap > .panel:not(#ganttPanelBody), .fd-date { display: none !important; }
+    .wrap { padding: 0 !important; max-width: 100% !important; }
+    #ganttPanelBody { display: block !important; overflow: visible !important; padding: 4px !important; }
+    .gantt-wrap { max-height: none !important; overflow: visible !important; height: auto !important; }
+    #estudiosGanttWrap { overflow: visible !important; }
+    #print-header { display: flex !important; }
+  }
+  #print-header { display: none; align-items: center; gap: 10px; padding: 4px 0 8px; font-size: 13px; font-weight: 700; color: var(--text); border-bottom: 2px solid var(--line); margin-bottom: 8px; }
 </style>
 </head>
 <body class="theme-claro">
   
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-box">
-    <div class="login-logo">C9</div>
-    <div class="login-area">CAMARAS · FIREBASE</div>
-
-    <input
-      type="email"
-      id="loginEmail"
-      placeholder="Email"
-      onkeydown="if(event.key==='Enter') doLogin()"
-    />
-
-    <input
-      type="password"
-      id="loginPass"
-      placeholder="Contraseña"
-      onkeydown="if(event.key==='Enter') doLogin()"
-    />
-
-    <button class="btn-login" onclick="doLogin()">INGRESAR</button>
-
-    <div class="login-err" id="loginErr"></div>
-    <div class="login-hint">Acceso restringido al área CAMARAS</div>
-  </div>
-</div>
-
-
 <div class="fixed-date-badge" id="fixedDateBadge" aria-live="polite">
   <div class="fd-k">Día de trabajo</div>
   <div class="fd-day" id="fixedDateDay">—</div>
@@ -419,6 +361,7 @@
           <button class="theme-btn t-gris" title="Gris elegante" onclick="setTheme('gris')"></button>
           <button class="theme-btn t-azul" title="Azul profundo" onclick="setTheme('azul')"></button>
         </div>
+        <button class="btn" onclick="camAbrirImport()" title="Importar horarios desde Excel" style="background:#1565c0;border-color:#1565c0;color:#fff">📥 IMPORTAR EXCEL</button>
         <span id="userDisplay" style="font-size:11px;color:var(--muted)"></span>
         <div class="clock" id="clock">--:--:--</div>
       </div>
@@ -449,13 +392,16 @@
         <button class="btn" id="btnToday">HOY</button>
         <button class="btn" id="btnNext">DÍA SIGUIENTE →</button>
         <input class="btn" type="date" id="fecha" />
+        <select class="btn" id="zoomMinutes" style="min-width:130px">
+          <option value="60">🕐 Cada 1 hora</option>
+          <option value="30">🕧 Cada 30 min</option>
+        </select>
         <select class="btn" id="rangoHorario" style="min-width:145px" onchange="onRangoChange()">
-          <option value="auto" selected>🔍 Auto (ajustado)</option>
-          <option value="0-24">00:00 – 24:00</option>
-          <option value="5-24">05:00 – 24:00</option>
-          <option value="6-24">06:00 – 24:00</option>
+          <option value="0-25" selected>00:00 – 01:00</option>
+          <option value="5-25">05:00 – 01:00</option>
+          <option value="6-25">06:00 – 01:00</option>
           <option value="0-14">00:00 – 14:00</option>
-          <option value="14-24">14:00 – 24:00</option>
+          <option value="14-25">14:00 – 01:00</option>
         </select>
         <div class="chips" id="chipsSubarea">
           <button class="chip active" data-subarea="TODAS">TODAS</button>
@@ -465,6 +411,7 @@
         <button class="btn primary" id="btnActualizar">ACTUALIZAR</button>
         <button class="btn" id="btnRecargarBase" title="Recarga operadores, programas y ausencias">↺ RECARGAR BASE</button>
         <button class="btn" id="btnEnviarPdf">ENVIAR PDF A MI MAIL</button>
+        <button class="btn" id="btnWhatsApp" onclick="compartirGanttWA()" title="Genera PDF del Gantt" style="background:#e53935;border-color:#e53935;color:#fff">📄 PDF</button>
       </div>
     </div>
 
@@ -501,6 +448,7 @@
     </div>
 
     <div class="panel" id="ganttPanelBody">
+      <div id="print-header"></div>
       <!-- Sección fija: Controles y Estudios -->
       <div id="estudiosGanttWrap" style="margin-bottom:4px;border:1px solid var(--line);border-radius:10px;overflow:auto;background:var(--gantt-cell)">
         <div class="gantt" id="ganttEstudios"></div>
@@ -542,8 +490,14 @@
           </div>
         </div>
         <div class="field">
-          <label>Operador</label>
-          <select id="fOperador"></select>
+          <label>Operadores <small style="color:var(--muted);font-weight:normal">(podés elegir varios)</small></label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+            <button type="button" class="btn" style="height:30px" onclick="seleccionarTodosOperadoresFormulario()">TODOS</button>
+            <button type="button" class="btn" style="height:30px" onclick="limpiarSeleccionOperadoresFormulario()">NINGUNO</button>
+            <span id="opCount" style="font-size:11px;color:var(--muted);font-weight:700">0 seleccionados</span>
+          </div>
+          <div id="operadoresCheckList" class="prog-checklist"></div>
+          <select id="fOperador" style="display:none"></select>
         </div>
         <div class="field" style="grid-column: span 2;">
           <label>Programas del día <small style="color:var(--muted);font-weight:normal">(tildá los que aplican)</small></label>
@@ -607,14 +561,34 @@
         <button class="btn warn" id="btnEliminar">ELIMINAR TURNO</button>
         <button class="btn" id="btnLimpiarForm">LIMPIAR FORMULARIO</button>
       </div>
-      <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+      <div class="form-actions" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-right:4px">FECHA:</span>
+        <button class="btn" id="btnPrevCopiar">← DÍA ANTERIOR</button>
+        <button class="btn" id="btnTodayCopiar">HOY</button>
+        <button class="btn" id="btnNextCopiar">DÍA SIGUIENTE →</button>
+        <input type="date" id="fechaCopiar" class="btn" style="font-size:14px" />
+        <span id="fechaCopiarLabel" style="font-size:12px;color:var(--muted);font-weight:600"></span>
+      </div>
+      <div class="form-actions" style="margin-top:8px">
         <button class="btn" id="btnCopiarDia">📋 COPIAR SELECCIONADOS</button>
+        <button class="btn danger" id="btnEliminarTurnosSel">🗑️ ELIMINAR TURNOS SELECCIONADOS</button>
         <button class="btn" id="btnPegarDia" disabled>📥 PEGAR DÍA</button>
+        <button class="btn" id="btnQuitarDuplicadosTurnos" title="Borra turnos duplicados (mismo operador, fecha, hora de entrada)">✨ QUITAR DUPLICADOS</button>
       </div>
 
       <!-- Lista de turnos del día -->
       <div class="day-list" id="turnosDelDia">
-        <h3>📋 TURNOS DEL DÍA <span class="count" id="countTurnos">0</span></h3>
+        <h3 style="justify-content:space-between;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:8px">📋 TURNOS DEL DÍA <span class="count" id="countTurnos">0</span></span>
+          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--muted);font-weight:700">FILTRAR SUBÁREA:</span>
+            <select id="filtroSubareaTurnos" class="btn" style="min-width:220px">
+              <option value="TODAS">Todas</option>
+              <option value="Asistentes">Asistentes</option>
+              <option value="Camara">Camara</option>
+            </select>
+          </span>
+        </h3>
         <table class="day-table">
           <thead>
             <tr>
@@ -646,6 +620,7 @@
         <span style="font-size:20px;font-weight:700;color:var(--blue);min-width:55px;text-align:center" id="vacAñoLabel">2026</span>
         <button class="btn" id="vacBtnNext">AÑO →</button>
         <button class="btn" id="vacBtnRecargar">↺ Recargar</button>
+        <button class="btn" onclick="mailImportAbrir()" style="background:var(--blue);color:#fff;border-color:var(--blue)">📧 Importar mail</button>
         <div class="vac-leyenda" id="vacLeyenda" style="margin-left:auto"></div>
       </div>
       <div class="vac-gantt-wrap">
@@ -654,6 +629,43 @@
     </div>
 
   </div><!-- /wrap -->
+
+  <!-- MODAL IMPORTAR LICENCIAS DESDE MAIL -->
+  <div class="vac-modal-overlay" id="modalImportMail">
+    <div class="vac-modal mail-import-modal">
+      <h3>📧 Importar licencias desde mail</h3>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Pegá el texto del mail del jefe de área. El sistema detecta nombres, legajos y fechas automáticamente.</div>
+      <textarea id="mailImportTexto" style="width:100%;height:130px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;background:var(--panel);color:var(--text);resize:vertical;font-family:monospace;box-sizing:border-box" placeholder="Pegá el contenido del mail aquí..."></textarea>
+      <div style="display:flex;gap:8px;margin:10px 0">
+        <button class="btn primary" onclick="mailImportInterpretar()">🔍 Interpretar</button>
+        <button class="btn" onclick="mailImportCerrar()">✕ Cancelar</button>
+      </div>
+      <div id="mailImportMsg" style="display:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;margin-bottom:10px"></div>
+      <div id="mailImportPreviewWrap" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px" id="mailImportPreviewTitle"></div>
+        <div style="overflow-x:auto;border:1px solid var(--line);border-radius:8px">
+          <table class="mail-import-preview">
+            <thead>
+              <tr>
+                <th style="width:28px"></th>
+                <th>Operador</th>
+                <th>Legajo</th>
+                <th>Tipo</th>
+                <th>Desde</th>
+                <th>Hasta</th>
+                <th style="width:32px"></th>
+              </tr>
+            </thead>
+            <tbody id="mailImportPreviewBody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn primary" style="flex:1" onclick="mailImportConfirmar()">💾 Confirmar e importar</button>
+          <button class="btn" onclick="mailImportCerrar()">✕ Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL LICENCIAS -->
   <div class="vac-modal-overlay" id="modalVacaciones">
@@ -720,14 +732,20 @@
           </div>
         </div>
 
-        <div class="cam-tape-lab" style="margin-bottom:8px">Programa</div>
-        <select id="tProgramaSelect" class="cam-tape-inp" style="width:100%;margin-bottom:12px">
-          <option value="">-- Seleccionar programa --</option>
-        </select>
+        <div id="tSoloEmpresaHelp" style="padding:10px 12px;margin:2px 0 12px 0;background:var(--chip);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--muted)">Acá solo cargás <strong>ingreso</strong>, <strong>egreso</strong> y el <strong>tipo de ausencia</strong>.</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <button class="btn primary" style="flex:1;min-width:220px" onclick="tGuardarEmpresaHorario()">💾 Guardar horario empresa</button>
+        </div>
 
-        <div id="tProgramasChecklist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:7px;max-height:220px;overflow-y:auto;padding-right:4px;margin-bottom:12px"></div>
+        <div id="tProgramSection" style="display:none">
+          <div class="cam-tape-lab" style="margin-bottom:8px">Programa</div>
+          <select id="tProgramaSelect" class="cam-tape-inp" style="width:100%;margin-bottom:12px">
+            <option value="">-- Seleccionar programa --</option>
+          </select>
 
-        <div id="tDetalleWrap" style="display:none;border-top:1px solid var(--line);padding-top:12px;margin-top:4px">
+          <div id="tProgramasChecklist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:7px;max-height:220px;overflow-y:auto;padding-right:4px;margin-bottom:12px"></div>
+
+          <div id="tDetalleWrap" style="display:none;border-top:1px solid var(--line);padding-top:12px;margin-top:4px">
           <div id="tProgSelInfo" style="padding:8px 12px;background:var(--chip);border-radius:8px;font-size:12px;margin-bottom:10px"></div>
           <div style="font-size:11px;color:var(--muted);margin:-2px 0 10px 0">Podés tildar más de un programa. Seleccioná uno de la lista para ajustar estudio, control y horario.</div>
 
@@ -764,6 +782,7 @@
             <button class="btn" onclick="tCancelEdit()">✕</button>
           </div>
         </div>
+        </div>
 
         <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
           <div class="cam-tape-lab" style="margin-bottom:7px">Ausencia</div>
@@ -780,6 +799,29 @@
     </div>
   </div>
 
+  <div class="vac-modal-overlay" id="modalDragOperador">
+    <div class="vac-modal" style="max-width:520px">
+      <h3>👤 Asignar tarea al operador</h3>
+      <div id="dragOpResumen" style="padding:10px 12px;background:var(--chip);border-radius:8px;font-size:12px;margin-bottom:12px"></div>
+      <div style="margin-bottom:10px">
+        <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Tarea ya marcada</label>
+        <select id="dragOpTareaSelect" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)"></select>
+      </div>
+      <div id="dragOpNoData" style="display:none;padding:10px 12px;background:#fff8e8;border:1px solid #f0d58d;border-radius:8px;color:#8a6500;font-size:12px;margin-bottom:10px">No hay tareas marcadas en ese horario.</div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Notas</label>
+        <input type="text" id="dragOpNotas" placeholder="Opcional" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:var(--panel);color:var(--text)" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn primary" id="btnDragOpGuardar">Guardar</button>
+        <button class="btn" id="btnDragOpIrFormulario">Ir a Cargar Turno</button>
+        <button class="btn" id="btnDragOpCancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
 function camTapeBuildProgramaSelect(){
   const sel = document.getElementById('tProgramaSelect');
@@ -960,6 +1002,10 @@ function camTapeBindProgramaSelectReal(){
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 
+<!-- Integración CompensaDías (RRHH) -->
+<script src="c9-rrhh.js"></script>
+<script src="c9-feriado-banner.js"></script>
+
   <script>
     // ========== FIREBASE CONFIG ==========
     const firebaseConfig = {
@@ -976,8 +1022,49 @@ function camTapeBindProgramaSelectReal(){
     const auth = firebase.auth();
 
     const AREA = 'CAMARAS';
+
+    // ========== ALIAS DE NOMBRES VIEJOS (recuperación de turnos huérfanos) ==========
+    // Mapea nombres antiguos guardados en turnos viejos al nombre actual del operador en Firestore.
+    // Las KEYS están SIEMPRE en MAYÚSCULAS y sin espacios al principio/final.
+    // Los VALUES deben coincidir EXACTAMENTE con el campo `nombre` del operador en Firestore.
+    const NOMBRE_ALIAS = {
+      'ALDO':                       'Aldo Barcelo',
+      'ALEJANDRO J':                'Alejandro Bredeston',
+      'BRUNO':                      'Bruno Gange',
+      'COLO':                       'Rafael Di Benedeto',
+      "D'ONFORIO LUCIANO":          "Luciano D'onforio",
+      'DIEGO':                      'Diego Gomez',
+      'DONOFRIO':                   "Luciano D'onforio",
+      'EZE':                        'Ezequiel Lima',
+      'FIGUEROA':                   'Claudio Figueroa',
+      'FIGUEROA CLAUDIO':           'Claudio Figueroa',
+      'GABITO':                     'Gabriel Sajnovsky',
+      'GASTON':                     'Gaston Di Lello',
+      'GERMAN':                     'German Olivierio',
+      'GUSTAVO':                    'Gustavo Vides',
+      'HECTOR':                     'Hector Diaz',
+      'JONA':                       'Jonathan Carrizo',
+      "LUCIANO D'ONFORIO LUCIANO":  "Luciano D'onforio",
+      'LUCIO':                      'Lucio Brisuela',
+      'MAGO':                       'Alfredo Gonzalez',
+      'MARTIN':                     'Martin Quiroz',
+      'MATIAS':                     'Matias Gericke',
+      'PABLO ROCCELA':              'Pablo Roccella',
+      'PAULO':                      'Paulo Ferrin',
+      'RAMIREZ':                    'Gaston Ramirez',
+      'RINAUDO':                    'Pablo Rinaudo',
+      'ROCCELLA':                   'Pablo Roccella',
+      'VICENTE':                    'Vicente De Vido'
+    };
+
+    function aplicarAliasNombre(nombre) {
+      const key = String(nombre || '').toUpperCase().trim();
+      return NOMBRE_ALIAS[key] || nombre;
+    }
+
     const PDF_MAIL_WEBAPP = 'https://script.google.com/macros/s/AKfycbzCtWJkNkgbdpSSImWBZk3uxymfCg_2ZzBW90uBKzI8CwMhwSyhQQ4WghPrMHBxbIlT/exec';
-    const PDF_MAIL_TO = 'alvarrzcastrofernando@gmail.com';
+    const PDF_MAIL_TO = 'alvarrzcastrofernando@gmail.com,toc.canal9@canal9.com.ar,luis.delossantos@canal9.com.ar';
+    const ZOOM_STORAGE_KEY = 'gantt-camara-zoom-minutes';
     let HOUR_START = 5;
     let HOUR_END = 24;
     let COLS = HOUR_END - HOUR_START;
@@ -991,36 +1078,17 @@ function camTapeBindProgramaSelectReal(){
       return (p[0] || 0) * 60 + (p[1] || 0);
     }
 
-    function calcularRangoAuto(){
-      const tareas = (state.data.tareas || []).filter(t => t.area === AREA);
-      const estudios = state.data.estudios || [];
-      let minH = 24 * 60, maxH = 0, hayDatos = false;
-      tareas.forEach(t => {
-        const ini = parseTimeToMin(t.ini), fin = parseTimeToMin(t.fin);
-        if(ini !== null){ minH = Math.min(minH, ini); hayDatos = true; }
-        if(fin !== null){ maxH = Math.max(maxH, fin); hayDatos = true; }
-      });
-      estudios.forEach(e => {
-        const ini = parseTimeToMin(e.hora_ini), fin = parseTimeToMin(e.hora_fin);
-        if(ini !== null){ minH = Math.min(minH, ini); hayDatos = true; }
-        if(fin !== null){ maxH = Math.max(maxH, fin); hayDatos = true; }
-      });
-      if(!hayDatos){ HOUR_START = 0; HOUR_END = 24; }
-      else {
-        HOUR_START = Math.max(0, Math.floor(minH / 60));
-        HOUR_END   = Math.min(24, Math.ceil(maxH / 60));
-        if(HOUR_END - HOUR_START < 4) HOUR_END = Math.min(24, HOUR_START + 4);
-      }
-      COLS = HOUR_END - HOUR_START;
+    // Formato de etiqueta de hora con wrap a día siguiente (25 → "01:00", 26 → "02:00")
+    function formatHourLabel(h){
+      return String(h % 24).padStart(2,'0') + ':00';
     }
 
     function aplicarRango(valor){
-      if(valor === 'auto'){ calcularRangoAuto(); }
-      else {
-        const p = valor.split('-').map(Number);
-        HOUR_START = p[0]; HOUR_END = p[1];
-        COLS = HOUR_END - HOUR_START;
-      }
+      // Fallback a 0-25 si el valor no es válido
+      if(!valor || !valor.includes('-')) valor = '0-25';
+      const p = valor.split('-').map(Number);
+      HOUR_START = p[0]; HOUR_END = p[1];
+      COLS = HOUR_END - HOUR_START;
     }
 
     function ajustarSlotPx(){
@@ -1029,12 +1097,44 @@ function camTapeBindProgramaSelectReal(){
       window._SLOT_PX = px;
     }
     function getSlotPx(){ return window._SLOT_PX || 52; }
+    function getZoomMinutes(){ return state.zoomMinutes === 30 ? 30 : 60; }
+    function getSlotsPerHour(){ return getZoomMinutes() === 30 ? 2 : 1; }
+    function getSlotCount(){ return COLS * getSlotsPerHour(); }
+    function getGridNameColPx(){ return 220; }
+    function getGridTemplate(){ return `${getGridNameColPx()}px repeat(${getSlotCount()}, ${getSlotPx()/getSlotsPerHour()}px)`; }
+    window.gridSlotsHtml = function gridSlotsHtml(){
+      let html = '';
+      if(getZoomMinutes() === 30){
+        for(let h=HOUR_START; h<HOUR_END; h++){
+          html += `<div class="slot-hour"></div><div class="slot-half"></div>`;
+        }
+      } else {
+        for(let h=HOUR_START; h<HOUR_END; h++){
+          html += `<div class="slot-hour"></div>`;
+        }
+      }
+      return html;
+    }
     function getPxPerMin(){ return getSlotPx() / 60; }
+    function minsToGrid(min){
+      const endMin = HOUR_END * 60;
+      const clamped = Math.max(HOUR_START * 60, Math.min(min, endMin));
+      return ((clamped - HOUR_START * 60) / 60) * getSlotPx();
+    }
+    function getSnapMinutes(){ return getZoomMinutes(); }
+    function snapMinutesValue(mins){
+      const snap = getSnapMinutes();
+      return Math.round(mins / snap) * snap;
+    }
+    function snapPxValue(px){
+      return snapMinutesValue(HOUR_START * 60 + (px / getPxPerMin())) - (HOUR_START * 60);
+    }
 
     function onRangoChange(){
       aplicarRango($('rangoHorario').value);
       ajustarSlotPx();
       renderAll();
+      renderEstudiosGantt();
     }
 
     // Paleta fallback para programas sin color asignado
@@ -1118,10 +1218,12 @@ function camTapeBindProgramaSelectReal(){
     const savedTheme = localStorage.getItem('gantt-camara-theme');
     if (savedTheme) setTheme(savedTheme);
 
+    const savedZoomMinutes = Number(localStorage.getItem(ZOOM_STORAGE_KEY) || '60');
     const state = {
       fecha: todayIso(),
       subarea: 'TODAS',
       quickSubarea: 'Camara',
+      zoomMinutes: savedZoomMinutes === 30 ? 30 : 60,
       data: { operadores: [], tareas: [], programas: [], estudios: [] },
       lastUpdate: null
     };
@@ -1175,37 +1277,67 @@ function camTapeBindProgramaSelectReal(){
 
     // ========== FIREBASE AUTH ==========
     let currentUser = null;
-    const ALLOWED_EMAILS = ['admin.jt@canal9.com', 'negro.camaras@canal9.com'];
-    
+    let _authStateChecked = false;
+
+    // Este módulo usa la sesión ya abierta desde el index.
+    // No inicia sesión anónima y no cierra la sesión existente.
     auth.onAuthStateChanged(user => {
-      if(user && ALLOWED_EMAILS.includes(user.email)){
+      if (_authStateChecked) return;
+      _authStateChecked = true;
+      if (user) {
         currentUser = user;
-        document.getElementById('loginOverlay').style.display = 'none';
-        document.body.classList.remove('logged-out');
+        try { localStorage.setItem('c9_user_email', user.email); } catch(e){}
         loadData();
-      } else if(user) {
-        auth.signOut();
-        const err = document.getElementById('loginErr');
-        if(err) err.textContent = 'Sin acceso a esta área.';
-      } else {
-        document.getElementById('loginOverlay').style.display = 'flex';
+      }
+      else {
+        console.log('[Auth] Sin sesión activa, redirigiendo al panel principal...');
+        setTimeout(() => { if (!currentUser) window.location.replace('/'); }, 1200);
       }
     });
-    
-    function doLogin(){
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value;
-      const err = document.getElementById('loginErr');
-      if(!email || !pass){ err.textContent = 'Completá email y contraseña.'; return; }
-      err.textContent = 'Ingresando...';
-      auth.signInWithEmailAndPassword(email, pass)
-        .catch(() => { err.textContent = 'Email o contraseña incorrectos.'; });
-    }
+
+    function doLogin(){ return; }
 
     // ========== CACHE ESTÁTICO ==========
+    const STATIC_CACHE_KEY = 'camara-static-cache-v1';
+    const STATIC_CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 horas
+
     const staticCache = { operadores: null, programas: null, ausencias: null };
 
+    function getStaticCacheFromStorage(){
+      try {
+        const raw = localStorage.getItem(STATIC_CACHE_KEY);
+        if(!raw) return null;
+        const cached = JSON.parse(raw);
+        if(!cached || typeof cached !== 'object') return null;
+        if(!cached.ts || Date.now() - cached.ts > STATIC_CACHE_TTL_MS) return null;
+        return cached.value;
+      } catch (err) {
+        console.warn('Static cache parse error', err);
+        return null;
+      }
+    }
+
+    function saveStaticCacheToStorage(value){
+      try {
+        localStorage.setItem(STATIC_CACHE_KEY, JSON.stringify({ ts: Date.now(), value }));
+      } catch (err) {
+        console.warn('Could not save static cache', err);
+      }
+    }
+
+    function clearStaticCacheStorage(){
+      localStorage.removeItem(STATIC_CACHE_KEY);
+    }
+
     async function loadStaticData(){
+      const cached = getStaticCacheFromStorage();
+      if(cached){
+        staticCache.operadores = cached.operadores;
+        staticCache.programas  = cached.programas;
+        staticCache.ausencias  = cached.ausencias;
+        return;
+      }
+
       const [opsSnap, progsSnap, ausSnap] = await Promise.all([
         db.collection('operadores').where('area', '==', AREA).get(),
         db.collection('programas').get(),
@@ -1214,6 +1346,7 @@ function camTapeBindProgramaSelectReal(){
       staticCache.operadores = opsSnap.docs.map(d => ({id: d.id, ...d.data()}));
       staticCache.programas  = progsSnap.docs.map(d => ({id: d.id, ...d.data()}));
       staticCache.ausencias  = ausSnap.docs.map(d => ({id: d.id, ...d.data()})).filter(a => a.activo !== false);
+      saveStaticCacheToStorage(staticCache);
     }
 
     // Auto-calcular egreso empresa +6hs
@@ -1240,73 +1373,92 @@ function camTapeBindProgramaSelectReal(){
       const ganttEl = $('ganttEstudios');
       if(!ganttEl) return;
 
-      // Agrupar por sala/control
-      const porSala = {};
-      estudios.forEach(e => {
-        const sala = e.control || e.sala || e.estudio || '???';
-        if(!porSala[sala]) porSala[sala] = [];
-        porSala[sala].push(e);
-      });
-
-      const salas = Object.keys(porSala).sort();
-      if(!salas.length){
-        ganttEl.innerHTML = '<div class="empty" style="padding:10px;font-size:12px">Sin datos de controles/estudios para este día</div>';
+      if(!estudios.length){
+        ganttEl.innerHTML = '<div class="empty" style="padding:10px;font-size:12px">Sin datos de estudios para este día</div>';
         return;
       }
 
-      const gridCols = `220px repeat(${COLS}, ${getSlotPx()}px)`;
-      const minWidth = 220 + COLS * getSlotPx();
+      const rowsOrderBase = [
+        'Est. 1','Est. 3','Est. 4','Est. 6','Est. 7',
+        'Live U 1-2','Live U 3-4','Live U 5-6','Live U 7','Móvil Starlink'
+      ];
+
+      const normalized = estudios.map(r => ({
+        ...r,
+        estudio_norm: normalizeEstudio(r.estudio || r.sala || ''),
+        control_norm: normalizeControl(r.control || ''),
+        modalidad_norm: String(r.modalidad || '').trim().toUpperCase()
+      }));
+
+      const dynamicRows = [...new Set(normalized.map(r => String(r.estudio_norm || '').trim()).filter(Boolean))]
+        .filter(name => !rowsOrderBase.includes(name))
+        .sort((a,b)=>estudioSortKey(a)-estudioSortKey(b) || a.localeCompare(b,'es',{sensitivity:'base'}));
+      const rowsOrder = [...rowsOrderBase, ...dynamicRows];
+      const rowsToRender = rowsOrder.filter(name => normalized.some(r => String(r.estudio_norm || '').trim() === name));
+
+      const gridTemplate = getGridTemplate();
+      const slotCount = getSlotCount();
+      const gridWidth = COLS * getSlotPx();
+      const minWidth = getGridNameColPx() + gridWidth;
       ganttEl.style.minWidth = minWidth + 'px';
 
-      let html = `<div style="padding:2px 10px;background:linear-gradient(90deg,#6366F1,#8B5CF6);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;border-bottom:1px solid #4F46E5">📋 CONTROLES · ESTUDIOS</div>`;
-      html += `<div class="g-head" style="grid-template-columns:${gridCols}"><div class="name-col">SALA / CONTROL</div>`;
-      for(let h = HOUR_START; h < HOUR_START + COLS; h++){
-        html += `<div>${String(h % 24).padStart(2,'0')}:00</div>`;
+      let html = '<div class="section-title">📋 ESTUDIOS</div>';
+      html += `<div class="g-head" style="grid-template-columns:${gridTemplate}"><div class="name-col">ESTUDIO · CTRL</div>`;
+      if(getZoomMinutes() === 30){
+        for(let h=HOUR_START; h<HOUR_END; h++){
+          html += `<div class="slot-head-hour">${formatHourLabel(h)}</div><div class="slot-head-half"></div>`;
+        }
+      } else {
+        for(let h=HOUR_START; h<HOUR_END; h++){
+          html += `<div class="slot-head-hour">${formatHourLabel(h)}</div>`;
+        }
       }
-      html += '</div>';
+      html += `</div>`;
 
-      salas.forEach(sala => {
-        const bloques = porSala[sala].sort((a,b) => (a.hora_ini||'').localeCompare(b.hora_ini||''));
-        const lanesPreview = [];
-        bloques.forEach(e => {
-          const iniMin = timeToMin(e.hora_ini);
-          let finMin = timeToMin(e.hora_fin);
-          if(iniMin == null || finMin == null) return;
-          if(finMin < iniMin) finMin += 1440;
-          let laneIndex = 0;
-          while (laneIndex < lanesPreview.length && iniMin < lanesPreview[laneIndex]) laneIndex++;
-          lanesPreview[laneIndex] = finMin;
+      rowsToRender.forEach(name => {
+        const rows = normalized.filter(r => String(r.estudio_norm || '').trim() === name)
+          .sort((a,b)=>(a.hora_ini||'').localeCompare(b.hora_ini||''));
+        if(!rows.length) return;
+
+        const controls = [...new Set(rows.map(r => String(r.control_norm||'').trim()).filter(Boolean).filter(v => v !== '-'))];
+        html += `<div class="g-row" style="grid-template-columns:${gridTemplate}">`;
+        html += `<div class="name-cell"><div class="name">${escapeHtml(name)}</div><div class="sub">${controls.length ? escapeHtml(controls.join(' · ')) : '-'}</div></div>`;
+        html += window.gridSlotsHtml();
+        html += `<div class="bars" style="grid-column:2 / span ${slotCount}">`;
+
+        const now = new Date();
+        const fechaHoy = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        if(state.fecha === fechaHoy){
+          const nowPx = minsToGrid((now.getHours()*60)+now.getMinutes());
+          if(nowPx >= 0 && nowPx <= gridWidth){
+            html += `<div style="position:absolute;left:${nowPx}px;top:0;width:2px;height:100%;background:#ef4444;box-shadow:0 0 6px #ef4444;z-index:4"></div>`;
+          }
+        }
+
+        rows.forEach(r => {
+          const ini = timeToMin(r.hora_ini);
+          let fin = timeToMin(r.hora_fin);
+          if(ini == null || fin == null) return;
+          if(fin < ini) fin += 1440;
+
+          const rawLeft = minsToGrid(ini);
+          const rawRight = minsToGrid(fin);
+          const left = Math.max(0, Math.min(rawLeft, gridWidth));
+          const right = Math.max(0, Math.min(rawRight, gridWidth));
+          if(right <= left) return;
+          const width = right - left;
+          const bgColor = getColorForProgram(r.programa || name);
+
+          html += `<div class="bar bar-md" title="${escapeAttr((r.programa||'-') + ' · ' + (r.hora_ini||'') + '-' + (r.hora_fin||'') + ' · ' + (r.control_norm||'-'))}" style="left:${left}px;width:${width}px;background:${bgColor}"><span>${escapeHtml(r.programa || '-')} · ${escapeHtml(r.control_norm || '-')}</span></div>`;
         });
-        const rowHeight = Math.max(32, 18 + Math.max(1, lanesPreview.length) * 24);
 
-        html += `<div class="g-row" style="grid-template-columns:${gridCols};min-height:${rowHeight}px">`;
-        html += `<div class="name-cell"><div class="name">${escapeHtml(sala)}</div><div class="sub">${bloques.length} bloque(s)</div></div>`;
-        for(let i=0;i<COLS;i++) html += '<div class="time-cell"></div>';
-        html += `<div class="bars" style="grid-column:2 / span ${COLS};min-height:${rowHeight}px">`;
-
-        const lanes = [];
-        bloques.forEach(e => {
-          const pos = taskPosition(e.hora_ini, e.hora_fin);
-          if(!pos) return;
-
-          const iniMin = timeToMin(e.hora_ini);
-          let finMin = timeToMin(e.hora_fin);
-          if(iniMin == null || finMin == null) return;
-          if(finMin < iniMin) finMin += 1440;
-
-          let laneIndex = 0;
-          while (laneIndex < lanes.length && iniMin < lanes[laneIndex]) laneIndex++;
-          lanes[laneIndex] = finMin;
-
-          const top = 9 + laneIndex * 24;
-          const bgColor = getColorForProgram(e.programa || sala);
-          html += `<div class="bar pending" title="${escapeAttr(e.programa||'')} · ${e.hora_ini}-${e.hora_fin}" style="left:${pos.left}px;width:${pos.width}px;top:${top}px;background:${bgColor};cursor:default">${escapeHtml(e.programa||sala)}</div>`;
-        });
-        html += '</div></div>';
+        html += `</div></div>`;
       });
 
       ganttEl.innerHTML = html;
+      window.syncTopBottomGantts();
     }
+
 
     // ========== FIREBASE DATA ==========
     async function loadData() {
@@ -1343,7 +1495,7 @@ function camTapeBindProgramaSelectReal(){
           tareas, estudios, ok: true
         });
         state.lastUpdate = new Date();
-        aplicarRango($('rangoHorario').value || 'auto');
+        aplicarRango($('rangoHorario').value || '0-25');
         ajustarSlotPx();
         fillPrograms();
         fillEstudiosSelect();
@@ -1381,10 +1533,16 @@ function camTapeBindProgramaSelectReal(){
         subarea: normalizeSubarea(op.subarea)
       })).filter(op => op.nombre);
 
-      clone.tareas = (clone.tareas || []).map(t => ({
-        ...t,
-        subarea: normalizeSubarea(t.subarea)
-      }));
+      clone.tareas = (clone.tareas || []).map(t => {
+        const nombreOriginal = t.nombre || t.operador || '';
+        const nombreNuevo = aplicarAliasNombre(nombreOriginal);
+        return {
+          ...t,
+          subarea: normalizeSubarea(t.subarea),
+          nombre: nombreNuevo,
+          operador: nombreNuevo
+        };
+      });
 
       clone.estudios = (clone.estudios || []).map(e => ({ ...e }));
       clone.ausencias = (clone.ausencias || []).map(a => ({ ...a }));
@@ -1419,13 +1577,42 @@ function camTapeBindProgramaSelectReal(){
       return a || b || '—';
     }
 
-    function operatorCompanyText(op, tasks) {
-      const base = joinHorarioEmpresa(op.horario_empresa_entrada, op.horario_empresa_salida);
-      if (base !== '—') return base;
-      if (op.horario_empresa) return op.horario_empresa;
+    function cleanStr(v) {
+      return String(v ?? '').trim().replace(/\s+/g, ' ').replace(/[´`‘’]/g, "'");
+    }
 
-      const propias = (tasks || []).filter(t => t.nombre === op.nombre && t.subarea === op.subarea);
-      const conEmpresa = propias.find(t => t.empresa_entrada || t.empresa_salida);
+    function taskMatchesOperator(t, op) {
+      const taskOpId = cleanStr(t && t.operador_id);
+      const opId = cleanStr(op && op.id);
+      if (taskOpId && opId) return taskOpId === opId;
+
+      const taskLegajo = cleanStr(t && t.legajo);
+      const opLegajo = cleanStr(op && op.legajo);
+      if (taskLegajo && opLegajo) return taskLegajo === opLegajo;
+
+      const taskNombre = cleanStr(t && (t.nombre || t.operador)).toUpperCase();
+      const opNombre = cleanStr(op && op.nombre).toUpperCase();
+      const taskSub = cleanStr(t && t.subarea).toUpperCase();
+      const opSub = cleanStr(op && op.subarea).toUpperCase();
+      return !!taskNombre && !!opNombre && taskNombre === opNombre && taskSub === opSub;
+    }
+
+    function getEmpresaHorarioDelDia(op, fecha) {
+      if (!op) return { entrada:'', salida:'' };
+      const fechaUso = fecha || state.fecha;
+      const tareasOpDia = (state.data.tareas || []).filter(t =>
+        String(t.fecha || '') === String(fechaUso || '') && taskMatchesOperator(t, op)
+      );
+      const conHorario = tareasOpDia.find(t => cleanStr(t.empresa_entrada) || cleanStr(t.empresa_salida));
+      return {
+        entrada: conHorario ? cleanStr(conHorario.empresa_entrada) : '',
+        salida: conHorario ? cleanStr(conHorario.empresa_salida) : ''
+      };
+    }
+
+    function operatorCompanyText(op, tasks) {
+      const propias = (tasks || []).filter(t => taskMatchesOperator(t, op));
+      const conEmpresa = propias.find(t => cleanStr(t.empresa_entrada) || cleanStr(t.empresa_salida));
       if (conEmpresa) return joinHorarioEmpresa(conEmpresa.empresa_entrada, conEmpresa.empresa_salida);
       return '—';
     }
@@ -1451,6 +1638,7 @@ function camTapeBindProgramaSelectReal(){
       $('updateText').textContent = state.lastUpdate ? ('actualizado ' + state.lastUpdate.toLocaleTimeString('es-AR', {hour12:false})) : 'sin actualizar';
       $('fecha').value = state.fecha;
       $('fFecha').value = state.fecha;
+      if($('zoomMinutes')) $('zoomMinutes').value = String(getZoomMinutes());
       updateFixedDateBadge(state.fecha);
       $('sumSubarea').textContent = state.subarea.toUpperCase();
       $('fSubarea').value = state.quickSubarea;
@@ -1477,14 +1665,17 @@ function camTapeBindProgramaSelectReal(){
         return;
       }
 
-      const gridCols = `220px repeat(${COLS}, ${getSlotPx()}px)`;
-      const minWidth = 220 + (COLS * getSlotPx());
+      const slotMinutes = getZoomMinutes();
+      const slotPx = getSlotPx() / getSlotsPerHour();
+      const totalSlots = getSlotCount();
+      const gridCols = getGridTemplate();
+      const minWidth = getGridNameColPx() + (totalSlots * slotPx);
       gantt.style.minWidth = minWidth + 'px';
-      
+
       let html = `<div class="g-head" style="grid-template-columns:${gridCols}"><div class="name-col">OPERADOR · EMPRESA</div>`;
-      for (let h = HOUR_START; h < HOUR_START + COLS; h++) {
-        const displayH = h % 24;
-        html += `<div>${String(displayH).padStart(2,'0')}:00</div>`;
+      for (let minutes = HOUR_START * 60; minutes < HOUR_END * 60; minutes += slotMinutes) {
+        const label = minutes % 60 === 0 ? `${String(Math.floor(minutes/60)%24).padStart(2,'0')}:00` : '';
+        html += `<div>${label}</div>`;
       }
       html += '</div>';
 
@@ -1496,14 +1687,21 @@ function camTapeBindProgramaSelectReal(){
       ];
 
       orderedGroups.forEach(group => {
-        const list = operators.filter(op => op.subarea === group);
+        const list = operators.filter(op => op.subarea === group).slice().sort((a, b) => {
+          const hha = getEmpresaHorarioDelDia(a, state.fecha);
+          const hhb = getEmpresaHorarioDelDia(b, state.fecha);
+          const ma = hha.entrada ? (timeToMin(hha.entrada) ?? 9999) : 9999;
+          const mb = hhb.entrada ? (timeToMin(hhb.entrada) ?? 9999) : 9999;
+          if (ma !== mb) return ma - mb;
+          return String(a.nombre||'').localeCompare(String(b.nombre||''), 'es');
+        });
         if (!list.length) return;
         html += `<div class="group-title">• ${group.toUpperCase()}</div>`;
+
         list.forEach(op => {
-          const operatorTasks = tasks.filter(t => t.nombre === op.nombre && t.subarea === op.subarea);
+          const operatorTasks = tasks.filter(t => taskMatchesOperator(t, op));
           const empresaTxt = operatorCompanyText(op, operatorTasks);
 
-          // Licencia activa para la fecha del Gantt
           const licenciaHoy = (op.licencias||[]).find(p => {
             if(!p.desde || !p.hasta) return false;
             return state.fecha >= p.desde && state.fecha <= p.hasta;
@@ -1516,46 +1714,49 @@ function camTapeBindProgramaSelectReal(){
             return String(a.programa || '').localeCompare(String(b.programa || ''), 'es');
           });
 
-          const lanesPreview = [];
+          const laneEndsPreview = [];
           sortedTasks.forEach(t => {
             const iniMin = timeToMin(t.ini);
             let finMin = timeToMin(t.fin);
             if (iniMin == null || finMin == null) return;
             if (finMin < iniMin) finMin += 1440;
             let laneIndex = 0;
-            while (laneIndex < lanesPreview.length && iniMin < lanesPreview[laneIndex]) laneIndex++;
-            lanesPreview[laneIndex] = finMin;
+            while (laneIndex < laneEndsPreview.length && iniMin < laneEndsPreview[laneIndex]) laneIndex++;
+            laneEndsPreview[laneIndex] = finMin;
           });
-          const rowHeight = Math.max(32, 18 + Math.max(1, lanesPreview.length) * 24);
+          const rowHeight = Math.max(32, 18 + Math.max(1, laneEndsPreview.length) * 24);
 
-          html += `<div class="g-row" style="grid-template-columns:${gridCols};min-height:${rowHeight}px">`;
+          html += `<div class="g-row operador-row" data-op-id="${escapeAttr(op.id)}" data-op-nombre="${escapeAttr(op.nombre)}" data-op-subarea="${escapeAttr(op.subarea||'')}" style="grid-template-columns:${gridCols};min-height:${rowHeight}px">`;
+
           if(licenciaHoy) {
             html += `<div class="name-cell" style="cursor:pointer" title="En licencia — clic para ver detalle" onclick="abrirModalTurnos('${escapeAttr(op.id)}')"><div class="name">${escapeHtml(op.nombre)}</div><div class="sub" style="color:#d29d15;font-weight:700">🏖️ ${escapeHtml(licenciaHoy.tipo||'Licencia').toUpperCase()}</div></div>`;
           } else {
             html += `<div class="name-cell" style="cursor:pointer" title="Clic para gestionar turnos" onclick="abrirModalTurnos('${escapeAttr(op.id)}')"><div class="name">${escapeHtml(op.nombre)}</div><div class="sub">Empresa ${escapeHtml(empresaTxt)}</div></div>`;
           }
-          for (let i=0;i<COLS;i++) html += '<div class="time-cell"></div>';
-          html += `<div class="bars" style="grid-column:2 / span ${COLS};min-height:${rowHeight}px">`;
 
-          // Barra tenue de horario empresa
-          const _tRef = operatorTasks.find(t => t.empresa_entrada || t.empresa_salida) || {};
-          const _empEnt = String(op.horario_empresa_entrada||'').trim() || String(_tRef.empresa_entrada||'').trim();
-          const _empSal = String(op.horario_empresa_salida||'').trim() || String(_tRef.empresa_salida||'').trim();
-          if(_empEnt && _empSal && !licenciaHoy) {
-            const _posEmp = taskPosition(_empEnt, _empSal);
-            if(_posEmp) html += `<div title="Empresa ${escapeAttr(_empEnt)}→${escapeAttr(_empSal)}" style="position:absolute;left:${_posEmp.left}px;width:${_posEmp.width}px;height:20px;top:10px;border-radius:5px;background:rgba(150,161,178,0.13);border:1px dashed rgba(150,161,178,0.3);pointer-events:none;z-index:0"></div>`;
+          for (let minutes = HOUR_START * 60; minutes < HOUR_END * 60; minutes += slotMinutes) {
+            html += '<div class="time-cell"></div>';
           }
 
-          // Barra semitransparente de licencia
+          html += `<div class="bars" style="grid-column:2 / span ${totalSlots};min-height:${rowHeight}px">`;
           if(licenciaHoy) {
-            const pos = taskPosition('00:00', '23:59');
-            if(pos) {
-              const color = typeof vacTipoColor === 'function' ? vacTipoColor(licenciaHoy.tipo) : '#d29d15';
-              html += `<div class="bar" title="🏖️ ${escapeAttr(licenciaHoy.tipo||'Licencia')}${licenciaHoy.notas?' · '+licenciaHoy.notas:''}" style="left:${pos.left}px;width:${pos.width}px;background:${color};opacity:0.35;pointer-events:none"></div>`;
+            const posLic = taskPosition('00:00', '23:59');
+            if(posLic) {
+              html += `<div class="bar cancel" style="left:${posLic.left}px;width:${posLic.width}px;top:9px;height:${Math.max(20, rowHeight - 18)}px;background:repeating-linear-gradient(45deg, rgba(210,157,21,.30), rgba(210,157,21,.30) 8px, rgba(210,157,21,.15) 8px, rgba(210,157,21,.15) 16px);border:1px solid rgba(210,157,21,.55);color:#8a6500;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;pointer-events:none"><span>🏖️ ${escapeHtml(licenciaHoy.tipo||'Licencia').toUpperCase()}</span></div>`;
             }
           }
 
-          const lanes = [];
+          const _tRef = operatorTasks.find(t => t.empresa_entrada || t.empresa_salida) || {};
+          const _empEnt = String(_tRef.empresa_entrada||'').trim();
+          const _empSal = String(_tRef.empresa_salida||'').trim();
+          if(_empEnt && _empSal){
+            const _posEmp = taskPosition(_empEnt, _empSal);
+            if(_posEmp && _posEmp.width > 2){
+              html += `<div class="empresa-sombra" title="📋 Clic para asignar programas en horario empresa ${escapeAttr(_empEnt)}→${escapeAttr(_empSal)}" style="position:absolute;left:${_posEmp.left}px;width:${_posEmp.width}px;height:26px;top:10px;cursor:pointer;z-index:1;pointer-events:auto" onclick="event.stopPropagation();abrirModalTurnosDesdeEmpresa('${escapeAttr(op.id)}')"></div>`;
+            }
+          }
+
+          const laneEnds = [];
           sortedTasks.forEach(t => {
             const pos = taskPosition(t.ini, t.fin);
             if (!pos) return;
@@ -1566,15 +1767,17 @@ function camTapeBindProgramaSelectReal(){
             if (finMin < iniMin) finMin += 1440;
 
             let laneIndex = 0;
-            while (laneIndex < lanes.length && iniMin < lanes[laneIndex]) laneIndex++;
-            lanes[laneIndex] = finMin;
+            while (laneIndex < laneEnds.length && iniMin < laneEnds[laneIndex]) laneIndex++;
+            laneEnds[laneIndex] = finMin;
 
-            const cls = t.estado === 'listo' ? 'done' : t.estado === 'en_curso' ? 'inprogress' : t.estado === 'cancelado' ? 'cancel' : 'pending';
-            const bgColor = getColorForProgram(t.programa);
+            const salaTxt = [t.estudio, t.control].filter(Boolean).join(' · ') || t.sala || '';
             const empresaReal = joinHorarioEmpresa(t.empresa_entrada, t.empresa_salida);
-            const title = `${t.programa} · ${t.ini}-${t.fin} · ${t.sala}${empresaReal !== '—' ? ' · Empresa ' + empresaReal : ''}${t.notas ? ' · ' + t.notas : ''}`;
+            const title = `${t.programa || ''} · ${t.ini || ''}-${t.fin || ''}${salaTxt ? ' · ' + salaTxt : ''}${empresaReal !== '—' ? ' · Empresa ' + empresaReal : ''}${t.notas ? ' · ' + t.notas : ''}`;
             const top = 9 + laneIndex * 24;
-            html += `<div class="bar ${cls}" title="${escapeAttr(title)}" style="left:${pos.left}px;width:${pos.width}px;top:${top}px;background:${bgColor}">${escapeHtml(t.programa)} · ${escapeHtml(t.sala)}</div>`;
+            const cls = t.estado === 'listo' ? 'done' : t.estado === 'en_curso' ? 'inprogress' : t.estado === 'cancelado' ? 'cancel' : 'pending';
+            const bgColor = getColorForProgram(t.programa || '');
+
+            html += `<div class="bar ${cls}" title="${escapeAttr(title)}" style="left:${pos.left}px;width:${pos.width}px;top:${top}px;background:${bgColor}" onclick="tLoadTaskFromBar('${escapeAttr(t.id||'')}')">${escapeHtml(t.programa || '')}${salaTxt ? ' · ' + escapeHtml(salaTxt) : ''}</div>`;
           });
 
           html += `</div></div>`;
@@ -1590,7 +1793,7 @@ function camTapeBindProgramaSelectReal(){
       if (s == null || e == null) return null;
       if (e < s) e += 1440;
       const startBase = HOUR_START * 60;
-      const endBase = (HOUR_START + COLS) * 60;
+      const endBase = HOUR_END * 60;
       const ss = Math.max(s, startBase);
       const ee = Math.min(e, endBase);
       if (ee <= ss) return null;
@@ -1722,7 +1925,8 @@ function camTapeBindProgramaSelectReal(){
     function normalizeEstudio(value) {
       const raw = String(value || '').trim();
       if (!raw) return '';
-      const m = raw.match(/(?:est\.?\s*)(\d+)/i);
+      // Acepta: "Est. 6", "Est 6", "estudio_6", "estudio 6", "ESTUDIO_6", etc.
+      const m = raw.match(/est(?:udio)?[\s._-]*(\d+)/i);
       if (m) return `Est. ${Number(m[1])}`;
       return raw;
     }
@@ -1730,8 +1934,11 @@ function camTapeBindProgramaSelectReal(){
     function normalizeControl(value) {
       const raw = String(value || '').trim().toUpperCase();
       if (!raw || raw === '-') return '';
-      if (raw === 'CONTROL 4') return 'C4';
-      if (raw === 'CONTROL 8') return 'C8';
+      if (raw === 'CONTROL 4' || raw === 'CONTROL_4' || raw === 'CONTROL-4') return 'C4';
+      if (raw === 'CONTROL 8' || raw === 'CONTROL_8' || raw === 'CONTROL-8') return 'C8';
+      // Genérico: "CONTROL_N" / "CONTROL N" / "CONTROL-N" / "CONTROLN" → "CN"
+      const m = raw.match(/^CONTROL[\s._-]*(\d+)$/);
+      if (m) return `C${Number(m[1])}`;
       return raw;
     }
 
@@ -1856,29 +2063,117 @@ function camTapeBindProgramaSelectReal(){
     }
 
 
+    function renderOperatorsChecklist(ops, selectedNames = []) {
+      const box = $('operadoresCheckList');
+      if (!box) return;
+      const selectedSet = new Set((selectedNames || []).map(v => String(v || '').trim().toLowerCase()));
+      box.innerHTML = ops.map((op, idx) => `
+        <label class="prog-item ${selectedSet.has(String(op.nombre||'').trim().toLowerCase()) ? 'checked' : ''}" id="opItem${idx}" style="grid-template-columns:22px 1fr 90px">
+          <input type="checkbox" id="opChk${idx}" data-nombre="${escapeAttr(op.nombre)}" data-legajo="${escapeAttr(op.legajo || '')}" ${selectedSet.has(String(op.nombre||'').trim().toLowerCase()) ? 'checked' : ''} onclick="event.stopPropagation(); toggleOperatorCheck(${idx})">
+          <div class="prog-name" title="${escapeAttr(op.nombre)}">${escapeHtml(op.nombre)}</div>
+          <div class="prog-est" title="Legajo" style="text-align:right">${escapeHtml(op.legajo || '-')}</div>
+        </label>
+      `).join('');
+      updateOperatorCount();
+      syncOperatorSelectFromChecklist();
+    }
+
+    function toggleOperatorCheck(idx) {
+      const chk = $('opChk' + idx);
+      const item = $('opItem' + idx);
+      if (!chk || !item) return;
+      if (document.activeElement !== chk) chk.checked = !chk.checked;
+      item.classList.toggle('checked', chk.checked);
+      updateOperatorCount();
+      syncOperatorSelectFromChecklist();
+    }
+
+    function updateOperatorCount() {
+      const checks = document.querySelectorAll('#operadoresCheckList input[type="checkbox"]:checked');
+      const count = checks.length;
+      if ($('opCount')) $('opCount').textContent = count + ' seleccionado' + (count !== 1 ? 's' : '');
+    }
+
+    function getSelectedOperators() {
+      const result = [];
+      document.querySelectorAll('#operadoresCheckList input[type="checkbox"]:checked').forEach(chk => {
+        result.push({
+          nombre: chk.dataset.nombre || '',
+          legajo: chk.dataset.legajo || ''
+        });
+      });
+      if (!result.length && $('fOperador') && $('fOperador').value) {
+        result.push({ nombre: $('fOperador').value, legajo: currentSelectedLegajo() || '' });
+      }
+      return result;
+    }
+
+    function syncOperatorSelectFromChecklist() {
+      const sel = $('fOperador');
+      if (!sel) return;
+      const first = document.querySelector('#operadoresCheckList input[type="checkbox"]:checked');
+      sel.value = first ? (first.dataset.nombre || '') : '';
+    }
+
+    function setSelectedOperatorsByNames(names) {
+      const wanted = new Set((Array.isArray(names) ? names : [names]).map(v => String(v || '').trim().toLowerCase()).filter(Boolean));
+      document.querySelectorAll('#operadoresCheckList input[type="checkbox"]').forEach(chk => {
+        const on = wanted.has(String(chk.dataset.nombre || '').trim().toLowerCase());
+        chk.checked = on;
+        const item = chk.closest('.prog-item');
+        if (item) item.classList.toggle('checked', on);
+      });
+      updateOperatorCount();
+      syncOperatorSelectFromChecklist();
+    }
+
+    function seleccionarTodosOperadoresFormulario() {
+      document.querySelectorAll('#operadoresCheckList input[type="checkbox"]').forEach(chk => {
+        chk.checked = true;
+        const item = chk.closest('.prog-item');
+        if (item) item.classList.add('checked');
+      });
+      updateOperatorCount();
+      syncOperatorSelectFromChecklist();
+    }
+
+    function limpiarSeleccionOperadoresFormulario() {
+      document.querySelectorAll('#operadoresCheckList input[type="checkbox"]').forEach(chk => {
+        chk.checked = false;
+        const item = chk.closest('.prog-item');
+        if (item) item.classList.remove('checked');
+      });
+      updateOperatorCount();
+      syncOperatorSelectFromChecklist();
+    }
+
     function fillOperatorsSelect() {
       const sub = $('fSubarea').value || state.quickSubarea || 'Camara';
       state.quickSubarea = sub;
-      const actual = $('fOperador').value || '';
+      const actualSelections = getSelectedOperators().map(op => op.nombre);
+      const actualSingle = $('fOperador').value || '';
       const ops = (state.data.operadores || [])
         .filter(op => op.area === AREA && op.subarea === sub)
-        .sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
+        .sort((a,b) => String(a.nombre||'').localeCompare(String(b.nombre||''), 'es', {sensitivity:'base'}));
       $('fOperador').innerHTML = ops.map(op => `<option value="${escapeAttr(op.nombre)}" data-legajo="${escapeAttr(op.legajo)}">${escapeHtml(op.nombre)} (${escapeHtml(op.legajo)})</option>`).join('');
-      if (actual && ops.some(op => op.nombre === actual)) {
-        $('fOperador').value = actual;
+      if (actualSingle && ops.some(op => op.nombre === actualSingle)) {
+        $('fOperador').value = actualSingle;
       }
+      const selectedNames = actualSelections.length ? actualSelections : (actualSingle ? [actualSingle] : []);
+      renderOperatorsChecklist(ops, selectedNames.filter(n => ops.some(op => op.nombre === n)));
     }
 
     function currentSelectedLegajo() {
+      const firstChecked = document.querySelector('#operadoresCheckList input[type="checkbox"]:checked');
+      if (firstChecked) return firstChecked.dataset.legajo || '';
       const sel = $('fOperador');
-      const opt = sel.options[sel.selectedIndex];
+      const opt = sel && sel.options ? sel.options[sel.selectedIndex] : null;
       return opt ? (opt.getAttribute('data-legajo') || '') : '';
     }
 
     async function saveTask() {
       const fecha = $('fFecha').value;
-      const legajo = currentSelectedLegajo();
-      const nombre = $('fOperador').value;
+      const operadoresSeleccionados = getSelectedOperators();
       const subarea = $('fSubarea').value;
       const salaManual = $('fEstudio').value; // Estudio manual (para 1 programa o override)
       const empresa_entrada = $('fIngreso').value;
@@ -1902,7 +2197,7 @@ function camTapeBindProgramaSelectReal(){
       const ausencia = $('fAusencia') ? $('fAusencia').value.trim() : '';
       const esAusente = ausencia !== '' || estado === 'ausente';
 
-      if (!fecha || !nombre || !subarea) {
+      if (!fecha || !operadoresSeleccionados.length || !subarea) {
         showMsg('Completá fecha, operador y subárea.', true);
         return;
       }
@@ -1911,23 +2206,25 @@ function camTapeBindProgramaSelectReal(){
       if (esAusente) {
         try {
           showMsg('Guardando ausencia...', false);
-          const docData = {
-            fecha, area: AREA, subarea,
-            operador: nombre, legajo: legajo || '',
-            programa: ausencia,
-            estudio: '-',
-            hora_ini: '00:00', hora_fin: '23:59',
-            empresa_entrada: empresa_entrada || '',
-            empresa_salida: empresa_salida || '',
-            estado: 'ausente',
-            ausencia,
-            notas: $('fNotas').value || '',
-            created_at: firebase.firestore.FieldValue.serverTimestamp(),
-            created_by: currentUser ? (currentUser.email || 'anonimo') : 'anonimo',
-            updated_at: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          await db.collection('turnos').add(docData);
-          showMsg('✅ Ausencia guardada', false);
+          for (const opSel of operadoresSeleccionados) {
+            const docData = {
+              fecha, area: AREA, subarea,
+              operador: opSel.nombre, legajo: opSel.legajo || '',
+              programa: ausencia,
+              estudio: '-',
+              hora_ini: '00:00', hora_fin: '23:59',
+              empresa_entrada: empresa_entrada || '',
+              empresa_salida: empresa_salida || '',
+              estado: 'ausente',
+              ausencia,
+              notas: $('fNotas').value || '',
+              created_at: firebase.firestore.FieldValue.serverTimestamp(),
+              created_by: currentUser ? (currentUser.email || 'anonimo') : 'anonimo',
+              updated_at: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await db.collection('turnos').add(docData);
+          }
+          showMsg(`✅ Ausencia guardada para ${operadoresSeleccionados.length} operador(es)`, false);
           clearForm();
           setTimeout(loadData, 800);
         } catch(err) {
@@ -1953,37 +2250,40 @@ function camTapeBindProgramaSelectReal(){
       const usarEstudioManual = selectedProgs.length === 1 && salaManual;
 
       try {
-        showMsg(`Guardando ${selectedProgs.length} turno(s)...`, false);
-        
-        for (const prog of selectedProgs) {
-          // Determinar estudio: manual si es 1 prog, o el del programa
-          const estudioFinal = usarEstudioManual ? salaManual : (prog.estudio || salaManual || '');
-          
-          if (!estudioFinal) {
-            showMsg(`Falta estudio para: ${prog.programa}`, true);
-            return;
+        const totalGuardados = operadoresSeleccionados.length * selectedProgs.length;
+        showMsg(`Guardando ${totalGuardados} turno(s)...`, false);
+
+        for (const opSel of operadoresSeleccionados) {
+          for (const prog of selectedProgs) {
+            // Determinar estudio: manual si es 1 prog, o el del programa
+            const estudioFinal = usarEstudioManual ? salaManual : (prog.estudio || salaManual || '');
+
+            if (!estudioFinal) {
+              showMsg(`Falta estudio para: ${prog.programa}`, true);
+              return;
+            }
+
+            await db.collection('turnos').add({
+              fecha,
+              area: AREA,
+              subarea,
+              operador: opSel.nombre,
+              legajo: opSel.legajo || '',
+              programa: prog.programa,
+              estudio: estudioFinal,
+              hora_ini: prog.ini,
+              hora_fin: prog.fin,
+              empresa_entrada: empresa_entrada || '',
+              empresa_salida: empresa_salida || '',
+              estado: estado || 'pendiente',
+              notas: notas || '',
+              created_at: firebase.firestore.FieldValue.serverTimestamp(),
+              created_by: currentUser?.email || 'unknown'
+            });
           }
-          
-          await db.collection('turnos').add({
-            fecha,
-            area: AREA,
-            subarea,
-            operador: nombre,
-            legajo: legajo || '',
-            programa: prog.programa,
-            estudio: estudioFinal,
-            hora_ini: prog.ini,
-            hora_fin: prog.fin,
-            empresa_entrada: empresa_entrada || '',
-            empresa_salida: empresa_salida || '',
-            estado: estado || 'pendiente',
-            notas: notas || '',
-            created_at: firebase.firestore.FieldValue.serverTimestamp(),
-            created_by: currentUser?.email || 'unknown'
-          });
         }
-        
-        showMsg(`${selectedProgs.length} turno(s) guardado(s). Recargando...`, false);
+
+        showMsg(`${totalGuardados} turno(s) guardado(s). Recargando...`, false);
         state.fecha = fecha;
         $('fecha').value = fecha;
         setTimeout(loadData, 800);
@@ -2024,6 +2324,7 @@ function camTapeBindProgramaSelectReal(){
       $('fEgreso').value = '';
       $('fEstado').value = 'pendiente';
       $('fNotas').value = '';
+      limpiarSeleccionOperadoresFormulario();
       // Limpiar checkboxes
       document.querySelectorAll('#programasCheckList input[type="checkbox"]').forEach(chk => {
         chk.checked = false;
@@ -2128,6 +2429,12 @@ function camTapeBindProgramaSelectReal(){
       node.querySelectorAll('.bars').forEach(el => {
         const h = parseFloat(el.style.minHeight || '32');
         el.style.minHeight = (Math.max(42, h)) + 'px';
+      });
+      node.querySelectorAll('.empresa-sombra').forEach(el => {
+        el.style.background = 'rgba(150,161,178,0.14)';
+        el.style.border = '3px dashed rgba(120,130,150,0.72)';
+        el.style.borderRadius = '5px';
+        el.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,0.3)';
       });
       node.querySelectorAll('.bar').forEach(el => {
         el.style.height = '24px';
@@ -2385,7 +2692,7 @@ function camTapeBindProgramaSelectReal(){
     $('btnNext').addEventListener('click', () => syncAllDates(plusDays(state.fecha, 1)));
     $('btnToday').addEventListener('click', () => syncAllDates(todayIso()));
     $('btnActualizar').addEventListener('click', () => syncAllDates($('fecha').value || state.fecha));
-    $('btnRecargarBase').addEventListener('click', async () => { staticCache.operadores=null; staticCache.programas=null; staticCache.ausencias=null; await loadData(); });
+    $('btnRecargarBase').addEventListener('click', async () => { staticCache.operadores=null; staticCache.programas=null; staticCache.ausencias=null; clearStaticCacheStorage(); await loadData(); });
     $('btnEnviarPdf').addEventListener('click', sendPdfToMail);
     // Auto-egreso al completar ingreso
     $('fIngreso').addEventListener('blur', autoCalcEgreso);
@@ -2425,13 +2732,32 @@ function camTapeBindProgramaSelectReal(){
     $('btnEliminar').addEventListener('click', deleteTask);
     $('btnLimpiarForm').addEventListener('click', clearForm);
     $('rangoHorario').addEventListener('change', onRangoChange);
+    if($('zoomMinutes')){
+      $('zoomMinutes').addEventListener('change', () => {
+        state.zoomMinutes = Number($('zoomMinutes').value) === 30 ? 30 : 60;
+        localStorage.setItem(ZOOM_STORAGE_KEY, String(state.zoomMinutes));
+        ajustarSlotPx();
+        renderAll();
+        renderEstudiosGantt();
+      });
+    }
 
     // ========== NAVEGACIÓN DE FECHA EN CARGAR ==========
+    const DIAS_SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    function actualizarFechaCopiarLabel(fechaIso){
+      const el = document.getElementById('fechaCopiarLabel');
+      if(!el) return;
+      if(!fechaIso){ el.textContent = ''; return; }
+      const d = new Date(fechaIso + 'T12:00:00');
+      el.textContent = '· ' + DIAS_SEMANA[d.getDay()];
+    }
     function syncAllDates(newFecha){
       state.fecha = newFecha;
       $('fecha').value = newFecha;
       $('fFecha').value = newFecha;
       $('fechaCargar').value = newFecha;
+      if($('fechaCopiar')) $('fechaCopiar').value = newFecha;
+      actualizarFechaCopiarLabel(newFecha);
       updateFixedDateBadge(newFecha);
       loadData();
     }
@@ -2440,6 +2766,12 @@ function camTapeBindProgramaSelectReal(){
     $('btnTodayCargar').addEventListener('click', () => syncAllDates(todayIso()));
     $('btnNextCargar').addEventListener('click', () => syncAllDates(plusDays(state.fecha, 1)));
     $('fechaCargar').addEventListener('change', () => syncAllDates($('fechaCargar').value));
+
+    // Botones duplicados al lado de Copiar/Pegar para no scrollear arriba
+    if($('btnPrevCopiar'))   $('btnPrevCopiar').addEventListener('click', () => syncAllDates(plusDays(state.fecha, -1)));
+    if($('btnTodayCopiar'))  $('btnTodayCopiar').addEventListener('click', () => syncAllDates(todayIso()));
+    if($('btnNextCopiar'))   $('btnNextCopiar').addEventListener('click', () => syncAllDates(plusDays(state.fecha, 1)));
+    if($('fechaCopiar'))     $('fechaCopiar').addEventListener('change', () => syncAllDates($('fechaCopiar').value));
 
     // ========== TABLA DE TURNOS DEL DÍA ==========
     function statusBadgeHtml(estado){
@@ -2451,19 +2783,31 @@ function camTapeBindProgramaSelectReal(){
     function renderTurnosDelDia(){
       const tbody = $('tbodyTurnos');
       if(!tbody) return;
+      
+      // Obtener el filtro seleccionado
+      const filtroSel = $('filtroSubareaTurnos');
+      const filtro = filtroSel ? filtroSel.value : 'TODAS';
+      
+      // Obtener los turnos del día
       const tareas = (state.data.tareas||[]).filter(t => t.area===AREA && t.fecha===state.fecha);
-      $('countTurnos').textContent = tareas.length;
+      
+      // Aplicar el filtro de subarea
+      const tareasFiltradas = filtro === 'TODAS'
+        ? tareas
+        : tareas.filter(t => (t.subarea || '') === filtro);
+      
+      $('countTurnos').textContent = tareasFiltradas.length;
       if($('chkAllTurnos')) $('chkAllTurnos').checked = false;
       
-      if(tareas.length === 0){
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No hay turnos cargados para este día</td></tr>';
+      if(tareasFiltradas.length === 0){
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No hay turnos cargados para este filtro</td></tr>';
         return;
       }
       
-      tareas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+      tareasFiltradas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
       
       let html = '';
-      tareas.forEach((t, idx) => {
+      tareasFiltradas.forEach((t, idx) => {
         html += `<tr>
           <td><strong>${escapeHtml(t.nombre)||'-'}</strong></td>
           <td>${escapeHtml(t.subarea)||'-'}</td>
@@ -2499,7 +2843,7 @@ function camTapeBindProgramaSelectReal(){
       state.quickSubarea = t.subarea || 'Camara';
       fillOperatorsSelect();
       setTimeout(() => {
-        $('fOperador').value = t.nombre || '';
+        setSelectedOperatorsByNames([t.nombre || '']);
         $('fPrograma').value = t.programa || '';
         $('fEstudio').value = t.sala || '';
         $('fIni').value = t.ini || '';
@@ -2529,12 +2873,89 @@ function camTapeBindProgramaSelectReal(){
       }
     }
 
+    // ===== FUNCIÓN PARA ELIMINAR TURNOS SELECCIONADOS =====
+    async function eliminarTurnosSeleccionados(){
+      // Obtener el filtro seleccionado
+      const filtroSel = $('filtroSubareaTurnos');
+      const filtro = filtroSel ? filtroSel.value : 'TODAS';
+      
+      // Obtener los turnos del día
+      const tareasDia = (state.data.tareas || []).filter(t => 
+        t.area === AREA && t.fecha === state.fecha
+      );
+      
+      // Aplicar el filtro de subarea
+      const tareasFiltradas = filtro === 'TODAS'
+        ? tareasDia
+        : tareasDia.filter(t => (t.subarea || '') === filtro);
+      
+      // Ordenar igual que renderTurnosDelDia
+      tareasFiltradas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+      
+      // Obtener los checkboxes seleccionados
+      const checksSeleccionados = Array.from(document.querySelectorAll('.chk-turno:checked'));
+      
+      if(!checksSeleccionados.length){
+        showMsg('Seleccioná al menos un turno para eliminar', true);
+        return;
+      }
+      
+      // Obtener los turnos a eliminar usando el índice del array FILTRADO
+      const turnosAEliminar = checksSeleccionados
+        .map(chk => {
+          const idx = parseInt(chk.dataset.idx, 10);
+          return tareasFiltradas[idx];
+        })
+        .filter(t => t && t.id);
+      
+      if(!turnosAEliminar.length){
+        showMsg('No se encontraron turnos válidos para eliminar', true);
+        return;
+      }
+      
+      // Pedir confirmación
+      const confirmar = confirm(
+        `¿Eliminar ${turnosAEliminar.length} turno(s) seleccionado(s)?\n\nOperador(es): ${turnosAEliminar.map(t => t.nombre).join(', ')}\n\nEsta acción no se puede deshacer.`
+      );
+      
+      if(!confirmar) return;
+      
+      try {
+        showMsg(`Eliminando ${turnosAEliminar.length} turno(s)...`);
+        
+        const batch = db.batch();
+        turnosAEliminar.forEach(t => {
+          batch.delete(db.collection('turnos').doc(t.id));
+        });
+        
+        await batch.commit();
+        
+        // Limpiar selección
+        document.querySelectorAll('.chk-turno').forEach(chk => chk.checked = false);
+        
+        showMsg(`✅ Eliminados ${turnosAEliminar.length} turno(s)`);
+        setTimeout(loadData, 500);
+      } catch(err){
+        console.error('Error eliminando turnos:', err);
+        showMsg('❌ Error al eliminar: ' + (err.message || err), true);
+      }
+    }
+
     // ========== COPIAR / PEGAR DÍA ==========
     let clipboardDia = null;
 
     function copiarDia(){
+      // Usar el mismo array filtrado que renderTurnosDelDia
       const tareasDia = (state.data.tareas||[]).filter(t => t.area===AREA && t.fecha === state.fecha);
-      tareasDia.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
+      
+      // Aplicar el filtro de subarea
+      const filtroSel = $('filtroSubareaTurnos');
+      const filtro = filtroSel ? filtroSel.value : 'TODAS';
+      const tareasFiltradas = filtro === 'TODAS'
+        ? tareasDia
+        : tareasDia.filter(t => (t.subarea || '') === filtro);
+      
+      tareasFiltradas.sort((a,b) => (a.subarea||'').localeCompare(b.subarea||'') || (a.nombre||'').localeCompare(b.nombre||''));
       
       const checksSeleccionados = document.querySelectorAll('.chk-turno:checked');
       let tareasACopiar = [];
@@ -2542,10 +2963,10 @@ function camTapeBindProgramaSelectReal(){
       if(checksSeleccionados.length > 0){
         checksSeleccionados.forEach(chk => {
           const idx = parseInt(chk.dataset.idx);
-          if(tareasDia[idx]) tareasACopiar.push(tareasDia[idx]);
+          if(tareasFiltradas[idx]) tareasACopiar.push(tareasFiltradas[idx]);
         });
       } else {
-        tareasACopiar = tareasDia;
+        tareasACopiar = tareasFiltradas;
       }
       
       if(tareasACopiar.length === 0){
@@ -2583,15 +3004,48 @@ function camTapeBindProgramaSelectReal(){
         return;
       }
       
-      const confirmar = confirm(`¿Pegar ${clipboardDia.tareas.length} turno(s) del ${clipboardDia.fechaOrigen} en ${state.fecha}?\n\nEsto agregará los turnos al día actual.`);
-      if(!confirmar) return;
+      const btn = $('btnPegarDia');
+      if(btn.disabled) return; // evita doble-click
+      btn.disabled = true;
+      const labelOriginal = btn.textContent;
+      btn.textContent = '⏳ PEGANDO...';
       
-      showMsg(`Pegando ${clipboardDia.tareas.length} turnos...`, false);
-      
-      let ok = 0;
-      for(const t of clipboardDia.tareas){
-        try {
-          await db.collection('turnos').add({
+      try {
+        const confirmar = confirm(`¿Pegar ${clipboardDia.tareas.length} turno(s) del ${clipboardDia.fechaOrigen} en ${state.fecha}?\n\nEsto agregará los turnos al día actual.`);
+        if(!confirmar) return;
+        
+        // Detectar turnos ya existentes en la fecha destino para evitar duplicados
+        // Clave = operador + subarea + hora_ini
+        const existentesEnDestino = new Set(
+          (state.data.tareas || [])
+            .filter(t => t.area === AREA && t.fecha === state.fecha)
+            .map(t => `${(t.nombre||'').trim().toLowerCase()}||${(t.subarea||'').trim().toLowerCase()}||${t.ini||''}`)
+        );
+        
+        const aPegar = [];
+        const salteados = [];
+        clipboardDia.tareas.forEach(t => {
+          const clave = `${(t.nombre||'').trim().toLowerCase()}||${(t.subarea||'').trim().toLowerCase()}||${t.ini||''}`;
+          if(existentesEnDestino.has(clave)){
+            salteados.push(t.nombre);
+          } else {
+            aPegar.push(t);
+            existentesEnDestino.add(clave); // evita duplicados dentro del mismo pegado
+          }
+        });
+        
+        if(!aPegar.length){
+          alert(`Ya existían todos los turnos en ${state.fecha}. No se pegó ninguno.`);
+          return;
+        }
+        
+        showMsg(`Pegando ${aPegar.length} turnos...`, false);
+        
+        // Usar batch para hacer el insert atómico y rápido
+        const batch = db.batch();
+        aPegar.forEach(t => {
+          const ref = db.collection('turnos').doc();
+          batch.set(ref, {
             fecha: state.fecha,
             area: AREA,
             operador: t.nombre,
@@ -2607,18 +3061,74 @@ function camTapeBindProgramaSelectReal(){
             created_at: firebase.firestore.FieldValue.serverTimestamp(),
             created_by: currentUser?.email || 'unknown'
           });
-          ok++;
-        } catch(err) {
-          console.error('Error pegando turno:', err);
-        }
+        });
+        await batch.commit();
+        
+        // Limpia el clipboard para evitar pegados repetidos accidentales
+        clipboardDia = null;
+        
+        const aviso = salteados.length
+          ? `✅ Pegados ${aPegar.length} turno(s). Se saltearon ${salteados.length} duplicado(s).`
+          : `✅ Pegados ${aPegar.length} turno(s)`;
+        showMsg(aviso, false);
+        setTimeout(loadData, 800);
+      } catch(err) {
+        console.error('Error pegando turnos:', err);
+        showMsg('❌ Error al pegar: ' + (err.message || err), true);
+      } finally {
+        btn.textContent = labelOriginal;
+        btn.disabled = !clipboardDia;
       }
+    }
+    
+    async function quitarDuplicadosTurnos(){
+      const turnos = (state.data.tareas || []).filter(t => t.area === AREA);
+      const grupos = new Map();
+      turnos.forEach(t => {
+        const clave = `${(t.nombre||'').trim().toLowerCase()}||${t.fecha||''}||${(t.subarea||'').trim().toLowerCase()}||${t.ini||''}`;
+        if(!grupos.has(clave)) grupos.set(clave, []);
+        grupos.get(clave).push(t);
+      });
+      const aBorrar = [];
+      grupos.forEach(arr => {
+        if(arr.length > 1){
+          for(let i = 1; i < arr.length; i++) aBorrar.push(arr[i]);
+        }
+      });
+      if(!aBorrar.length){
+        alert('No se encontraron duplicados.');
+        return;
+      }
+      const ejemplos = aBorrar.slice(0, 3).map(t => `• ${t.nombre} — ${t.fecha} ${t.ini}`).join('\n');
+      const confirmar = confirm(`Se detectaron ${aBorrar.length} turno(s) duplicado(s).\n\nEjemplos:\n${ejemplos}\n\n¿Borrar duplicados? Se conserva un turno por cada operador + fecha + subárea + hora de entrada.`);
+      if(!confirmar) return;
       
-      showMsg(`✅ Pegados ${ok} turno(s)`, false);
-      setTimeout(loadData, 800);
+      try {
+        const ids = aBorrar.map(t => t.id).filter(Boolean);
+        const tandas = [];
+        for(let i = 0; i < ids.length; i += 400){
+          tandas.push(ids.slice(i, i + 400));
+        }
+        for(const tanda of tandas){
+          const batch = db.batch();
+          tanda.forEach(id => batch.delete(db.collection('turnos').doc(id)));
+          await batch.commit();
+        }
+        showMsg(`✅ Se eliminaron ${ids.length} duplicado(s)`, false);
+        setTimeout(loadData, 500);
+      } catch(err) {
+        console.error('Error eliminando duplicados:', err);
+        showMsg('❌ Error al eliminar duplicados: ' + (err.message || err), true);
+      }
     }
 
     $('btnCopiarDia').addEventListener('click', copiarDia);
+    $('btnEliminarTurnosSel').addEventListener('click', eliminarTurnosSeleccionados);
     $('btnPegarDia').addEventListener('click', pegarDia);
+    $('btnQuitarDuplicadosTurnos').addEventListener('click', quitarDuplicadosTurnos);
+    
+    // Event listener para el filtro de subarea
+    if($('filtroSubareaTurnos')) $('filtroSubareaTurnos').addEventListener('change', renderTurnosDelDia);
 
     // Extender renderAll para incluir tabla de turnos
     const _origRenderAll = renderAll;
@@ -2626,11 +3136,15 @@ function camTapeBindProgramaSelectReal(){
       _origRenderAll();
       renderTurnosDelDia();
       if($('fechaCargar')) $('fechaCargar').value = state.fecha;
+      if($('fechaCopiar')) $('fechaCopiar').value = state.fecha;
+      actualizarFechaCopiarLabel(state.fecha);
     };
 
     $('fecha').value = state.fecha;
     $('fFecha').value = state.fecha;
     $('fechaCargar').value = state.fecha;
+    if($('fechaCopiar')) $('fechaCopiar').value = state.fecha;
+    actualizarFechaCopiarLabel(state.fecha);
     updateFixedDateBadge(state.fecha);
     loadData();
 
@@ -2671,9 +3185,9 @@ function camTapeBindProgramaSelectReal(){
     async function vacInit(){
       if(!vacState.inited){
         vacState.inited = true;
-        $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
-        $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); });
-        $('vacBtnRecargar').addEventListener('click', async ()=>{ staticCache.operadores=null; staticCache.ausencias=null; await loadStaticData(); vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); vacScrollAFecha(); });
+        $('vacBtnPrev').addEventListener('click', ()=>{ vacState.año--; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); vacScrollAFecha(); });
+        $('vacBtnNext').addEventListener('click', ()=>{ vacState.año++; $('vacAñoLabel').textContent=vacState.año; vacRenderGantt(); vacScrollAFecha(); });
+        $('vacBtnRecargar').addEventListener('click', async ()=>{ staticCache.operadores=null; staticCache.ausencias=null; clearStaticCacheStorage(); await loadStaticData(); vacFillTipoSelect(); vacFillLeyenda(); vacRenderGantt(); vacScrollAFecha(); });
       }
       if(!staticCache.operadores) await loadStaticData();
       const fechaActual = state.fecha || new Date().toISOString().slice(0,10);
@@ -2687,12 +3201,15 @@ function camTapeBindProgramaSelectReal(){
 
     function vacScrollAFecha(){
       const fechaActual = state.fecha || new Date().toISOString().slice(0,10);
-      const año = parseInt(fechaActual.slice(0,4));
-      const mes  = parseInt(fechaActual.slice(5,7)) - 1;
-      const dia  = parseInt(fechaActual.slice(8,10));
-      const diasHastaHoy = Math.floor((new Date(año,mes,dia) - new Date(año,0,1)) / 86400000);
+      const añoHoy = parseInt(fechaActual.slice(0,4));
+      let dias = 0;
+      if(vacState.año === añoHoy){
+        const mes = parseInt(fechaActual.slice(5,7)) - 1;
+        const dia = parseInt(fechaActual.slice(8,10));
+        dias = Math.floor((new Date(añoHoy,mes,dia) - new Date(añoHoy,0,1)) / 86400000);
+      }
       const wrap = document.querySelector('.vac-gantt-wrap');
-      if(wrap) wrap.scrollLeft = Math.max(0, diasHastaHoy * 21 - 100);
+      if(wrap) wrap.scrollLeft = Math.max(0, dias * 21 - 100);
     }
 
     function vacRenderGantt(){
@@ -2907,11 +3424,16 @@ function camTapeBindProgramaSelectReal(){
       tEditingTask = null;
       $('tModalTitle').innerHTML = '📋 Turnos — <strong>' + escapeHtml(op.nombre||'-') + '</strong>';
       $('tFecha').value = state.fecha;
-      $('tIngreso').value = op.horario_empresa_entrada || '';
-      $('tEgreso').value = op.horario_empresa_salida || '';
+      const hh = getEmpresaHorarioDelDia(op, state.fecha);
+      $('tIngreso').value = hh.entrada || '';
+      $('tEgreso').value = hh.salida || '';
+      if($('tProgramSection')) $('tProgramSection').style.display = (hh.entrada || hh.salida) ? 'block' : 'none';
+      if($('tSoloEmpresaHelp')) $('tSoloEmpresaHelp').style.display = (hh.entrada || hh.salida) ? 'none' : 'block';
       $('tEditBanner').style.display = 'none';
       $('tDetalleWrap').style.display = 'none';
       $('tBtnEliminar').style.display = 'none';
+      if($('tProgramSection')) $('tProgramSection').style.display = 'none';
+      if($('tSoloEmpresaHelp')) $('tSoloEmpresaHelp').style.display = 'block';
       tHideMsg();
       const aus = staticCache.ausencias || [];
       $('tAusencia').innerHTML = '<option value="">-- Sin ausencia --</option>' +
@@ -2938,6 +3460,34 @@ function camTapeBindProgramaSelectReal(){
     function closeTurnosModal() {
       $('modalTurnos').classList.remove('show');
       tEditingTask = null;
+      window._tEmpresaMode = false;
+    }
+
+    async function abrirModalTurnosDesdeEmpresa(opId) {
+      window._tEmpresaMode = true;
+      await abrirModalTurnos(opId);
+      if($('tProgramSection')) $('tProgramSection').style.display = 'block';
+      if($('tSoloEmpresaHelp')) $('tSoloEmpresaHelp').style.display = 'none';
+    }
+
+    function _minToTimeStr(totalMins) {
+      const m = ((totalMins % 1440) + 1440) % 1440;
+      return String(Math.floor(m / 60)).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0');
+    }
+
+    function _clampToEmpresa(ini, fin, empEnt, empSal) {
+      const iniMin = timeToMin(ini);
+      let finMin = timeToMin(fin);
+      const entMin = timeToMin(empEnt);
+      let salMin = timeToMin(empSal);
+      if (iniMin == null || finMin == null || entMin == null || salMin == null) return null;
+      if (salMin <= entMin) salMin += 1440;
+      if (finMin < iniMin) finMin += 1440;
+      if (finMin <= entMin || iniMin >= salMin) return null;
+      return {
+        ini: _minToTimeStr(Math.max(iniMin, entMin)),
+        fin: _minToTimeStr(Math.min(finMin, salMin))
+      };
     }
 
     async function tCargarHistorialProgramas() {
@@ -2966,7 +3516,7 @@ function camTapeBindProgramaSelectReal(){
         .sort((a,b) => String(a.nombre||'').localeCompare(String(b.nombre||''), 'es', {sensitivity:'base'}));
       const fecha = $('tFecha').value || state.fecha;
       const turnosDelDia = (state.data.tareas || []).filter(t =>
-        t.nombre === op.nombre && t.fecha === fecha && t.estado !== 'ausente'
+        taskMatchesOperator(t, op) && t.fecha === fecha && t.estado !== 'ausente'
       );
       const todosLosTurnosDia = (state.data.tareas || []).filter(t =>
         t.fecha === fecha && t.estado !== 'ausente'
@@ -3072,6 +3622,21 @@ function camTapeBindProgramaSelectReal(){
           infoHorario = { ini: t.ini || t.hora_ini || '', fin: t.fin || t.hora_fin || '', estudio: normalizeEstudio(t.estudio || ''), control: normalizeControl(t.control || '') };
         } else if(historial) {
           infoHorario = { ini: historial.ini || '', fin: historial.fin || '', estudio: normalizeEstudio(historial.estudio || ''), control: normalizeControl(historial.control || '') };
+        }
+
+        // ── EMPRESA MODE: solo estudios del día, filtrar y clampear ──
+        if (window._tEmpresaMode && !yaAsignado) {
+          const empEnt = $('tIngreso').value;
+          const empSal = $('tEgreso').value;
+          if (empEnt && empSal) {
+            if (!estudiosDelProg.length) return; // no está en estudios del día → ocultar
+            const e0 = estudiosDelProg[0];
+            const estInfo = { ini: e0.hora_ini || '', fin: e0.hora_fin || '', estudio: normalizeEstudio(e0.estudio || ''), control: normalizeControl(e0.control || '') };
+            if (!estInfo.ini || !estInfo.fin) return;
+            const clamped = _clampToEmpresa(estInfo.ini, estInfo.fin, empEnt, empSal);
+            if (!clamped) return; // no overlap → skip
+            infoHorario = { ...estInfo, ini: clamped.ini, fin: clamped.fin };
+          }
         }
 
         let resumenOpt = '';
@@ -3200,10 +3765,19 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
       if(yaAsignado) {
         tEditingTask = yaAsignado;
         $('tEditTaskId').value = yaAsignado.id || '';
-        $('tEstudio').value = normalizeEstudio(yaAsignado.estudio || '');
-        $('tControl').value = normalizeControl(yaAsignado.control || '');
-        $('tIni').value = yaAsignado.ini || '';
-        $('tFin').value = yaAsignado.fin || '';
+        // Fallback: si el turno guardado tiene estudio/control/ini/fin vacíos,
+        // usamos infoHorario (base/historial del programa) o estudiosDelProg
+        // para no dejar el form en blanco al editar.
+        const fb = infoHorario || (estudiosDelProg.length ? {
+          ini: estudiosDelProg[0].hora_ini || '',
+          fin: estudiosDelProg[0].hora_fin || '',
+          estudio: estudiosDelProg[0].estudio || '',
+          control: estudiosDelProg[0].control || ''
+        } : {ini:'',fin:'',estudio:'',control:''});
+        $('tEstudio').value = normalizeEstudio(yaAsignado.estudio || fb.estudio || '');
+        $('tControl').value = normalizeControl(yaAsignado.control || fb.control || '');
+        $('tIni').value = yaAsignado.ini || fb.ini || '';
+        $('tFin').value = yaAsignado.fin || fb.fin || '';
         $('tEstado').value = yaAsignado.estado || 'pendiente';
         $('tNotas').value = yaAsignado.notas || '';
         $('tEditBanner').style.display = 'flex';
@@ -3242,6 +3816,8 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
       $('tEditBanner').style.display = 'none';
       $('tDetalleWrap').style.display = 'none';
       $('tBtnEliminar').style.display = 'none';
+      if($('tProgramSection')) $('tProgramSection').style.display = 'none';
+      if($('tSoloEmpresaHelp')) $('tSoloEmpresaHelp').style.display = 'block';
       if($('tProgramaSelect')) $('tProgramaSelect').value = '';
       const c = $('tProgramasChecklist');
       if(c) c.querySelectorAll('input[type=checkbox]').forEach(function(cb) {
@@ -3269,7 +3845,7 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
       // Programas que YA tenían turno al abrir el modal (desde state)
       const turnosExistentes = new Set(
         (state.data.tareas||[])
-          .filter(t => t.nombre === op.nombre && t.fecha === fecha && t.estado !== 'ausente')
+          .filter(t => taskMatchesOperator(t, op) && t.fecha === fecha && t.estado !== 'ausente')
           .map(t => String(t.programa||'').trim().toLowerCase())
       );
 
@@ -3293,23 +3869,23 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
       try {
         tShowMsg('Guardando...', false);
 
-        // Modo edición: solo 1 existente tildado y ningún nuevo
-        if(existentesTildados.length === 1 && nuevos.length === 0) {
+        // Modo edición: estamos editando un turno específico (tEditingTask seteado).
+        // Se prioriza esto por encima del recuento de checkboxes, porque al abrir el
+        // modal todos los programas con turno asignado quedan tildados automáticamente.
+        const editId = tEditingTask?.id || $('tEditTaskId').value || null;
+        if(editId) {
           tSyncActiveProgramFieldsToCheckbox();
-          const docId = tEditingTask?.id || $('tEditTaskId').value || null;
-          if(docId) {
-            await db.collection('turnos').doc(docId).update({
-              estudio, control, sala: composeSalaControl(estudio, control),
-              hora_ini: ini, hora_fin: fin, ini, fin,
-              empresa_entrada: $('tIngreso').value || '',
-              empresa_salida: $('tEgreso').value || '',
-              estado: $('tEstado').value || 'pendiente',
-              notas: $('tNotas').value || '',
-              updated_at: firebase.firestore.FieldValue.serverTimestamp(),
-              updated_by: currentUser?.email || 'unknown'
-            });
-            tShowMsg('✅ Turno actualizado.', false);
-          }
+          await db.collection('turnos').doc(editId).update({
+            estudio, control, sala: composeSalaControl(estudio, control),
+            hora_ini: ini, hora_fin: fin, ini, fin,
+            empresa_entrada: $('tIngreso').value || '',
+            empresa_salida: $('tEgreso').value || '',
+            estado: $('tEstado').value || 'pendiente',
+            notas: $('tNotas').value || '',
+            updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+            updated_by: currentUser?.email || 'unknown'
+          });
+          tShowMsg('✅ Turno actualizado.', false);
         } else {
           // Crear uno por cada programa NUEVO tildado, respetando SUS horarios
           for(const programa of nuevos) {
@@ -3351,6 +3927,8 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
         }
         tCancelEdit();
         await tRecargarDia(opId, fecha);
+        if($('tProgramSection')) $('tProgramSection').style.display = 'block';
+        if($('tSoloEmpresaHelp')) $('tSoloEmpresaHelp').style.display = 'none';
       } catch(e) { tShowMsg('Error: ' + e.message, true); }
     }
 
@@ -3405,7 +3983,7 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
       if(!op) return;
       const fecha = $('tFecha').value || state.fecha;
       const turnos = (state.data.tareas || []).filter(t =>
-        t.nombre === op.nombre && t.fecha === fecha
+        String(t.fecha || '') === String(fecha || '') && taskMatchesOperator(t, op)
       ).sort((a,b) => String(a.ini||'').localeCompare(String(b.ini||'')));
       const list = $('tTurnosList');
       if(!turnos.length) {
@@ -3416,21 +3994,66 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
           const color = getColorForProgram(t.programa);
           const cls = t.estado==='listo'?'#10B981':t.estado==='en_curso'?'#F59E0B':t.estado==='cancelado'?'#EF4444':t.estado==='ausente'?'#9CA3AF':'#3B82F6';
           const emp = (t.empresa_entrada&&t.empresa_salida)?t.empresa_entrada+'→'+t.empresa_salida:(t.empresa_entrada||'');
-          return '<div class="vac-periodo-item">' +
+          const safeId = String(t.id||'').replace(/'/g,"\\'");
+          const safeProg = String(t.programa||'').replace(/'/g,"\\'");
+          return '<div class="vac-periodo-item" style="display:flex;align-items:center;gap:8px">' +
             '<span class="vac-periodo-badge" style="background:'+color+'">'+escapeHtml(t.programa)+'</span>' +
             '<span style="font-size:11px;font-weight:600">'+escapeHtml(t.ini||'?')+' → '+escapeHtml(t.fin||'?')+'</span>' +
             (t.estudio?'<span style="font-size:11px;color:var(--muted)">'+escapeHtml(t.estudio)+'</span>':'') +
             (t.control?'<span style="font-size:11px;color:var(--muted)">'+escapeHtml(t.control)+'</span>':'') +
             (emp?'<span style="font-size:10px;color:var(--muted)">🏢 '+escapeHtml(emp)+'</span>':'') +
             '<span style="font-size:10px;padding:2px 7px;border-radius:4px;background:'+cls+'20;color:'+cls+';font-weight:700">'+escapeHtml(t.estado||'')+'</span>' +
+            '<span style="margin-left:auto"></span>' +
+            '<button class="btn" style="height:30px;padding:0 10px;font-size:11px;border-radius:8px;background:#3B82F6;color:#fff;border:none" onclick="tEditarTurnoDirecto(\''+safeId+'\',\''+safeProg+'\')">✏️ Editar</button>' +
+            '<button class="btn danger" style="height:30px;padding:0 10px;font-size:11px;border-radius:8px" onclick="tEliminarTurnoDirecto(\''+safeId+'\')">🗑️ Borrar</button>' +
             '</div>';
         }).join('');
+    }
+
+    function tEditarTurnoDirecto(docId, programaNombre) {
+      if(!docId) return;
+      // Asegurar que el checklist de programas esté visible
+      if($('tProgramSection')) $('tProgramSection').style.display = 'block';
+      if($('tSoloEmpresaHelp')) $('tSoloEmpresaHelp').style.display = 'none';
+      // Buscar el checkbox correspondiente al turno (primero por docId, luego por nombre)
+      const checks = Array.from(document.querySelectorAll('#tProgramasChecklist input[type=checkbox]'));
+      let cb = checks.find(x => String(x.dataset.docId||'') === String(docId||''));
+      if(!cb && programaNombre) {
+        cb = checks.find(x => String(x.dataset.programa||'').trim().toLowerCase() === String(programaNombre||'').trim().toLowerCase());
+      }
+      if(cb) {
+        if(!cb.checked) cb.checked = true;
+        cb.dispatchEvent(new Event('change'));
+        setTimeout(function(){
+          if($('tDetalleWrap')) $('tDetalleWrap').scrollIntoView({ behavior:'smooth', block:'center' });
+        }, 80);
+      } else {
+        tShowMsg('No se encontró el programa en la lista. Probá recargar.', true);
+      }
+    }
+
+    async function tEliminarTurnoDirecto(docId) {
+      if(!docId) return;
+      if(!confirm('¿Borrar este turno?')) return;
+      try {
+        await db.collection('turnos').doc(docId).delete();
+        await loadData();
+        const opId = $('tOpId').value;
+        if(opId) tRenderTurnosList(opId);
+      } catch(e) {
+        tShowMsg('Error al borrar: ' + e.message, true);
+      }
     }
 
     function tOnFechaChange() {
       const op = (staticCache.operadores||[]).find(o => o.id === $('tOpId').value);
       if(!op) return;
-      tCancelEdit(); tRenderProgramasChecklist(op); tRenderTurnosList($('tOpId').value);
+      const hh = getEmpresaHorarioDelDia(op, $('tFecha').value || state.fecha);
+      $('tIngreso').value = hh.entrada || '';
+      $('tEgreso').value = hh.salida || '';
+      tCancelEdit();
+      tRenderProgramasChecklist(op);
+      tRenderTurnosList($('tOpId').value);
     }
 
     function tAutoCalcEgreso() {
@@ -3448,6 +4071,332 @@ function tPrecargarPrograma(prog, estudiosDelProg, yaAsignado, infoHorario, sour
     $('modalTurnos').addEventListener('click', e => { if(e.target===$('modalTurnos')) closeTurnosModal(); });
 
   
+
+    let dragOperadorSelection = null;
+    const dragOperadorState = { active:false, moved:false, row:null, bars:null, preview:null, startX:0, horaIni:'', horaFin:'', operadorId:'', operadorNombre:'', subarea:'' };
+
+    function tLoadTaskFromBar(docId){
+      const t = (state.data.tareas||[]).find(x => String(x.id||'') === String(docId||''));
+      if(!t) return;
+      const op = (staticCache.operadores||[]).find(o => taskMatchesOperator(t, o));
+      if(op) abrirModalTurnos(op.id);
+      setTimeout(()=>{
+        const cb = Array.from(document.querySelectorAll('#tProgramasChecklist input[type=checkbox]')).find(x => String(x.dataset.docId||'')===String(docId||''));
+        if(cb){ cb.click(); }
+      }, 150);
+    }
+
+    async function tGuardarEmpresaHorario() {
+      const opId = $('tOpId').value;
+      const op = (staticCache.operadores||[]).find(o => o.id === opId);
+      if(!op) { tShowMsg('Operador no encontrado.', true); return; }
+
+      const fecha = $('tFecha').value || state.fecha;
+      const entrada = String($('tIngreso').value || '').trim();
+      const salida = String($('tEgreso').value || '').trim();
+
+      if(!entrada || !salida) {
+        tShowMsg('Completá ingreso y egreso empresa.', true);
+        return;
+      }
+
+      try {
+        tShowMsg('Guardando horario empresa del día...', false);
+
+        const snap = await db.collection('turnos')
+          .where('fecha', '==', fecha)
+          .where('area', '==', AREA)
+          .get();
+
+        const docsMatch = snap.docs.filter(doc => taskMatchesOperator({ id: doc.id, ...doc.data() }, op));
+
+        if(docsMatch.length) {
+          const batch = db.batch();
+          docsMatch.forEach(doc => {
+            batch.update(doc.ref, {
+              empresa_entrada: entrada,
+              empresa_salida: salida,
+              updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+              updated_by: currentUser?.email || 'unknown'
+            });
+          });
+          await batch.commit();
+        } else {
+          await db.collection('turnos').add({
+            fecha,
+            area: AREA,
+            subarea: op.subarea || AREA,
+            operador: op.nombre,
+            nombre: op.nombre,
+            legajo: op.legajo || '',
+            operador_id: op.id || '',
+            programa: '',
+            estudio: '',
+            control: '',
+            hora_ini: '',
+            hora_fin: '',
+            ini: '',
+            fin: '',
+            empresa_entrada: entrada,
+            empresa_salida: salida,
+            estado: 'pendiente',
+            ausencia: '',
+            notas: 'Horario empresa',
+            created_at: firebase.firestore.FieldValue.serverTimestamp(),
+            updated_at: firebase.firestore.FieldValue.serverTimestamp(),
+            created_by: currentUser?.email || 'unknown',
+            updated_by: currentUser?.email || 'unknown'
+          });
+        }
+
+        $('tProgramSection').style.display = 'block';
+        await loadData();
+        const hh = getEmpresaHorarioDelDia(op, fecha);
+        $('tIngreso').value = hh.entrada || '';
+        $('tEgreso').value = hh.salida || '';
+        tRenderTurnosList(opId);
+        tRenderProgramasChecklist(op);
+        tShowMsg('✅ Horario empresa guardado solo para este operador y esta fecha.', false);
+      } catch(e){ tShowMsg('Error: ' + e.message, true); }
+    }
+
+    function closeDragOperadorModal(){
+      const m = $('modalDragOperador');
+      if(m) m.classList.remove('show');
+      dragOperadorSelection = null;
+      if($('dragOpNotas')) $('dragOpNotas').value='';
+    }
+
+    function getDragOperadorOptions(horaIni, horaFin){
+      const ini = timeToMin(horaIni); const fin = timeToMin(horaFin);
+      if(ini==null || fin==null) return [];
+      const items = [];
+      (state.data.estudios||[]).forEach(t => {
+        const sala = t.control || t.sala || t.estudio || '';
+        const s = timeToMin(t.hora_ini); let e = timeToMin(t.hora_fin);
+        if(s==null || e==null) return;
+        if(e < s) e += 1440;
+        if(s < fin && e > ini){
+          items.push({programa:t.programa||'', sala:sala, hora_ini:t.hora_ini||'', hora_fin:t.hora_fin||'', estudio:t.estudio||'', control:t.control||''});
+        }
+      });
+      return items.sort((a,b)=> String(a.programa||'').localeCompare(String(b.programa||''), 'es', {sensitivity:'base'}) || String(a.hora_ini||'').localeCompare(String(b.hora_ini||'')));
+    }
+
+    function openDragOperadorModal(selection){
+      dragOperadorSelection = selection;
+      if($('dragOpResumen')) $('dragOpResumen').innerHTML = `<strong>${escapeHtml(selection.operadorNombre)}</strong> · ${escapeHtml(selection.subarea || '')}<br>${escapeHtml(selection.horaIni)} → ${escapeHtml(selection.horaFin)} · ${escapeHtml(formatEsDate(state.fecha))}`;
+      const options = getDragOperadorOptions(selection.horaIni, selection.horaFin);
+      const select = $('dragOpTareaSelect');
+      if(select){
+        select.innerHTML = options.map((opt, idx) => `<option value="${idx}">${escapeHtml(opt.programa)}${opt.sala ? ' · ' + escapeHtml(opt.sala) : ''} · ${escapeHtml(opt.hora_ini)}-${escapeHtml(opt.hora_fin)}</option>`).join('');
+        select.dataset.options = JSON.stringify(options);
+      }
+      if($('dragOpNoData')) $('dragOpNoData').style.display = options.length ? 'none' : 'block';
+      if(select) select.style.display = options.length ? 'block' : 'none';
+      if($('dragOpNotas')) $('dragOpNotas').value = '';
+      $('modalDragOperador').classList.add('show');
+    }
+
+    function fillOperadoresForm(){ fillOperatorsSelect(); }
+
+    function fillOperadorFormFromDrag(goToTab=true){
+      if(!dragOperadorSelection) return false;
+      const sel = dragOperadorSelection;
+      const selectedIndex = Number(($('dragOpTareaSelect') && $('dragOpTareaSelect').value) || 0);
+      const options = JSON.parse(($('dragOpTareaSelect') && $('dragOpTareaSelect').dataset.options) || '[]');
+      const tarea = options[selectedIndex] || null;
+      if(goToTab) switchTab('cargar');
+      $('fFecha').value = state.fecha;
+      if($('fechaCargar')) $('fechaCargar').value = state.fecha;
+      $('fSubarea').value = sel.subarea || $('fSubarea').value;
+      fillOperadoresForm();
+      const opSelect = $('fOperador');
+      if(opSelect){
+        for(let i=0;i<opSelect.options.length;i++){
+          if(String(opSelect.options[i].value||'') === String(sel.operadorId||'')){ opSelect.selectedIndex = i; break; }
+        }
+        setSelectedOperatorsByNames([opSelect.value || sel.operadorId || '']);
+        opSelect.dispatchEvent(new Event('change'));
+      }
+      $('fIngreso').value = '';
+      $('fEgreso').value = '';
+      $('fIni').value = sel.horaIni;
+      $('fFin').value = sel.horaFin;
+      $('fEstado').value = 'pendiente';
+      if($('fAusencia')) $('fAusencia').value = '';
+      $('fNotas').value = $('dragOpNotas') ? $('dragOpNotas').value : '';
+      if(tarea){
+        $('fPrograma').value = tarea.programa || '';
+        if($('fEstudio')) $('fEstudio').value = tarea.estudio || '';
+        if($('fControl')) $('fControl').value = tarea.control || '';
+      }
+      closeDragOperadorModal();
+      return true;
+    }
+
+    async function guardarDragOperadorDirecto(){
+      if(!dragOperadorSelection) return;
+      const selectedIndex = Number(($('dragOpTareaSelect') && $('dragOpTareaSelect').value) || 0);
+      const options = JSON.parse(($('dragOpTareaSelect') && $('dragOpTareaSelect').dataset.options) || '[]');
+      const tarea = options[selectedIndex] || null;
+      if(!tarea){ alert('No hay tarea marcada en ese horario.'); return; }
+      const op = (staticCache.operadores||[]).find(o => o.id === dragOperadorSelection.operadorId);
+      if(!op){ alert('Operador no encontrado.'); return; }
+      try {
+        await db.collection('turnos').add({
+          fecha: state.fecha, area: AREA, subarea: op.subarea || AREA,
+          operador: op.nombre, nombre: op.nombre, legajo: op.legajo || '',
+          programa: tarea.programa || '',
+          estudio: tarea.estudio || '', control: tarea.control || '', sala: [tarea.estudio||'', tarea.control||''].filter(Boolean).join(' · '),
+          hora_ini: dragOperadorSelection.horaIni, hora_fin: dragOperadorSelection.horaFin,
+          ini: dragOperadorSelection.horaIni, fin: dragOperadorSelection.horaFin,
+          empresa_entrada: '', empresa_salida: '',
+          estado: 'pendiente', notas: ($('dragOpNotas') && $('dragOpNotas').value) || '',
+          created_at: firebase.firestore.FieldValue.serverTimestamp(),
+          updated_at: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        closeDragOperadorModal();
+        await loadData();
+      } catch(e){ alert('Error al guardar: ' + e.message); }
+    }
+
+    function clearDragOperadorPreview(){
+      if(dragOperadorState.preview && dragOperadorState.preview.parentNode) dragOperadorState.preview.parentNode.removeChild(dragOperadorState.preview);
+      dragOperadorState.active = false;
+      dragOperadorState.moved = false;
+      dragOperadorState.row = null;
+      dragOperadorState.bars = null;
+      dragOperadorState.preview = null;
+      dragOperadorState.startX = 0;
+      dragOperadorState.horaIni='';
+      dragOperadorState.horaFin='';
+      dragOperadorState.operadorId='';
+      dragOperadorState.operadorNombre='';
+      dragOperadorState.subarea='';
+      document.body.style.userSelect='';
+    }
+
+    function iniciarDragOperador(e){
+      if(e.button !== 0) return;
+      if(e.target.closest('.bar') || e.target.closest('.name-cell') || e.target.closest('.empresa-sombra')) return;
+      const row = e.target.closest('.g-row.operador-row');
+      if(!row) return;
+      const bars = row.querySelector('.bars');
+      if(!bars) return;
+      const rect = bars.getBoundingClientRect();
+      if(e.clientX < rect.left || e.clientX > rect.right) return;
+      const maxX = COLS * getSlotPx();
+      const startX = Math.max(0, Math.min(e.clientX - rect.left, maxX));
+      const preview = document.createElement('div');
+      preview.className = 'bar drag-operador-preview';
+      preview.style.cssText = 'position:absolute;top:4px;height:calc(100% - 8px);background:rgba(39,100,255,0.18);border:2px dashed #2764ff;border-radius:6px;pointer-events:none;z-index:50;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#2764ff;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;left:' + startX + 'px;width:0px';
+      preview.innerHTML = '<span style="padding:2px 6px;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></span>';
+      bars.appendChild(preview);
+      dragOperadorState.active = true;
+      dragOperadorState.moved = false;
+      dragOperadorState.row = row;
+      dragOperadorState.bars = bars;
+      dragOperadorState.preview = preview;
+      dragOperadorState.startX = startX;
+      dragOperadorState.operadorId = row.dataset.opId || '';
+      dragOperadorState.operadorNombre = row.dataset.opNombre || '';
+      dragOperadorState.subarea = row.dataset.opSubarea || '';
+      const horaInicio = pxToTimeOperador(startX);
+      dragOperadorState.horaIni = horaInicio;
+      dragOperadorState.horaFin = horaInicio;
+      const span = preview.querySelector('span');
+      if(span) span.textContent = horaInicio;
+      document.body.style.userSelect='none';
+    }
+
+    function moverDragOperador(e){
+      if(!dragOperadorState.active || !dragOperadorState.preview || !dragOperadorState.bars) return;
+      const slot = getSlotPx() / getSlotsPerHour();
+      const rect = dragOperadorState.bars.getBoundingClientRect();
+      const maxX = COLS * getSlotPx();
+      let x1 = dragOperadorState.startX;
+      let x2 = Math.max(0, Math.min(e.clientX - rect.left, maxX));
+      x1 = Math.floor(x1 / slot) * slot;
+      x2 = Math.floor(x2 / slot) * slot;
+      const left = Math.max(0, Math.min(x1, x2));
+      const width = Math.max(0, Math.abs(x2 - x1));
+      if(width >= 4) dragOperadorState.moved = true;
+      dragOperadorState.preview.style.left = left + 'px';
+      dragOperadorState.preview.style.width = width + 'px';
+
+      const horaA = pxToTimeOperador(left);
+      const horaB = pxToTimeOperador(left + width);
+      dragOperadorState.horaIni = horaA;
+      dragOperadorState.horaFin = horaB;
+
+      const span = dragOperadorState.preview.querySelector('span');
+      if(span){
+        span.textContent = width >= slot ? `${horaA} → ${horaB}` : horaA;
+      }
+    }
+
+    function pxToTimeOperador(px){
+      const hours = px / getSlotPx();
+      const minutes = (HOUR_START + hours) * 60;
+      const hh = Math.floor(minutes / 60) % 24;
+      const mm = Math.round(minutes % 60);
+      return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+    }
+
+    window.syncTopBottomGantts = function syncTopBottomGantts(){
+      const top = document.getElementById('estudiosGanttWrap');
+      const bottom = document.querySelector('#ganttPanelBody .gantt-wrap');
+      if(!top || !bottom) return;
+      if(top.dataset.syncBound === '1') return;
+      top.dataset.syncBound = '1';
+      let locking = false;
+      top.addEventListener('scroll', ()=>{
+        if(locking) return;
+        locking = true;
+        bottom.scrollLeft = top.scrollLeft;
+        requestAnimationFrame(()=> locking = false);
+      }, {passive:true});
+      bottom.addEventListener('scroll', ()=>{
+        if(locking) return;
+        locking = true;
+        top.scrollLeft = bottom.scrollLeft;
+        requestAnimationFrame(()=> locking = false);
+      }, {passive:true});
+      top.scrollLeft = bottom.scrollLeft;
+    }
+
+    function finalizarDragOperador(e){
+      if(!dragOperadorState.active || !dragOperadorState.bars) return;
+      const rect = dragOperadorState.bars.getBoundingClientRect();
+      const maxX = COLS * getSlotPx();
+      const slot = getSlotPx() / getSlotsPerHour();
+      let x1 = Math.floor(dragOperadorState.startX / slot) * slot;
+      let x2 = Math.floor(Math.max(0, Math.min(e.clientX - rect.left, maxX)) / slot) * slot;
+      const left = Math.max(0, Math.min(x1, x2));
+      const right = Math.max(0, Math.max(x1, x2));
+      if(!dragOperadorState.moved || right - left < slot){ clearDragOperadorPreview(); return; }
+      const horaIni = pxToTimeOperador(left);
+      const horaFin = pxToTimeOperador(right);
+      const selection = {
+        operadorId: dragOperadorState.operadorId,
+        operadorNombre: dragOperadorState.operadorNombre,
+        subarea: dragOperadorState.subarea,
+        horaIni,
+        horaFin
+      };
+      clearDragOperadorPreview();
+      openDragOperadorModal(selection);
+    }
+
+    document.addEventListener('mousedown', iniciarDragOperador);
+    document.addEventListener('mousemove', moverDragOperador);
+    document.addEventListener('mouseup', finalizarDragOperador);
+    if($('btnDragOpGuardar')) $('btnDragOpGuardar').onclick = guardarDragOperadorDirecto;
+    if($('btnDragOpIrFormulario')) $('btnDragOpIrFormulario').onclick = function(){ fillOperadorFormFromDrag(true); };
+    if($('btnDragOpCancelar')) $('btnDragOpCancelar').onclick = closeDragOperadorModal;
+    if($('modalDragOperador')) $('modalDragOperador').addEventListener('click', e => { if(e.target === $('modalDragOperador')) closeDragOperadorModal(); });
+
 /* ===== FIX FUERTE: desplegable de programas ===== */
 function camForcePopulateProgramaSelect(){
   const sel = document.getElementById('tProgramaSelect');
@@ -3598,6 +4547,687 @@ function tBindActiveFieldSync(){
   }
 })();
 
+function compartirGanttWA() {
+  const btn = document.getElementById('btnWhatsApp');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Preparando...'; }
+  try {
+    const fechaVal = document.getElementById('fecha')?.value || '';
+    const printHeader = document.getElementById('print-header');
+    if(printHeader) {
+      if(fechaVal) {
+        const d = new Date(fechaVal + 'T12:00:00');
+        const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+        printHeader.innerHTML = '<strong>CÁMARA &nbsp;·&nbsp; ' + d.toLocaleDateString('es-AR', opts).toUpperCase() + '</strong>';
+      } else { printHeader.innerHTML = '<strong>CÁMARA</strong>'; }
+    }
+    const toExpand = document.querySelectorAll('.gantt-wrap, #ganttPanelBody, #estudiosGanttWrap');
+    const saved = Array.from(toExpand).map(w => ({ el:w, mh:w.style.maxHeight, ov:w.style.overflow }));
+    toExpand.forEach(w => { w.style.maxHeight='none'; w.style.overflow='visible'; });
+    window.print();
+    setTimeout(() => {
+      saved.forEach(s => { s.el.style.maxHeight=s.mh; s.el.style.overflow=s.ov; });
+      if(btn){ btn.disabled=false; btn.textContent='📄 PDF'; }
+    }, 1200);
+  } catch(e) {
+    console.error(e);
+    if(btn){ btn.disabled=false; btn.textContent='📄 PDF'; }
+  }
+}
+
+</script>
+
+<!-- ===== MODAL IMPORTAR EXCEL CAMARAS ===== -->
+<input type="file" id="camExcelFileInput" accept=".xlsx,.xls" style="display:none" onchange="camOnFileSelected(this)">
+<div id="camModalImport" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:var(--panel);border-radius:16px;padding:24px;width:min(560px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="margin:0;font-size:16px">📥 Importar Excel — Cámaras</h3>
+      <button onclick="camCerrarImport()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>
+    </div>
+    <div id="camDropZone"
+      style="border:2px dashed var(--line);border-radius:12px;padding:32px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:16px"
+      onclick="document.getElementById('camExcelFileInput').click()"
+      ondragover="event.preventDefault();this.style.borderColor='#1565c0';this.style.background='rgba(21,101,192,.07)'"
+      ondragleave="this.style.borderColor='';this.style.background=''"
+      ondrop="event.preventDefault();this.style.borderColor='';this.style.background='';camOnDrop(event)">
+      <div style="font-size:32px;margin-bottom:8px">📂</div>
+      <div style="font-weight:600;margin-bottom:4px">Arrastrá el Excel de Cámaras acá</div>
+      <div style="font-size:12px;color:var(--muted)">o hacé click · soporta .xls y .xlsx · hojas CAMARAS y ASISTENTES</div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:12px">
+      <input type="checkbox" id="camForceOverwrite"> Reimportar (sobreescribir si ya hay datos)
+    </label>
+    <div id="camImportLog" style="display:none;background:var(--chip);border-radius:8px;padding:12px;font-size:12px;font-family:monospace;max-height:280px;overflow-y:auto;line-height:1.6"></div>
+  </div>
+</div>
+
+<script>
+// ===== IMPORTAR EXCEL CAMARAS =====
+
+const CAM_COL_OFFSET = 4;
+const CAM_SHEET_SUBAREA = { 'CAMARAS': 'Camara', 'ASISTENTES': 'Asistentes' };
+const CAM_SKIP_NAMES = new Set(['señas','estudio 1','estudio 2','estudio 3','estudio 4','estudio 5','estudio 6','estudio 7','estudio 8','mancebo','horarios','horarios de camaras','horarios de cámaras','horarios asistentes','horarios de asistentes','direccion de operaciones']);
+const CAM_PROG_NORM = {
+  'tl9 amanecer':'TL9 Amanecer','tl9 mediodia':'TL9 Mediodía','tl9 mediodía':'TL9 Mediodía',
+  'tl9 central':'TL9 Central','tl9 denuncia':'TL9 Denuncia',
+  'amanecer':'TL9 Amanecer','tl9':'TL9 Amanecer',
+  'todo cocinado':'Todo Cocinado','t cocinado':'Todo Cocinado',
+  'que mañana':'Qué Mañana','qué mañana':'Qué Mañana','q mañana':'Qué Mañana',
+  'los profesionales':'Los Profesionales',
+  'dal':'DAL','bendita':'Bendita',
+  'con carmen':'Con Carmen','carmen':'Con Carmen',
+  'bag':'Bendita Angustia Gracias','btv':'Buenas Tardes Vecinos',
+  'auto':'Automóvil','automovil':'Automóvil','automóvil':'Automóvil',
+  'doman':'Doman','t9':'TL9 Mediodía','profe':'El Profe de los Famosos',
+};
+
+function camAbrirImport() {
+  document.getElementById('camModalImport').style.display = 'flex';
+  document.getElementById('camImportLog').style.display = 'none';
+  document.getElementById('camImportLog').innerHTML = '';
+}
+function camCerrarImport() { document.getElementById('camModalImport').style.display = 'none'; }
+function camOnDrop(e) { const f = e.dataTransfer.files[0]; if (f) camProcesarArchivo(f); }
+function camOnFileSelected(inp) { if (inp.files[0]) camProcesarArchivo(inp.files[0]); inp.value = ''; }
+
+function camLog(msg, color) {
+  const log = document.getElementById('camImportLog');
+  log.style.display = 'block';
+  const line = document.createElement('div');
+  if (color) line.style.color = color;
+  line.textContent = msg;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function camTimeFromFrac(v) {
+  if (v == null || v === '' || v === 0) return null;
+  if (typeof v === 'number' && v > 0 && v <= 1) {
+    const totalMins = Math.round((v % 1) * 1440);
+    return `${String(Math.floor(totalMins/60)%24).padStart(2,'0')}:${String(totalMins%60).padStart(2,'0')}`;
+  }
+  if (typeof v === 'string' && /^\d{1,2}:\d{2}/.test(v)) return v.slice(0,5);
+  return null;
+}
+
+function camColToTime(col) {
+  const mins = (col - CAM_COL_OFFSET) * 30;
+  return `${String(Math.floor(mins/60)%24).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
+}
+
+function camMinsToTime(m) {
+  m = ((m % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+}
+
+function camTimeToMins(t) {
+  if (!t) return null;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function camNormProg(v) {
+  if (!v) return '';
+  const key = String(v).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return CAM_PROG_NORM[key] || String(v).trim();
+}
+
+function camBestFromEstudios(rawText, horaIni, horaFin, estDocs) {
+  const norm = rawText.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const iniM = camTimeToMins(horaIni) || 0;
+  let finM = camTimeToMins(horaFin) || (iniM + 60);
+  if (finM < iniM) finM += 1440;
+  let best = null, bestScore = 0;
+  for (const e of estDocs) {
+    const pNorm = String(e.programa || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (!pNorm.includes(norm) && !norm.includes(pNorm)) continue;
+    const eIni = camTimeToMins(e.hora_inicio || e.hora_ini);
+    const eFin = camTimeToMins(e.hora_fin);
+    if (eIni == null || eFin == null) { if (!best) { best = e; bestScore = 1; } continue; }
+    const adjEFin = eFin < eIni ? eFin + 1440 : eFin;
+    const overlap = Math.max(0, Math.min(finM, adjEFin) - Math.max(iniM, eIni));
+    if (overlap > bestScore) { best = e; bestScore = overlap; }
+  }
+  return best ? (best.programa || null) : null;
+}
+
+function camDetectFecha(rows) {
+  for (const row of rows) {
+    for (const cell of row) {
+      if (typeof cell === 'string') {
+        const m = cell.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      }
+    }
+  }
+  return null;
+}
+
+function camParseSheet(rows, sheetName, fecha, estDocs) {
+  const subarea = CAM_SHEET_SUBAREA[sheetName.toUpperCase()] || sheetName;
+  const turnos = [];
+
+  // Find SEÑAS row → operators start after it
+  let opStart = 19;
+  for (let r = 0; r < rows.length; r++) {
+    if (String(rows[r][0] || '').trim().toLowerCase() === 'señas') { opStart = r + 1; break; }
+  }
+
+  for (let r = opStart; r < rows.length; r++) {
+    const row = rows[r] || [];
+    const nombre = String(row[0] || '').trim();
+    if (!nombre) continue;
+    const nombreNorm = nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (CAM_SKIP_NAMES.has(nombreNorm)) continue;
+
+    const entRaw = row[1];
+    const entRawStr = String(entRaw || '').toUpperCase().trim();
+    const col2Str = String(row[2] || '').toUpperCase().trim();
+    const ausCode = (entRawStr === 'VAC' || entRawStr === 'COMP') ? entRawStr
+                  : (col2Str === 'VAC' || col2Str === 'COMP') ? col2Str : null;
+    if (ausCode) {
+      const tipo = ausCode === 'VAC' ? 'Vacaciones' : 'Compensatorio';
+      turnos.push({ fecha, area: 'CAMARAS', subarea, operador: nombre,
+        hora_ini: '00:00', hora_fin: '23:59', programa: tipo,
+        ausencia: tipo, estado: 'ausente', estudio: '-',
+        empresa_entrada: '', empresa_salida: '' });
+      continue;
+    }
+
+    const eeStr = camTimeFromFrac(entRaw);
+    const esStr = camTimeFromFrac(row[3]);
+    if (!eeStr || !esStr) continue;
+
+    let esMins = camTimeToMins(esStr);
+    const eeMins = camTimeToMins(eeStr);
+    if (esMins <= eeMins) esMins += 1440;
+
+    // Collect program text blocks from timeline cols
+    const blocks = [];
+    for (let c = CAM_COL_OFFSET; c < Math.min(row.length, 70); c++) {
+      const v = row[c];
+      if (v == null || v === '' || (typeof v === 'number') || String(v).trim() === '') continue;
+      blocks.push({ col: c, text: String(v).trim() });
+    }
+
+    if (blocks.length === 0) {
+      turnos.push({ fecha, area: 'CAMARAS', subarea, operador: nombre,
+        empresa_entrada: eeStr, empresa_salida: esStr,
+        hora_ini: eeStr, hora_fin: esStr, programa: '' });
+    } else {
+      for (let i = 0; i < blocks.length; i++) {
+        const { col, text } = blocks[i];
+        const bIniMins = (col - CAM_COL_OFFSET) * 30;
+        const bFinMins = i + 1 < blocks.length
+          ? (blocks[i+1].col - CAM_COL_OFFSET) * 30
+          : esMins;
+        const bIni = camMinsToTime(bIniMins);
+        const bFin = camMinsToTime(bFinMins);
+
+        let programa = camNormProg(text);
+        const matched = camBestFromEstudios(text, bIni, bFin, estDocs);
+        if (matched) programa = matched;
+
+        const t = { fecha, area: 'CAMARAS', subarea, operador: nombre,
+          hora_ini: bIni, hora_fin: bFin, programa };
+        if (i === 0) { t.empresa_entrada = eeStr; t.empresa_salida = esStr; }
+        turnos.push(t);
+      }
+    }
+  }
+  return turnos;
+}
+
+async function camCheckExists(fecha) {
+  const snap = await db.collection('turnos')
+    .where('fecha', '==', fecha).where('area', '==', 'CAMARAS').limit(1).get();
+  return !snap.empty;
+}
+
+async function camDeleteExisting(fecha) {
+  const snap = await db.collection('turnos')
+    .where('fecha', '==', fecha).where('area', '==', 'CAMARAS').get();
+  let n = 0;
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = db.batch();
+    snap.docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+    await batch.commit();
+    n += Math.min(400, snap.docs.length - i);
+  }
+  return n;
+}
+
+async function camImportTurnos(turnos) {
+  for (let i = 0; i < turnos.length; i += 400) {
+    const batch = db.batch();
+    turnos.slice(i, i + 400).forEach(t => batch.set(db.collection('turnos').doc(), t));
+    await batch.commit();
+  }
+  return turnos.length;
+}
+
+async function camProcesarArchivo(file) {
+  if (!window.XLSX) { camLog('❌ SheetJS no cargado — refrescá la página', 'red'); return; }
+  const force = document.getElementById('camForceOverwrite').checked;
+  camLog(`📂 ${file.name}`);
+
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const targetSheets = wb.SheetNames.filter(n => CAM_SHEET_SUBAREA[n.toUpperCase()]);
+    if (!targetSheets.length) {
+      camLog('❌ No encontré hojas CAMARAS ni ASISTENTES', 'red'); return;
+    }
+    camLog(`Hojas: ${wb.SheetNames.join(', ')}`);
+
+    // Get fecha from first target sheet
+    const firstRows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheets[0]], { header:1, raw:true, defval:null });
+    const fecha = camDetectFecha(firstRows);
+    if (!fecha) { camLog('❌ No pude detectar la fecha en el Excel', 'red'); return; }
+    camLog(`Fecha detectada: ${fecha}`);
+
+    const exists = await camCheckExists(fecha);
+    if (exists && !force) {
+      camLog(`⚠️ Ya hay datos CAMARAS para ${fecha} — tildá "Reimportar" para sobreescribir`, '#e65100');
+      return;
+    }
+    if (exists) {
+      camLog(`🗑️ Borrando datos existentes para ${fecha}...`);
+      const n = await camDeleteExisting(fecha);
+      camLog(`Borrados: ${n} docs`);
+    }
+
+    // Get estudios_diario for program matching
+    const estSnap = await db.collection('estudios_diario').where('fecha', '==', fecha).get();
+    const estDocs = estSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    camLog(`Programas estudios_diario: ${estDocs.length}`);
+
+    let totalTurnos = 0;
+    for (const sheetName of targetSheets) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header:1, raw:true, defval:null });
+      const turnos = camParseSheet(rows, sheetName, fecha, estDocs);
+      camLog(`  Hoja "${sheetName}" → ${turnos.length} turnos`);
+      await camImportTurnos(turnos);
+      totalTurnos += turnos.length;
+    }
+
+    camLog(`✅ ${fecha}: ${totalTurnos} turnos importados`, 'green');
+    camLog('— Recargando Gantt...');
+    setTimeout(async () => {
+      await loadData();
+      camLog('✔ Listo.');
+      setTimeout(camCerrarImport, 1200);
+    }, 800);
+
+  } catch (e) {
+    camLog(`❌ Error: ${e.message}`, 'red');
+    console.error(e);
+  }
+}
+
+    // ══════════════════════════════════════════
+    //  MÓDULO IMPORTAR LICENCIAS DESDE MAIL
+    // ══════════════════════════════════════════
+    let mailImportRows = [];
+
+    const MESES_MAIL = {
+      'enero':1,'febrero':2,'marzo':3,'abril':4,'mayo':5,'junio':6,
+      'julio':7,'agosto':8,'septiembre':9,'octubre':10,'noviembre':11,'diciembre':12
+    };
+    const RE_DIA_SEMANA = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s+/gi;
+
+    function mailNormStr(s){
+      return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
+        .toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+    }
+
+    function mailFechaToIso(d, m, y, refYear){
+      const day=parseInt(d), mon=parseInt(m);
+      const yr = y ? (parseInt(y)<100 ? 2000+parseInt(y) : parseInt(y)) : refYear;
+      if(isNaN(day)||isNaN(mon)||day<1||day>31||mon<1||mon>12) return null;
+      return `${yr}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    }
+
+    function mailRestarUnDia(iso){
+      const d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10);
+    }
+
+    // Busca TODAS las fechas en un texto — prioridad por especificidad, dedup por posición
+    function mailScanFechas(texto, refYear){
+      const hits=[];
+      const s=texto
+        .replace(RE_DIA_SEMANA,'')
+        .replace(/\bdel?\s+(\d{4})\b/gi,'$1')
+        .replace(/\bde\s+(\d{4})\b/gi,'$1');
+      let m;
+      // P1 (máxima): español con año explícito  "4 de Enero 2027"
+      const rP1=/(\d{1,2})\s+de\s+([a-záéíóúñü]+)\s+(\d{4})/gi;
+      while((m=rP1.exec(s))!==null){
+        const mes=MESES_MAIL[m[2].toLowerCase()];
+        const iso=mes?mailFechaToIso(m[1],mes,m[3],refYear):null;
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:1});
+      }
+      // P2: numérico con año  "15/01/2027"
+      const rP2=/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/g;
+      while((m=rP2.exec(texto))!==null){
+        const iso=mailFechaToIso(m[1],m[2],m[3],refYear);
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:2});
+      }
+      // P3: español sin año  "4 de Enero"
+      const rP3=/(\d{1,2})\s+de\s+([a-záéíóúñü]+)/gi;
+      while((m=rP3.exec(s))!==null){
+        if(/^\d{4}$/.test(m[2])) continue;
+        const mes=MESES_MAIL[m[2].toLowerCase()];
+        const iso=mes?mailFechaToIso(m[1],mes,null,refYear):null;
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:3});
+      }
+      // P4: numérico sin año  "15/01"
+      const rP4=/\b(\d{1,2})[\/\-](\d{1,2})\b/g;
+      while((m=rP4.exec(texto))!==null){
+        const iso=mailFechaToIso(m[1],m[2],null,refYear);
+        if(iso) hits.push({iso,pos:m.index,len:m[0].length,pri:4});
+      }
+      // Ordenar por prioridad (menor = mejor), luego posición
+      hits.sort((a,b)=>a.pri-b.pri||a.pos-b.pos);
+      // Dedup: cada posición solo la gana el hit de mayor prioridad
+      const claimed=[], isoSeen=new Set(), result=[];
+      for(const h of hits){
+        if(isoSeen.has(h.iso)) continue;
+        const overlap=claimed.some(c=>h.pos<c.pos+c.len+2 && h.pos+h.len+2>c.pos);
+        if(overlap) continue;
+        isoSeen.add(h.iso);
+        claimed.push({pos:h.pos,len:h.len});
+        result.push({iso:h.iso,pos:h.pos});
+      }
+      return result.sort((a,b)=>a.pos-b.pos);
+    }
+
+    function mailExtraerLegajo(texto){
+      const nums=(texto.match(/\b(\d{3,6})\b/g)||[]);
+      return nums.find(n=>{ const v=parseInt(n); return !(v>=1900&&v<=2100); })||null;
+    }
+
+    function mailExtraerTipo(texto){
+      const t=texto.toLowerCase();
+      if(/vacaciones|vacac/.test(t)) return 'Vacaciones';
+      if(/franco\s+compensatorio|compensatorio/.test(t)) return 'Compensatorio';
+      if(/franco/.test(t)) return 'Franco';
+      if(/licencia/.test(t)) return 'Vacaciones';
+      return null;
+    }
+
+    // ¿El bloque usa "reintegro/reincorporación" como segunda fecha?
+    // Si sí, la segunda fecha debe restarle 1 día (es el día de vuelta, no el último de vacaciones)
+    function mailEsFormatoReintegro(texto){
+      return /reintegro|reincorporac/i.test(texto);
+    }
+
+    function mailBuscarOp(texto, legajo){
+      const ops=staticCache.operadores||[];
+      if(legajo){
+        const norm=cleanStr(legajo);
+        const byLeg=ops.find(o=>cleanStr(o.legajo||'')===norm);
+        if(byLeg) return byLeg;
+      }
+      const textoN=mailNormStr(texto);
+      let best=null, bestScore=0;
+      for(const op of ops){
+        const opN=mailNormStr(op.nombre||'');
+        if(!opN) continue;
+        const parts=opN.split(' ').filter(p=>p.length>2);
+        if(!parts.length) continue;
+        const score=parts.filter(p=>textoN.includes(p)).length/parts.length;
+        if(score>0.6 && score>bestScore){ best=op; bestScore=score; }
+      }
+      return best;
+    }
+
+    function mailLimpiarNombre(texto){
+      return texto
+        .replace(/fecha\s+de\s+(salida|reintegro|reincorporaci[oó]n?|salid[ao])\s+/gi,'')
+        .replace(/\b\d{1,2}\s+de\s+[a-záéíóúñü]+(?:\s+\d{4})?\b/gi,'')
+        .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/g,'')
+        .replace(RE_DIA_SEMANA,'')
+        .replace(/\b(del?|al?|desde|hasta|vacaciones?|licencia|franco|compensatorio|legajo|reintegro|reincorporaci[oó]n?)\b/gi,'')
+        .replace(/\b\d{3,6}\b/g,'')
+        .replace(/[:\-\(\)\|\.,\.\.\s]+/g,' ').trim();
+    }
+
+    // Tipo por defecto para import: Vacaciones
+    function mailTipoDefault(){ return vacGetTipos().find(t=>t.nombre==='Vacaciones')?.nombre || vacGetTipos()[0]?.nombre || 'Vacaciones'; }
+
+    // ── Detectar si el texto tiene formato tabla (tabs, pipes, semicolons) ──
+    function mailEsTabla(texto){
+      const lineas=texto.split('\n').filter(l=>l.trim());
+      const conTabs=lineas.filter(l=>l.includes('\t')).length;
+      const conPipe=lineas.filter(l=>l.includes('|')).length;
+      const conSemi=lineas.filter(l=>(l.match(/;/g)||[]).length>=2).length;
+      return conTabs > lineas.length*0.4 || conPipe > lineas.length*0.4 || conSemi > lineas.length*0.4;
+    }
+
+    function mailDetectarSeparador(texto){
+      if((texto.match(/\t/g)||[]).length > (texto.match(/\|/g)||[]).length) return '\t';
+      if((texto.match(/\|/g)||[]).length > 2) return '|';
+      return ';';
+    }
+
+    // Mapeá columnas de una tabla a {nombre, legajo, desde, hasta, tipo}
+    function mailParsearTabla(texto, refYear){
+      const sep=mailDetectarSeparador(texto);
+      const lineas=texto.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
+      if(!lineas.length) return [];
+
+      // Intentar leer encabezado
+      const cabecera=lineas[0].split(sep).map(c=>mailNormStr(c));
+      const colNombre=cabecera.findIndex(c=>/nombre|apellido|empleado|operador/.test(c));
+      const colLegajo=cabecera.findIndex(c=>/legajo|leg|dni|id/.test(c));
+      const colDesde=cabecera.findIndex(c=>/desde|inicio|salida|fecha.?ini|vacacion/.test(c));
+      const colHasta=cabecera.findIndex(c=>/hasta|fin|reintegro|reincorporac|fecha.?fin|vuelta/.test(c));
+      const colTipo=cabecera.findIndex(c=>/tipo|licencia|motivo/.test(c));
+
+      const tieneCabecera = colNombre>=0||colLegajo>=0||colDesde>=0||colHasta>=0;
+      const inicio=tieneCabecera?1:0;
+      const primerTipo=mailTipoDefault();
+      const rows=[];
+
+      for(let i=inicio;i<lineas.length;i++){
+        const campos=lineas[i].split(sep).map(c=>c.replace(/^\||\|$/g,'').trim());
+        if(campos.length<2) continue;
+        if(/^[-=\s|]+$/.test(lineas[i])) continue; // separador de tabla
+
+        // Buscar fechas en todos los campos
+        let desde=null, hasta=null;
+        const fechasPorCampo=campos.map(c=>mailScanFechas(c,refYear));
+        const primerTipoCampo=vacGetTipos()[0]?.nombre||'Vacaciones';
+
+        if(colDesde>=0 && colDesde<fechasPorCampo.length && fechasPorCampo[colDesde].length)
+          desde=fechasPorCampo[colDesde][0].iso;
+        if(colHasta>=0 && colHasta<fechasPorCampo.length && fechasPorCampo[colHasta].length)
+          hasta=fechasPorCampo[colHasta][0].iso;
+
+        // Sin columnas mapeadas: tomar las dos primeras fechas encontradas en la fila
+        if(!desde||!hasta){
+          const todasFechas=[];
+          fechasPorCampo.forEach(fs=>todasFechas.push(...fs));
+          todasFechas.sort((a,b)=>a.iso.localeCompare(b.iso));
+          if(todasFechas.length>=2){ desde=todasFechas[0].iso; hasta=todasFechas[1].iso; }
+          else if(todasFechas.length===1){ desde=todasFechas[0].iso; hasta=todasFechas[0].iso; }
+        }
+        if(!desde||!hasta) continue;
+
+        const nombreCampo = colNombre>=0 ? (campos[colNombre]||'') : campos.find(c=>!/^\d/.test(c)&&c.length>3)||'';
+        const legajoCampo = colLegajo>=0 ? (campos[colLegajo]||'') : mailExtraerLegajo(campos.join(' '));
+        const tipoCampo = colTipo>=0 ? (campos[colTipo]||primerTipo) : (mailExtraerTipo(lineas[i])||primerTipo);
+
+        const op=mailBuscarOp(nombreCampo+' '+campos.join(' '), legajoCampo);
+        rows.push({
+          opId:op?.id||null, nombreDetectado:mailLimpiarNombre(nombreCampo)||'(sin nombre)',
+          nombreOp:op?.nombre||null, legajo:legajoCampo||op?.legajo||'',
+          tipo:tipoCampo, desde, hasta, matched:!!op
+        });
+      }
+      return rows;
+    }
+
+    // ── Parser prosa (bloques y líneas) ──
+    function mailParsearProsa(texto, refYear){
+      const primerTipo=mailTipoDefault();
+      // Pre-proceso: normalizar saltos y separadores
+      const textoUnido=texto
+        .replace(/\r\n/g,'\n').replace(/\r/g,'\n')
+        .replace(/\n(\s*\d{4}\b)/g,' $1')       // año en línea siguiente
+        .replace(/\n(\s*de\b)/gi,' $1')          // "de 2027" en línea siguiente
+        .replace(/\n\s*[.·•]+\s*\n/g,'\n\n');   // líneas solo con "." → separador
+
+      const rows=[];
+
+      const procesarBloque=(bloque)=>{
+        const bl=bloque.replace(/\n/g,' ').replace(/\s+/g,' ').trim();
+        // Quitar contenido entre paréntesis para fechas/tipo (pero legajo se extrae del original)
+        const blSinParens=bl.replace(/\([^)]{0,300}\)/g,' ').replace(/\s+/g,' ').trim();
+        const legajo=mailExtraerLegajo(bl); // extraer del original para capturar "(Legajo XXXX)"
+        const tipo=mailExtraerTipo(blSinParens)||primerTipo;
+        const fechas=mailScanFechas(blSinParens, refYear);
+        if(fechas.length<2) return;
+        let desde=fechas[0].iso, hasta=fechas[1].iso;
+        if(desde>hasta){ [desde,hasta]=[hasta,desde]; }
+        // Si el bloque menciona "reintegro/reincorporación", hasta = segunda fecha - 1 día
+        if(mailEsFormatoReintegro(blSinParens)) hasta=mailRestarUnDia(hasta);
+        if(desde>hasta) hasta=desde; // sanidad
+        const op=mailBuscarOp(blSinParens,legajo);
+        const nombre=mailLimpiarNombre(blSinParens)||op?.nombre||'(sin nombre)';
+        rows.push({ opId:op?.id||null, nombreDetectado:nombre, nombreOp:op?.nombre||null,
+          legajo:legajo||op?.legajo||'', tipo, desde, hasta, matched:!!op });
+      };
+
+      // Intentar bloques (doble newline)
+      const bloques=textoUnido.split(/\n\s*\n/).filter(b=>b.trim().length>5);
+      if(bloques.length>1){ bloques.forEach(procesarBloque); }
+      else {
+        // Línea por línea
+        textoUnido.split('\n').map(l=>l.trim()).filter(l=>l.length>5).forEach((linea,i,arr)=>{
+          if(/^[-=_\s|]+$/.test(linea)) return;
+          procesarBloque(linea);
+          // Si la línea sola no tiene 2 fechas, intentar combinada con siguiente
+          if(!rows.length || rows[rows.length-1].desde===''){
+            if(i+1<arr.length) procesarBloque(linea+' '+arr[i+1]);
+          }
+        });
+      }
+      return rows;
+    }
+
+    function mailImportAbrir(){
+      if(!staticCache.operadores) loadStaticData();
+      $('mailImportTexto').value='';
+      $('mailImportMsg').style.display='none';
+      $('mailImportPreviewWrap').style.display='none';
+      mailImportRows=[];
+      $('modalImportMail').classList.add('show');
+    }
+
+    function mailImportCerrar(){ $('modalImportMail').classList.remove('show'); }
+
+    function mailImportShowMsg(txt, isError){
+      const el=$('mailImportMsg');
+      el.textContent=txt; el.style.display='block';
+      el.style.background=isError?'#fee2e2':'#dbeafe';
+      el.style.color=isError?'#b91c1c':'#1e40af';
+    }
+
+    function mailImportInterpretar(){
+      const textoRaw=$('mailImportTexto').value.trim();
+      if(!textoRaw){ mailImportShowMsg('Pegá el texto del mail primero.',true); return; }
+      const ops=staticCache.operadores||[];
+      if(!ops.length){ mailImportShowMsg('Cargando operadores... intentá de nuevo.',true); loadStaticData(); return; }
+
+      const refYear=vacState.año||new Date().getFullYear();
+
+      let rows;
+      if(mailEsTabla(textoRaw)){
+        rows=mailParsearTabla(textoRaw, refYear);
+      } else {
+        rows=mailParsearProsa(textoRaw, refYear);
+      }
+
+      // Deduplicar por opId+desde
+      const seen=new Set();
+      mailImportRows=rows.filter(r=>{
+        const k=(r.opId||r.nombreDetectado)+'|'+r.desde;
+        if(seen.has(k)) return false; seen.add(k); return true;
+      });
+
+      if(!mailImportRows.length){
+        mailImportShowMsg('No se detectaron registros con fechas. Revisá el formato.',true);
+        return;
+      }
+
+      const sinMatch=mailImportRows.filter(r=>!r.matched).length;
+      mailImportShowMsg(`${mailImportRows.length} registro(s) detectados.${sinMatch?' ⚠️ '+sinMatch+' sin operador.':''}`,false);
+
+      const tipos=vacGetTipos();
+      const tiposOpts=tipos.map(t=>`<option value="${escapeAttr(t.nombre)}">${escapeHtml(t.nombre)}</option>`).join('');
+
+      $('mailImportPreviewBody').innerHTML=mailImportRows.map((r,idx)=>{
+        const cls=r.matched?'con-match':'sin-match';
+        const badge=r.matched?'✅':'⚠️';
+        const nombre=r.matched
+          ? `<span class="nombre-match">${escapeHtml(r.nombreOp)}</span>`
+          : `<span class="nombre-no-match">⚠️ No encontrado<br><small style="color:var(--muted);font-weight:400">${escapeHtml(r.nombreDetectado)}</small></span>`;
+        const selTipo=tiposOpts.replace(`value="${escapeAttr(r.tipo)}"`,`value="${escapeAttr(r.tipo)}" selected`);
+        return `<tr class="${cls}" id="mirow-${idx}">
+          <td style="text-align:center;font-size:14px">${badge}</td>
+          <td>${nombre}</td>
+          <td style="color:var(--muted);font-size:11px">${escapeHtml(r.legajo||'-')}</td>
+          <td><select data-idx="${idx}" data-field="tipo" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px">${selTipo}</select></td>
+          <td><input type="date" value="${escapeAttr(r.desde)}" data-idx="${idx}" data-field="desde" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px"></td>
+          <td><input type="date" value="${escapeAttr(r.hasta)}" data-idx="${idx}" data-field="hasta" onchange="mailImportUpdateRow(this)" style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:11px;background:var(--panel);color:var(--text);padding:0 4px"></td>
+          <td><button onclick="mailImportEliminarRow(${idx})" style="border:none;background:none;color:var(--danger);font-size:15px;cursor:pointer" title="Eliminar">🗑️</button></td>
+        </tr>`;
+      }).join('');
+
+      $('mailImportPreviewTitle').innerHTML=`<b>${mailImportRows.length}</b> registro(s) detectados${sinMatch?` — <span style="color:#b45309">⚠️ ${sinMatch} sin operador (ignorados al guardar)</span>`:''}`;
+      $('mailImportPreviewWrap').style.display='block';
+    }
+
+    function mailImportUpdateRow(el){
+      const idx=parseInt(el.dataset.idx), field=el.dataset.field;
+      if(mailImportRows[idx]) mailImportRows[idx][field]=el.value;
+    }
+
+    function mailImportEliminarRow(idx){
+      mailImportRows[idx]=null;
+      const tr=document.getElementById('mirow-'+idx);
+      if(tr) tr.remove();
+    }
+
+    async function mailImportConfirmar(){
+      const validos=mailImportRows.filter(r=>r&&r.matched&&r.opId&&r.desde&&r.hasta);
+      if(!validos.length){ mailImportShowMsg('No hay registros con operador encontrado.',true); return; }
+      mailImportShowMsg(`Guardando ${validos.length} registro(s)...`,false);
+      try{
+        const ops=staticCache.operadores||[];
+        const cambios={};
+        for(const r of validos){
+          const op=ops.find(o=>o.id===r.opId); if(!op) continue;
+          if(!cambios[r.opId]) cambios[r.opId]=[...(op.licencias||[])];
+          const overlap=cambios[r.opId].find(p=>r.desde<=p.hasta&&r.hasta>=p.desde);
+          if(overlap){ console.warn(`Superposición ${op.nombre}: ${r.desde}-${r.hasta}`); continue; }
+          cambios[r.opId].push({tipo:r.tipo,desde:r.desde,hasta:r.hasta,notas:''});
+          cambios[r.opId].sort((a,b)=>a.desde.localeCompare(b.desde));
+        }
+        const batch=db.batch();
+        for(const [opId,licencias] of Object.entries(cambios)){
+          batch.update(db.collection('operadores').doc(opId),{licencias});
+          const op=ops.find(o=>o.id===opId); if(op) op.licencias=licencias;
+        }
+        await batch.commit();
+        mailImportShowMsg(`✅ ${Object.keys(cambios).length} operador(es) actualizados.`,false);
+        setTimeout(()=>{ mailImportCerrar(); vacRenderGantt(); renderAll(); },1200);
+      }catch(e){ mailImportShowMsg('Error: '+e.message,true); }
+    }
+
+    $('modalImportMail').addEventListener('click',e=>{ if(e.target===$('modalImportMail')) mailImportCerrar(); });
 </script>
 </body>
 </html>
