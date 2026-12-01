@@ -614,6 +614,8 @@ function pickTipo(tipo){
   edits[opIdx+'_'+day0]=tipo;
   renderOpts(tipo);
   renderGrilla();
+  // Ausencias: guardar inmediatamente + auto-relevo
+  if(['VAC','ENF','LI','FDO'].includes(tipo)) guardarTurno();
 }
 
 async function guardarTurno(){
