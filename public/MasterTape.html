@@ -28,6 +28,7 @@
     .kLI {background:#c850a0;color:#fff}
     .k-  {background:transparent;color:#4b5263;box-shadow:inset 0 0 0 1px #262b36}
     .sel {outline:2px solid #fff;outline-offset:2px}
+    .k-del{outline:2px solid #e8193a !important;outline-offset:-2px;opacity:.55}
     .unpub{opacity:.45}
     .chg {box-shadow:inset 0 -3px 0 #ffffff}
     /* header */
@@ -175,6 +176,7 @@
       <button class="btn-sm" onclick="abrirPubModal()">Publicar hasta…</button>
       <button class="btn-sm" onclick="irHoy()">Hoy</button>
       <button class="btn-sm" onclick="cargarMes()">↺ Recargar</button>
+      <button class="btn-sm" id="btnDeleteMode" onclick="toggleDeleteMode()">Borrar celdas</button>
     </div>
   </div>
   <div class="content">
@@ -227,6 +229,12 @@
   </div>
 </div>
 
+<!-- barra flotante borrado -->
+<div id="deleteBar" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b1f29;border:1px solid #e8193a;border-radius:14px;padding:12px 20px;display:flex;align-items:center;gap:14px;z-index:200;box-shadow:0 6px 32px #000a">
+  <span id="deleteCount" style="font:700 16px 'Barlow Condensed',sans-serif;color:#e9ecf2">0 turnos</span>
+  <button class="btn-sm btn-primary" id="btnBorrarConf" onclick="borrarSeleccion()">Borrar</button>
+  <button class="btn-sm" onclick="cancelDeleteMode()">Cancelar</button>
+</div>
 
 <!-- ===== ROTACIONES ===== -->
 <div class="tab-pane" id="tabRotaciones">
@@ -311,6 +319,8 @@ let mesActual=new Date(), mesActual_y=mesActual.getFullYear(), mesActual_m=mesAc
 let turnosCache={}, pubHasta=null;
 let selState=null; // {opIdx, day0} day0=0-indexed
 let edits={}; // key="opIdx_day0" → tipo
+let deleteModeOn=false;
+let deleteSet=new Set(); // IDs de Firestore a borrar
 
 auth.onAuthStateChanged(u=>{
   if(_authChecked)return; _authChecked=true;
@@ -363,6 +373,75 @@ function getRotacion(opIdx, fechaStr){
   const ciclo=rot.dias.length;
   const day=((diff%ciclo)+ciclo)%ciclo;
   return rot.dias[day];
+}
+
+function toggleDeleteMode(){
+  deleteModeOn=!deleteModeOn;
+  deleteSet.clear();
+  document.getElementById('btnDeleteMode').classList.toggle('btn-primary',deleteModeOn);
+  updateDeleteBar();
+  renderGrilla();
+}
+function cancelDeleteMode(){
+  deleteModeOn=false;
+  deleteSet.clear();
+  document.getElementById('btnDeleteMode').classList.remove('btn-primary');
+  document.getElementById('deleteBar').style.display='none';
+  renderGrilla();
+}
+function toggleDeleteCell(id){
+  if(deleteSet.has(id))deleteSet.delete(id);
+  else deleteSet.add(id);
+  updateDeleteBar();
+  renderGrilla();
+}
+function toggleColumna(d){
+  const y=mesActual_y,mo=mesActual_m,fecha=toYMD(y,mo,d);
+  const ids=OPS.filter(op=>op.legajo!=='RELEVO').map(op=>`MASTER_TAPE_${op.legajo}_${fecha}`).filter(id=>turnosCache[id]);
+  const allIn=ids.every(id=>deleteSet.has(id));
+  ids.forEach(id=>allIn?deleteSet.delete(id):deleteSet.add(id));
+  updateDeleteBar();
+  renderGrilla();
+}
+function toggleFila(oi){
+  const y=mesActual_y,mo=mesActual_m,nd=diasEnMes(y,mo),op=OPS[oi];
+  const ids=[];
+  for(let d=1;d<=nd;d++){const id=`MASTER_TAPE_${op.legajo}_${toYMD(y,mo,d)}`;if(turnosCache[id])ids.push(id);}
+  const allIn=ids.every(id=>deleteSet.has(id));
+  ids.forEach(id=>allIn?deleteSet.delete(id):deleteSet.add(id));
+  updateDeleteBar();
+  renderGrilla();
+}
+function updateDeleteBar(){
+  const bar=document.getElementById('deleteBar');
+  if(!deleteModeOn){bar.style.display='none';return;}
+  bar.style.display='flex';
+  document.getElementById('deleteCount').textContent=`${deleteSet.size} turno${deleteSet.size!==1?'s':''}`;
+  document.getElementById('btnBorrarConf').disabled=deleteSet.size===0;
+}
+async function borrarSeleccion(){
+  if(!currentUser||deleteSet.size===0)return;
+  const n=deleteSet.size;
+  if(!confirm(`¿Borrar ${n} turno(s) de Firestore? Esta acción no se puede deshacer.`))return;
+  const btn=document.getElementById('btnBorrarConf');
+  btn.disabled=true;btn.textContent='Borrando…';
+  try{
+    const batch=db.batch();
+    deleteSet.forEach(id=>{
+      batch.delete(db.collection('turnos').doc(id));
+      delete turnosCache[id];
+    });
+    await batch.commit();
+    deleteSet.clear();
+    deleteModeOn=false;
+    document.getElementById('btnDeleteMode').classList.remove('btn-primary');
+    document.getElementById('deleteBar').style.display='none';
+    showMsg(`${n} turno(s) borrados ✓`);
+    renderGrilla();
+  }catch(e){
+    btn.disabled=false;btn.textContent='Borrar';
+    showMsg('Error: '+e.message,true);
+  }
 }
 
 function renderRotaciones(){
@@ -421,24 +500,31 @@ function renderGrilla(){
     // feriados (simplificado — puede expandirse)
     let cls='day-hdr'+(we?' day-wknd':'')+(d===pubDia?' day-pub-mark':'');
     let st=esHoy?';background:#1e2a4a;color:#7eb3ff':'';
-    html+=`<div class="${cls}" style="${st}"><span>${DOW[dw]}</span><b>${d}</b></div>`;
+    const dclk=deleteModeOn?` onclick="toggleColumna(${d})" style="${st};cursor:pointer"`:` style="${st}"`;
+    html+=`<div class="${cls}"${dclk}><span>${DOW[dw]}</span><b>${d}</b></div>`;
   }
   html+='</div>';
 
   // Filas operadores
   OPS.forEach((op,oi)=>{
     html+=`<div class="g-row" style="grid-template-columns:${cols}">`;
-    html+=`<div class="g-name"><strong>${esc(op.nombre)}</strong><small>${esc(op.leg_txt)}</small></div>`;
+    const nclk=deleteModeOn?` onclick="toggleFila(${oi})" style="cursor:pointer"`:''
+    html+=`<div class="g-name"${nclk}><strong>${esc(op.nombre)}</strong><small>${esc(op.leg_txt)}</small></div>`;
     for(let d=1;d<=nd;d++){
       const day0=d-1, key=oi+'_'+day0;
       const fecha=toYMD(y,mo,d);
       const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
       const turno=turnosCache[id], editado=!!edits[key];
       const tipo=getTipo(oi,day0), cl=CLS[tipo]||'k-';
-      const sel=(selState&&selState.opIdx===oi&&selState.day0===day0)?' sel':'';
-      const cambio=(turno&&turno.origen==='manual')||editado?' chg':'';
       const noPubl=d>pubDia?' unpub':'';
-      html+=`<button class="k ${cl}${sel}${cambio}${noPubl}" onclick="selectCell(${oi},${day0})" title="${esc(op.nombre)} ${d}/${mo+1}: ${esc(NAME[tipo]||tipo)}">${LBL[tipo]||tipo}</button>`;
+      if(deleteModeOn){
+        const isSelected=deleteSet.has(id);
+        html+=`<button class="k ${cl}${isSelected?' k-del':''}${noPubl}" onclick="toggleDeleteCell('${id}')" title="${esc(op.nombre)} ${d}/${mo+1}">${LBL[tipo]||tipo}</button>`;
+      } else {
+        const sel=(selState&&selState.opIdx===oi&&selState.day0===day0)?' sel':'';
+        const cambio=(turno&&turno.origen==='manual')||editado?' chg':'';
+        html+=`<button class="k ${cl}${sel}${cambio}${noPubl}" onclick="selectCell(${oi},${day0})" title="${esc(op.nombre)} ${d}/${mo+1}: ${esc(NAME[tipo]||tipo)}">${LBL[tipo]||tipo}</button>`;
+      }
     }
     html+='</div>';
   });
