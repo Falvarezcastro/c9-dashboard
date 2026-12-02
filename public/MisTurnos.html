@@ -188,6 +188,7 @@ let currentUser=null, opData=null;
 let mes=new Date(), mesY=mes.getFullYear(), mesM=mes.getMonth();
 let cachedFerDates=[], cachedFerManual=[], cachedFerExcluidos=[];
 let _cachePanel=null; // {cache, legajo, nd, hoyStr, saldoData}
+let pubHasta=null; // "YYYY-MM-DD" — último día publicado por admin
 
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toYMD(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
@@ -283,11 +284,15 @@ async function cargarTodo(){
   const cache={};
   snaps.forEach(s=>{if(s.exists)cache[s.id]={...s.data()};});
 
-  // Cargar saldos propios
+  // Cargar saldos propios + pub_hasta
   let saldoData={};
   try{
-    const sSnap=await db.collection('master_tape_config').doc(legajo).get();
+    const [sSnap, metaSnap]=await Promise.all([
+      db.collection('master_tape_config').doc(legajo).get(),
+      db.collection('master_tape_config').doc('_meta').get()
+    ]);
     if(sSnap.exists)saldoData=sSnap.data();
+    pubHasta=metaSnap.exists?(metaSnap.data().pub_hasta||null):null;
   }catch(e){}
 
   _cachePanel={cache, legajo, nd, hoyStr, saldoData};
@@ -359,6 +364,10 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
     html+=`<div style="${nameStyle}">${esc(op.nombre)}</div>`;
     for(let d=1;d<=nd;d++){
       const fecha=toYMD(mesY,mesM,d);
+      if(pubHasta&&fecha>pubHasta){
+        html+=`<div class="k k-" style="opacity:.25" title="Sin publicar"></div>`;
+        continue;
+      }
       const id=`MASTER_TAPE_${lg}_${fecha}`;
       const t=cache[id];
       const tipo=t?.tipo||'-';
@@ -373,9 +382,15 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
 }
 
 function cambiarMes(dir){
-  mesM+=dir;
-  if(mesM<0){mesM=11;mesY--;}
-  else if(mesM>11){mesM=0;mesY++;}
+  let ny=mesY, nm=mesM+dir;
+  if(nm<0){nm=11;ny--;}
+  else if(nm>11){nm=0;ny++;}
+  // No navegar más allá del mes publicado
+  if(dir>0&&pubHasta){
+    const primerDiaNuevo=`${ny}-${String(nm+1).padStart(2,'0')}-01`;
+    if(primerDiaNuevo>pubHasta)return;
+  }
+  mesY=ny; mesM=nm;
   if(opData){
     cargarFeriados().then(()=>cargarTodo());
   }
