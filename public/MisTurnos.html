@@ -22,11 +22,16 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
 
 /* Grilla */
 .grilla-wrap{background:#151820;border:1px solid #222734;border-radius:12px;padding:20px}
-.grilla-scroll{overflow-x:auto}
 .grilla-wrap h2{font:700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8d96a6;margin-bottom:14px}
-.g{display:grid;gap:3px}
-.g-row{display:contents}
-.day-hdr{display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 10px Barlow,sans-serif;color:#6b7486;padding:4px 2px;min-width:34px;border-radius:4px}
+.grilla-layout{display:flex}
+.g-names{flex:0 0 160px;display:flex;flex-direction:column;gap:3px}
+.g-name-corner{height:40px;flex-shrink:0}
+.g-name-cell{height:34px;display:flex;align-items:center;padding:0 4px;border-radius:4px;font:600 13px Barlow,sans-serif;color:#e9ecf2}
+.g-name-cell.otro{font-weight:400;color:#8d96a6}
+.g-days{overflow-x:auto;flex:1;min-width:0}
+.g-days-inner{display:inline-flex;flex-direction:column;gap:3px;min-width:100%}
+.g-hdr-row,.g-row{display:flex;gap:3px}
+.day-hdr{display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 10px Barlow,sans-serif;color:#6b7486;padding:4px 2px;width:34px;height:40px;border-radius:4px;flex-shrink:0}
 .day-hdr b{font:700 13px Barlow,sans-serif;color:#8d96a6}
 .day-hdr.day-wknd{color:#8d96a6}
 .day-hdr.day-wknd b{color:#c4a855}
@@ -34,7 +39,7 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
 .day-hdr.day-fer b{color:#c8d060}
 .day-hdr.day-hoy{background:#1e2a4a}
 .day-hdr.day-hoy b{color:#7eb3ff}
-.k{display:flex;align-items:center;justify-content:center;height:34px;min-width:34px;border-radius:6px;font:700 11px Barlow,sans-serif;border:none;cursor:default}
+.k{display:flex;align-items:center;justify-content:center;height:34px;width:34px;flex-shrink:0;border-radius:6px;font:700 11px Barlow,sans-serif;border:none;cursor:default}
 .k-{background:#1a1f2e;color:#3a4258}
 .k-M{background:#1a3a5c;color:#7eb3ff}
 .k-T{background:#1a3a1a;color:#5fe08f}
@@ -143,7 +148,7 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
       <!-- Grilla primero -->
       <div class="grilla-wrap">
         <h2>Turnos del mes</h2>
-        <div class="grilla-scroll"><div id="grillaInner"></div></div>
+        <div id="grillaInner"></div>
       </div>
       <!-- Panel resumen -->
       <div class="panel-detalle visible" id="panelDetalle">
@@ -341,20 +346,7 @@ function renderSaldos(s, cache, legajo, nd, hoyStr){
 }
 
 function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
-  const cols=`160px repeat(${nd},34px)`;
-  let html=`<div style="display:grid;grid-template-columns:${cols};gap:3px">`;
-
-  // Header días — esquina sticky
-  html+='<div style="position:sticky;left:0;z-index:2;background:#151820"></div>';
-  for(let d=1;d<=nd;d++){
-    const fecha=toYMD(mesY,mesM,d);
-    const dw=new Date(mesY,mesM,d).getDay();
-    const we=dw===0||dw===6, fer=esFeriado(fecha), hoy=fecha===hoyStr;
-    let cls='day-hdr'+(we?' day-wknd':'')+(fer?' day-fer':'')+(hoy?' day-hoy':'');
-    html+=`<div class="${cls}"><span>${DOW[dw]}</span><b>${d}</b></div>`;
-  }
-
-  // Filas: propio primero, resto en orden de Firestore (sin duplicar)
+  // Filas: propio primero, resto en orden
   const opsARender=[];
   if(todosOps&&todosOps.length>0){
     const propio=todosOps.find(o=>String(o.legajo||o._id)===String(legajo));
@@ -363,18 +355,40 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
   }else{
     opsARender.push(opData);
   }
+
+  // Columna izquierda: nombres (fija, no scrollea)
+  let namesHtml='<div class="g-names"><div class="g-name-corner"></div>';
   opsARender.forEach(op=>{
     const lg=String(op.legajo||op._id);
     const esPropio=lg===String(legajo);
-    const stickyBase='position:sticky;left:0;z-index:1;background:#151820;';
-    const nameStyle=esPropio
-      ?`${stickyBase}font:600 13px Barlow,sans-serif;color:#e9ecf2;padding:0 4px;display:flex;align-items:center;border-left:2px solid #3a6adf;`
-      :`${stickyBase}font:400 13px Barlow,sans-serif;color:#8d96a6;padding:0 4px;display:flex;align-items:center;border-left:2px solid transparent;`;
-    html+=`<div style="${nameStyle}">${esc(op.nombre)}</div>`;
+    const borde=esPropio?'border-left:2px solid #3a6adf':'border-left:2px solid transparent';
+    namesHtml+=`<div class="g-name-cell${esPropio?'':' otro'}" style="${borde}">${esc(op.nombre)}</div>`;
+  });
+  namesHtml+='</div>';
+
+  // Columna derecha: días (scrollea horizontal)
+  let daysHtml='<div class="g-days"><div class="g-days-inner">';
+
+  // Fila de headers
+  daysHtml+='<div class="g-hdr-row">';
+  for(let d=1;d<=nd;d++){
+    const fecha=toYMD(mesY,mesM,d);
+    const dw=new Date(mesY,mesM,d).getDay();
+    const we=dw===0||dw===6, fer=esFeriado(fecha), hoy=fecha===hoyStr;
+    let cls='day-hdr'+(we?' day-wknd':'')+(fer?' day-fer':'')+(hoy?' day-hoy':'');
+    daysHtml+=`<div class="${cls}"><span>${DOW[dw]}</span><b>${d}</b></div>`;
+  }
+  daysHtml+='</div>';
+
+  // Filas de turnos
+  opsARender.forEach(op=>{
+    const lg=String(op.legajo||op._id);
+    const esPropio=lg===String(legajo);
+    daysHtml+='<div class="g-row">';
     for(let d=1;d<=nd;d++){
       const fecha=toYMD(mesY,mesM,d);
       if(pubHasta&&fecha>pubHasta){
-        html+=`<div class="k k-" style="opacity:.25" title="Sin publicar"></div>`;
+        daysHtml+=`<div class="k k-" style="opacity:.25" title="Sin publicar"></div>`;
         continue;
       }
       const id=`MASTER_TAPE_${lg}_${fecha}`;
@@ -382,12 +396,13 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
       const tipo=t?.tipo||'-';
       const cl=CLS[tipo]||'k-';
       const hoyClass=fecha===hoyStr&&esPropio?' k-hoy':'';
-      html+=`<div class="k ${cl}${hoyClass}" title="${esc(NAME[tipo]||tipo)} · ${esc(op.nombre)} · ${d}/${mesM+1}">${LBL[tipo]||tipo}</div>`;
+      daysHtml+=`<div class="k ${cl}${hoyClass}" title="${esc(NAME[tipo]||tipo)} · ${esc(op.nombre)} · ${d}/${mesM+1}">${LBL[tipo]||tipo}</div>`;
     }
+    daysHtml+='</div>';
   });
 
-  html+='</div>';
-  document.getElementById('grillaInner').innerHTML=html;
+  daysHtml+='</div></div>';
+  document.getElementById('grillaInner').innerHTML=`<div class="grilla-layout">${namesHtml}${daysHtml}</div>`;
 }
 
 function cambiarMes(dir){
