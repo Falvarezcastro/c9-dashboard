@@ -709,8 +709,22 @@
       <input type="email" id="usuarioPermisoEmail" placeholder="ej: pablo@c9.com">
     </div>
     <div class="form-group">
-      <label>UID de Authentication (opcional)</label>
-      <input type="text" id="usuarioPermisoUid" placeholder="Pegá acá el UID si ya lo creaste en Authentication">
+      <label>UID de Authentication (auto-completa al crear cuenta)</label>
+      <input type="text" id="usuarioPermisoUid" placeholder="Se llena automáticamente al crear la cuenta">
+    </div>
+    <div class="form-group" id="authCreateBox" style="background:#f0f9ff;border:2px solid #bae6fd;border-radius:10px;padding:14px;margin-top:4px;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px;">
+        <input type="checkbox" id="crearAuth" onchange="toggleAuthFields()" style="width:16px;height:16px;">
+        <span style="font-weight:700;color:#0369a1;">Crear cuenta en Authentication</span>
+      </label>
+      <div id="authFields" style="display:none;">
+        <label style="font-size:12px;color:#64748b;text-transform:uppercase;font-weight:700;">Contraseña inicial</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+          <input type="text" id="usuarioPermisoPassword" placeholder="mínimo 6 caracteres" style="flex:1;padding:10px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;">
+          <button type="button" onclick="generarPassword()" style="padding:10px 12px;background:#0369a1;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;white-space:nowrap;">Generar</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:11px;color:#64748b;">Se crea la cuenta en Firebase Auth y se llena el UID automáticamente.</p>
+      </div>
     </div>
     <div class="form-group">
       <label>Grupo</label>
@@ -1233,6 +1247,36 @@ function fillUsuarioGrupoSelect(selected=''){
   sel.innerHTML = opcionesGrupo(selected);
 }
 
+function toggleAuthFields(){
+  const checked = $('crearAuth').checked;
+  $('authFields').style.display = checked ? 'block' : 'none';
+}
+
+function generarPassword(){
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$';
+  let pass = '';
+  for(let i=0;i<10;i++) pass += chars[Math.floor(Math.random()*chars.length)];
+  $('usuarioPermisoPassword').value = pass;
+  $('usuarioPermisoPassword').select();
+  document.execCommand('copy');
+  alert('Contraseña generada y copiada al portapapeles:\n' + pass);
+}
+
+async function crearCuentaAuth(email, password){
+  // Usa app secundaria para no desloguear al admin actual
+  let secondApp = null;
+  try {
+    secondApp = firebase.initializeApp(firebase.app().options, 'tempAuthCreator_' + Date.now());
+    const secondAuth = secondApp.auth();
+    const cred = await secondAuth.createUserWithEmailAndPassword(email, password);
+    const uid = cred.user.uid;
+    await secondAuth.signOut();
+    return uid;
+  } finally {
+    if(secondApp) secondApp.delete().catch(()=>{});
+  }
+}
+
 function openUsuarioModal(){
   $('modalUsuarioPermisoTitle').textContent = 'Nuevo usuario Firestore';
   $('usuarioPermisoEditId').value = '';
@@ -1240,6 +1284,10 @@ function openUsuarioModal(){
   $('usuarioPermisoId').disabled = false;
   $('usuarioPermisoEmail').value = '';
   $('usuarioPermisoUid').value = '';
+  $('usuarioPermisoPassword').value = '';
+  $('crearAuth').checked = false;
+  $('authFields').style.display = 'none';
+  $('authCreateBox').style.display = 'block';
   $('usuarioPermisoActivo').value = 'true';
   fillUsuarioGrupoSelect('');
   $('usuarioPermisoDeleteBtn').style.display = 'none';
@@ -1255,6 +1303,10 @@ function editUsuarioPermiso(id){
   $('usuarioPermisoId').disabled = true;
   $('usuarioPermisoEmail').value = u.email || '';
   $('usuarioPermisoUid').value = u.uid || '';
+  $('crearAuth').checked = false;
+  $('authFields').style.display = 'none';
+  // Al editar, ocultar el box de crear cuenta (ya existe)
+  $('authCreateBox').style.display = u.uid ? 'none' : 'block';
   $('usuarioPermisoActivo').value = u.activo !== false ? 'true' : 'false';
   fillUsuarioGrupoSelect(u.grupo || '');
   $('usuarioPermisoDeleteBtn').style.display = '';
@@ -1265,15 +1317,32 @@ async function saveUsuarioPermiso(){
   const editId = $('usuarioPermisoEditId').value.trim();
   const rawId = editId || $('usuarioPermisoId').value.trim();
   const email = $('usuarioPermisoEmail').value.trim();
-  const uid = $('usuarioPermisoUid').value.trim();
+  let uid = $('usuarioPermisoUid').value.trim();
   const grupoId = $('usuarioPermisoGrupo').value;
   const activo = $('usuarioPermisoActivo').value === 'true';
+  const crearCuenta = !editId && $('crearAuth').checked;
+  const password = crearCuenta ? $('usuarioPermisoPassword').value.trim() : '';
+
+  if(!email){ alert('Email requerido'); return; }
+
+  // Crear cuenta Auth primero si está activado
+  if(crearCuenta){
+    if(password.length < 6){ alert('La contraseña debe tener al menos 6 caracteres'); return; }
+    try {
+      showMsgGruposUsuarios('Creando cuenta en Authentication...', false);
+      uid = await crearCuentaAuth(email, password);
+      $('usuarioPermisoUid').value = uid;
+    } catch(err){
+      showMsgGruposUsuarios('Error creando cuenta Auth: ' + err.message, true);
+      return;
+    }
+  }
+
   // Los UID distinguen mayúsculas: al editar se usa el id tal cual, y un usuario nuevo
   // se guarda por UID si se cargó. Solo se normalizan los ids escritos a mano.
   const pareceUid = /^[A-Za-z0-9]{28}$/.test(rawId);
   const docId = editId || uid || (pareceUid ? rawId : rawId.toLowerCase().replace(/\s+/g, '_'));
   if(!docId){ alert('ID del documento requerido'); return; }
-  if(!email){ alert('Email requerido'); return; }
   if(!editId && allUsuariosPermisos.some(u => u.id === docId)){
     alert('Ya existe un perfil con ese ID. Editalo desde la lista.');
     return;
@@ -1306,7 +1375,12 @@ async function saveUsuarioPermiso(){
     await auditLog.wrappedSetMerge('usuarios', docId, data);
     closeModal('modalUsuarioPermiso');
     await loadGruposUsuarios(true);
-    showMsgGruposUsuarios('✅ Usuario Firestore guardado', false);
+    if(crearCuenta){
+      showMsgGruposUsuarios(`✅ Cuenta creada en Auth + perfil guardado. UID: ${uid}`, false);
+      alert(`✅ Cuenta creada exitosamente.\n\nEmail: ${email}\nContraseña: ${password}\n\nGuardá esta contraseña — no se puede recuperar.`);
+    } else {
+      showMsgGruposUsuarios('✅ Usuario Firestore guardado', false);
+    }
   } catch(err){
     showMsgGruposUsuarios('Error guardando usuario: ' + err.message, true);
   }
