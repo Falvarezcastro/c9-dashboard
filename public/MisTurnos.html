@@ -204,6 +204,19 @@ let cachedFerDates=[], cachedFerManual=[], cachedFerExcluidos=[];
 let _cachePanel=null; // {cache, legajo, nd, hoyStr, saldoData}
 let pubHasta=null; // "YYYY-MM-DD" — último día publicado por admin
 
+// Timeout de sesión: 8 horas de inactividad → logout automático
+const SESSION_TIMEOUT_MS = 8 * 60 * 60 * 1000;
+let _sessionTimer=null;
+function resetSessionTimer(){
+  clearTimeout(_sessionTimer);
+  _sessionTimer=setTimeout(()=>{
+    if(currentUser){auth.signOut();}
+  }, SESSION_TIMEOUT_MS);
+}
+['click','keydown','touchstart','scroll'].forEach(ev=>
+  document.addEventListener(ev, resetSessionTimer, {passive:true})
+);
+
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toYMD(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
 function diasEnMes(y,m){return new Date(y,m+1,0).getDate();}
@@ -215,8 +228,13 @@ function esFeriado(f){
 }
 
 auth.onAuthStateChanged(async u=>{
-  if(!u){document.getElementById('loginWrap').style.display='flex';return;}
+  if(!u){
+    clearTimeout(_sessionTimer);
+    document.getElementById('loginWrap').style.display='flex';
+    return;
+  }
   currentUser=u;
+  resetSessionTimer();
   document.getElementById('loginWrap').style.display='none';
   document.getElementById('appWrap').style.display='block';
   document.getElementById('spinner').style.display='block';
