@@ -196,7 +196,8 @@
       { id:"Control_Fichadas_Sonido", aliases:["Control_Fichadas_Sonido","Sonido_Fichadas"], file:"Control_Fichadas_Sonido.html", title:"Sonido", icon:"🎧", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de SONIDO." },
       { id:"Control_Fichadas_Camaras", aliases:["Control_Fichadas_Camaras","Camaras_Fichadas","Control_Fichadas_Camera"], file:"Control_Fichadas_Camaras.html", title:"Cámaras", icon:"📷", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de CAMARAS." },
       { id:"Control_Fichadas_Video", aliases:["Control_Fichadas_Video","Video_Fichadas"], file:"Control_Fichadas_Video.html", title:"Video", icon:"🎬", group:"Control de fichadas", desc:"Control de fichadas RRHH vs. horarios planificados de VIDEO." },
-      { id:"MasterTape", aliases:["MasterTape","Master_Tape"], file:"MasterTape.html", title:"Master Tape", icon:"🎞️", group:"Operación diaria", desc:"Planificación y carga diaria de Master Tape." }
+      { id:"MasterTape", aliases:["MasterTape","Master_Tape"], file:"MasterTape.html", title:"Master Tape", icon:"🎞️", group:"Operación diaria", desc:"Planificación y carga diaria de Master Tape." },
+      { id:"MisTurnos", aliases:["MisTurnos","Mis_Turnos"], file:"MisTurnos.html", title:"Mis Turnos", icon:"📅", group:"Operación diaria", desc:"Vista personal de turnos y saldos de FCO para operadores de Master Tape." }
     ];
 
     let currentUser = null;
@@ -232,7 +233,8 @@
       Panol:{area:"Pañol",parte:"Abrir"}, Panol_vista:{area:"Pañol",parte:"Vista"},
       Estudios:{lista:"Consultas"}, Empleados_consulta:{lista:"Consultas"}, Asignaciones:{lista:"Consultas"},
       Estudios_admin:{lista:"Administración"}, Base_de_datos:{lista:"Administración"}, Limpieza:{lista:"Administración"},
-      MasterTape:{area:"Master Tape",parte:"Abrir"}
+      MasterTape:{area:"Master Tape",parte:"Abrir"},
+      MisTurnos:{area:"Master Tape",parte:"Mis Turnos"}
     };
 
     const AREAS = [

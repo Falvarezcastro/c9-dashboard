@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mis Turnos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:100vh}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#111520;border-bottom:1px solid #1e2434}
+.top-bar h1{font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#e9ecf2}
+.top-bar .sub{font:400 12px Barlow,sans-serif;color:#6b7486;margin-top:2px}
+.btn-link{background:none;border:1px solid #2a3040;border-radius:8px;color:#8d96a6;cursor:pointer;font:400 13px Barlow,sans-serif;padding:6px 14px}
+.btn-link:hover{color:#e9ecf2;border-color:#4a5568}
+.nav-mes{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#111520;border-bottom:1px solid #1e2434}
+.nav-mes button{background:none;border:none;color:#8d96a6;cursor:pointer;font-size:20px;padding:0 4px;line-height:1}
+.nav-mes button:hover{color:#e9ecf2}
+.nav-mes .mes-label{font:700 18px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;min-width:160px;text-align:center}
+.content{padding:20px;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+
+/* Grilla */
+.grilla-wrap{background:#151820;border:1px solid #222734;border-radius:12px;padding:20px;overflow-x:auto}
+.grilla-wrap h2{font:700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8d96a6;margin-bottom:14px}
+.g{display:grid;gap:3px}
+.g-row{display:contents}
+.day-hdr{display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 10px Barlow,sans-serif;color:#6b7486;padding:4px 2px;min-width:34px;border-radius:4px}
+.day-hdr b{font:700 13px Barlow,sans-serif;color:#8d96a6}
+.day-hdr.day-wknd{color:#8d96a6}
+.day-hdr.day-wknd b{color:#c4a855}
+.day-hdr.day-fer{background:#1e2010;color:#a0a860}
+.day-hdr.day-fer b{color:#c8d060}
+.day-hdr.day-hoy{background:#1e2a4a}
+.day-hdr.day-hoy b{color:#7eb3ff}
+.k{display:flex;align-items:center;justify-content:center;height:34px;min-width:34px;border-radius:6px;font:700 11px Barlow,sans-serif;border:none;cursor:default}
+.k-{background:#1a1f2e;color:#3a4258}
+.k-M{background:#1a3a5c;color:#7eb3ff}
+.k-T{background:#1a3a1a;color:#5fe08f}
+.k-N{background:#2a1a3a;color:#b07aff}
+.k-12{background:#2d2010;color:#e09050}
+.k-FCO{background:#1e2434;color:#8d96a6}
+.k-FCOX{background:#2a1a1a;color:#ff8080}
+.k-FCOA{background:#1a2a2a;color:#60c0c0}
+.k-VAC{background:#2a2a10;color:#d4c060}
+.k-ENF{background:#2a1010;color:#ff6060}
+.k-FDO{background:#2a1010;color:#ff9090}
+.k-LI{background:#1a2a3a;color:#60a0d0}
+.k-R{background:#1e2434;color:#6b7486}
+.k-hoy{outline:2px solid #3a6adf;outline-offset:-2px}
+.unpub{opacity:.45}
+
+/* Saldos */
+.saldos-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.sal-card{background:#151820;border:1px solid #222734;border-radius:12px;padding:16px 20px}
+.sal-card .label{font:400 12px Barlow,sans-serif;color:#6b7486;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.sal-card .valor{font:700 28px 'Barlow Condensed',sans-serif;color:#e9ecf2}
+.sal-card .sub{font:400 12px Barlow,sans-serif;color:#6b7486;margin-top:4px}
+.sal-card.pend .valor{color:#5fe08f}
+.sal-card.neg .valor{color:#ff8080}
+
+/* Login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0d1017}
+.login-box{background:#151820;border:1px solid #222734;border-radius:16px;padding:36px 32px;width:360px;max-width:95vw}
+.login-box h2{font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:24px;color:#e9ecf2}
+.login-box input{width:100%;height:40px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 12px;font:400 14px Barlow,sans-serif;margin-bottom:12px}
+.login-box input:focus{outline:none;border-color:#3a6adf}
+.btn-primary{background:#3a6adf;border:none;border-radius:8px;color:#fff;cursor:pointer;font:600 14px Barlow,sans-serif;height:40px;width:100%}
+.btn-primary:hover{background:#4a7aef}
+.login-err{color:#ff8080;font-size:13px;margin-top:10px;min-height:20px}
+.msg-bar{position:fixed;top:14px;right:20px;background:#1e2a4a;border:1px solid #3a5adf;border-radius:10px;padding:10px 16px;font:600 13px Barlow,sans-serif;color:#7eb3ff;z-index:999;display:none}
+.msg-bar.err{background:#2a1a1a;border-color:#df3a3a;color:#ff8080}
+.spinner{display:none;color:#6b7486;padding:40px;text-align:center;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <h2>Mis Turnos</h2>
+    <input id="loginEmail" type="email" placeholder="Email" autocomplete="email"/>
+    <input id="loginPass" type="password" placeholder="Contraseña" autocomplete="current-password"/>
+    <button class="btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="appWrap" style="display:none">
+  <div class="top-bar">
+    <div>
+      <h1 id="opNombreLabel">Mis Turnos</h1>
+      <div class="sub" id="opLegajoLabel"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a href="/" style="text-decoration:none"><button class="btn-link">← Panel</button></a>
+      <button class="btn-link" onclick="auth.signOut()">Salir</button>
+    </div>
+  </div>
+  <div class="nav-mes">
+    <button onclick="cambiarMes(-1)">‹</button>
+    <span class="mes-label" id="mesLabel">...</span>
+    <button onclick="cambiarMes(1)">›</button>
+  </div>
+  <div class="content">
+    <div class="spinner" id="spinner">Cargando…</div>
+    <div id="mainContent" style="display:none">
+      <!-- Saldos -->
+      <div class="saldos-wrap" id="saldosWrap"></div>
+      <!-- Grilla -->
+      <div class="grilla-wrap">
+        <h2>Turnos del mes</h2>
+        <div id="grillaInner"></div>
+      </div>
+    </div>
+    <div id="noOp" style="display:none;padding:40px;text-align:center;color:#6b7486;font-size:14px">
+      Tu usuario no tiene un operador asignado en esta área.<br>Avisá a un administrador.
+    </div>
+  </div>
+</div>
+
+<div class="msg-bar" id="msgBar"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAC3JdUn3ufXfJM3zR1AgvbdoeRTOHvdP8",
+  authDomain:"operaciones-746b5.firebaseapp.com",
+  projectId:"operaciones-746b5",
+  storageBucket:"operaciones-746b5.firebasestorage.app",
+  messagingSenderId:"259817619945",
+  appId:"1:259817619945:web:3fb7d890e4a491e6774b78"
+});
+const db=firebase.firestore(), auth=firebase.auth();
+const AREA='MASTER_TAPE';
+
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const LBL={M:'06',T:'14',N:'22','12-20':'12',R:'R',FCO:'F',FCOX:'FX',FCOA:'FA',FDO:'FD',VAC:'V',ENF:'E',LI:'LI','-':'·'};
+const CLS={M:'k-M',T:'k-T',N:'k-N','12-20':'k-12',R:'k-R',FCO:'k-FCO',FCOX:'k-FCOX',FCOA:'k-FCOA',FDO:'k-FDO',VAC:'k-VAC',ENF:'k-ENF',LI:'k-LI'};
+const NAME={M:'06:00 a 14:00',T:'14:00 a 22:00',N:'22:00 a 06:00','12-20':'12:00 a 20:00',FCO:'Franco compensatorio',FCOX:'FCO tomado',FCOA:'FCO acumulado',FDO:'Franco día oficial',VAC:'Vacaciones',ENF:'Enfermedad',LI:'Licencia',R:'Rotación'};
+const TRABAJADOS_TIPOS=new Set(['M','T','N','12-20']);
+
+const FERIADOS={
+  2025:new Set(['2025-01-01','2025-03-03','2025-03-04','2025-03-24','2025-04-02','2025-04-18','2025-05-01','2025-05-02','2025-05-25','2025-06-16','2025-06-20','2025-07-09','2025-08-15','2025-08-17','2025-10-10','2025-11-21','2025-11-24','2025-12-08','2025-12-25']),
+  2026:new Set(['2026-01-01','2026-02-16','2026-02-17','2026-03-23','2026-03-24','2026-04-02','2026-04-03','2026-05-01','2026-05-25','2026-06-15','2026-06-20','2026-07-09','2026-07-10','2026-08-17','2026-10-12','2026-11-09','2026-11-23','2026-12-08','2026-12-25']),
+  2027:new Set(['2027-01-01','2027-02-08','2027-02-09','2027-03-24','2027-04-02','2027-04-23','2027-05-01','2027-05-25','2027-06-20','2027-06-21','2027-07-09','2027-08-16','2027-10-11','2027-11-20','2027-11-22','2027-12-08','2027-12-25']),
+};
+
+let currentUser=null, opData=null;
+let mes=new Date(), mesY=mes.getFullYear(), mesM=mes.getMonth();
+let cachedFerDates=[], cachedFerManual=[], cachedFerExcluidos=[];
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toYMD(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function diasEnMes(y,m){return new Date(y,m+1,0).getDate();}
+function showMsg(txt,err){const b=document.getElementById('msgBar');b.textContent=txt;b.className='msg-bar'+(err?' err':'');b.style.display='block';setTimeout(()=>b.style.display='none',3000);}
+
+function esFeriado(f){
+  if(cachedFerDates.length)return cachedFerDates.includes(f);
+  return (FERIADOS[mesY]||new Set()).has(f);
+}
+
+auth.onAuthStateChanged(async u=>{
+  if(!u){document.getElementById('loginWrap').style.display='flex';return;}
+  currentUser=u;
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('appWrap').style.display='block';
+  document.getElementById('spinner').style.display='block';
+  await cargarOperador();
+});
+
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  document.getElementById('loginErr').textContent='';
+  try{await auth.signInWithEmailAndPassword(email,pass);}
+  catch(e){
+    const c=e.code||'';
+    const msgs={'auth/invalid-credential':'Email o contraseña incorrectos.','auth/wrong-password':'Email o contraseña incorrectos.','auth/user-not-found':'Email o contraseña incorrectos.','auth/invalid-email':'Email inválido.','auth/user-disabled':'Usuario desactivado.'};
+    document.getElementById('loginErr').textContent=msgs[c]||'No se pudo iniciar sesión.';
+  }
+}
+
+async function cargarOperador(){
+  try{
+    const snap=await db.collection('operadores')
+      .where('area','==',AREA)
+      .where('email','==',currentUser.email.toLowerCase())
+      .limit(1).get();
+    if(snap.empty){
+      document.getElementById('spinner').style.display='none';
+      document.getElementById('noOp').style.display='block';
+      return;
+    }
+    opData={...snap.docs[0].data(),_id:snap.docs[0].id};
+    document.getElementById('opNombreLabel').textContent=opData.nombre||'Mis Turnos';
+    document.getElementById('opLegajoLabel').textContent=opData.legajo?`Leg. ${opData.legajo}`:'Área: '+AREA;
+    await cargarFeriados();
+    await cargarTodo();
+    document.getElementById('spinner').style.display='none';
+    document.getElementById('mainContent').style.display='block';
+  }catch(e){
+    document.getElementById('spinner').style.display='none';
+    showMsg('Error cargando datos: '+e.message,true);
+  }
+}
+
+async function cargarFeriados(){
+  try{
+    const ferSnap=await db.collection('master_tape_config').doc('FERIADOS_CONFIG').get();
+    if(!ferSnap.exists)return;
+    const d=ferSnap.data();
+    cachedFerManual=d[`manuales_${mesY}`]||[];
+    cachedFerExcluidos=d[`excluidos_${mesY}`]||[];
+    const base=[...(FERIADOS[mesY]||new Set())];
+    cachedFerDates=[...new Set([...base.filter(f=>!cachedFerExcluidos.includes(f)),...cachedFerManual])];
+  }catch(e){}
+}
+
+async function cargarTodo(){
+  document.getElementById('mesLabel').textContent=`${MESES[mesM]} ${mesY}`;
+  const legajo=String(opData.legajo||opData._id);
+  const nd=diasEnMes(mesY,mesM);
+  const hoy=new Date(), hoyStr=toYMD(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+
+  // Cargar turnos del mes
+  const ids=[];
+  for(let d=1;d<=nd;d++) ids.push(`MASTER_TAPE_${legajo}_${toYMD(mesY,mesM,d)}`);
+  const snaps=await Promise.all(ids.map(id=>db.collection('turnos').doc(id).get()));
+  const cache={};
+  snaps.forEach(s=>{if(s.exists)cache[s.id]={...s.data()};});
+
+  // Cargar saldos
+  let saldoData={};
+  try{
+    const sSnap=await db.collection('master_tape_config').doc(legajo).get();
+    if(sSnap.exists)saldoData=sSnap.data();
+  }catch(e){}
+
+  renderSaldos(saldoData, cache, legajo, nd, hoyStr);
+  renderGrilla(cache, legajo, nd, hoyStr);
+}
+
+function renderSaldos(s, cache, legajo, nd, hoyStr){
+  const ferTrab=s.feriados_trabajados??0;
+  const ajFco=s.fco_ajuste??0;
+  const fcoxTom=s.fco_x??0;
+  const pend=s.fco_pendientes??(ferTrab+ajFco-fcoxTom);
+
+  // Contar turno del mes
+  let trabMes=0, francosMes=0;
+  for(let d=1;d<=nd;d++){
+    const fecha=toYMD(mesY,mesM,d);
+    if(fecha>hoyStr)continue;
+    const id=`MASTER_TAPE_${legajo}_${fecha}`;
+    const t=cache[id];
+    if(!t)continue;
+    if(TRABAJADOS_TIPOS.has(t.tipo))trabMes++;
+    if(t.tipo==='FCO'||t.tipo==='FDO')francosMes++;
+  }
+
+  const cards=[
+    {label:'FCO pendientes',valor:pend,sub:`${ferTrab} trabajados · ${fcoxTom} tomados`,cls:pend>0?'pend':pend<0?'neg':''},
+    {label:'Trabajados este mes',valor:trabMes,sub:'hasta hoy',cls:''},
+    {label:'Francos este mes',valor:francosMes,sub:'FCO + FDO',cls:''},
+    {label:'Ajuste FCO',valor:ajFco>=0?'+'+ajFco:String(ajFco),sub:'manual',cls:''},
+  ];
+  document.getElementById('saldosWrap').innerHTML=cards.map(c=>`
+    <div class="sal-card ${c.cls}">
+      <div class="label">${esc(c.label)}</div>
+      <div class="valor">${c.valor}</div>
+      <div class="sub">${esc(c.sub)}</div>
+    </div>`).join('');
+}
+
+function renderGrilla(cache, legajo, nd, hoyStr){
+  const pubHastaNum=99; // sin restricción en vista operador
+  const cols=`180px repeat(${nd},34px)`;
+  let html=`<div style="display:grid;grid-template-columns:${cols};gap:3px">`;
+
+  // Header días
+  html+='<div></div>';
+  for(let d=1;d<=nd;d++){
+    const fecha=toYMD(mesY,mesM,d);
+    const dw=new Date(mesY,mesM,d).getDay();
+    const we=dw===0||dw===6, fer=esFeriado(fecha), hoy=fecha===hoyStr;
+    let cls='day-hdr'+(we?' day-wknd':'')+(fer?' day-fer':'')+(hoy?' day-hoy':'');
+    html+=`<div class="${cls}"><span>${DOW[dw]}</span><b>${d}</b></div>`;
+  }
+
+  // Fila operador
+  html+=`<div style="display:flex;align-items:center;padding:0 4px;font:600 13px Barlow,sans-serif;color:#e9ecf2">${esc(opData.nombre)}<small style="color:#6b7486;font-weight:400;margin-left:6px">${opData.legajo?`Leg. ${esc(String(opData.legajo))}`:''}</small></div>`;
+  for(let d=1;d<=nd;d++){
+    const fecha=toYMD(mesY,mesM,d);
+    const id=`MASTER_TAPE_${legajo}_${fecha}`;
+    const t=cache[id];
+    const tipo=t?.tipo||'-';
+    const cl=CLS[tipo]||'k-';
+    const hoyClass=fecha===hoyStr?' k-hoy':'';
+    const unp=d>pubHastaNum?' unpub':'';
+    html+=`<div class="k ${cl}${hoyClass}${unp}" title="${esc(NAME[tipo]||tipo)} · ${d}/${mesM+1}">${LBL[tipo]||tipo}</div>`;
+  }
+
+  html+='</div>';
+  document.getElementById('grillaInner').innerHTML=html;
+}
+
+function cambiarMes(dir){
+  mesM+=dir;
+  if(mesM<0){mesM=11;mesY--;}
+  else if(mesM>11){mesM=0;mesY++;}
+  if(opData){
+    cargarFeriados().then(()=>cargarTodo());
+  }
+}
+</script>
+</body>
+</html>

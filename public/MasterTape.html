@@ -373,6 +373,7 @@
           <input id="opNombre" type="text" placeholder="Nombre y apellido" style="flex:2;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
           <input id="opLegajo" type="text" placeholder="Legajo" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
         </div>
+        <input id="opEmail" type="email" placeholder="Email (para vista del operador)" style="width:100%;box-sizing:border-box;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif;margin-bottom:6px"/>
         <button class="btn-sm btn-primary" onclick="agregarOp()" style="width:100%;margin-bottom:10px">+ Agregar operador</button>
         <div id="opsBody" style="max-height:260px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
       </div>
@@ -1118,7 +1119,7 @@ function renderOpsPanel(){
       </div>
       <div style="flex:1">
         <div style="font:600 13px Barlow,sans-serif;color:#e9ecf2">${esc(op.nombre)}</div>
-        ${op.legajo?`<div style="font:400 11px Barlow,sans-serif;color:#6b7486">Leg. ${esc(String(op.legajo))}</div>`:''}
+        ${op.legajo?`<div style="font:400 11px Barlow,sans-serif;color:#6b7486">Leg. ${esc(String(op.legajo))}${op.email?` · ${esc(op.email)}`:''}</div>`:''}
       </div>
       <button onclick="borrarOp('${op._id}','${esc(op.nombre).replace(/'/g,"\\'")}',event)" style="background:none;border:none;color:#ff6b6b;cursor:pointer;font-size:14px;padding:2px 6px">✕</button>
     </div>`).join('');
@@ -1126,13 +1127,16 @@ function renderOpsPanel(){
 async function agregarOp(){
   const nombre=document.getElementById('opNombre').value.trim();
   const legajo=document.getElementById('opLegajo').value.trim();
+  const email=document.getElementById('opEmail').value.trim().toLowerCase();
   if(!nombre){showMsg('Ingresá el nombre',true);return;}
   const maxOrden=cachedOpsRaw.length?Math.max(...cachedOpsRaw.map(o=>o.orden??0)):0;
   const data={nombre,area:AREA,orden:maxOrden+1};
   if(legajo)data.legajo=legajo;
+  if(email)data.email=email;
   await db.collection('operadores').add(data);
   document.getElementById('opNombre').value='';
   document.getElementById('opLegajo').value='';
+  document.getElementById('opEmail').value='';
   showMsg('Operador agregado ✓');
   await cargarOperadores();
   renderOpsPanel();
