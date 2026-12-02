@@ -262,16 +262,38 @@
       <div class="sal-panel">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px">
           <h3 style="margin:0">Vacaciones</h3>
-          <span style="font:400 12px Barlow,sans-serif;color:#6b7486">"Tomadas" se cuenta solo desde la grilla (días V)</span>
+          <span style="font:400 12px Barlow,sans-serif;color:#6b7486">"Tomadas" y "Restan" vienen de la planilla (actualizar con ajuste)</span>
         </div>
         <table class="sal-tbl">
-          <thead><tr>
+          <thead id="vacHead"><tr>
             <th>Operador</th><th style="text-align:right">2024</th><th style="text-align:right">2025</th><th style="text-align:right">2026</th>
             <th style="text-align:right">Pend. ant.</th><th style="text-align:right">Ajuste</th>
             <th style="text-align:right">Tomadas</th><th style="text-align:right">Restan</th>
           </tr></thead>
           <tbody id="vacBody"><tr><td colspan="8" style="color:#8d96a6">Cargando…</td></tr></tbody>
         </table>
+      </div>
+      <!-- Panel: Cargar período de vacaciones -->
+      <div class="sal-panel">
+        <h3 style="margin-bottom:14px">Cargar período de vacaciones</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Operador
+            <select id="vpOp" onchange="actualizarVpAnios()" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"><option value="">—</option></select>
+          </label>
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Año a consumir
+            <select id="vpAnio" onchange="actualizarVpDias()" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"><option value="">—</option></select>
+          </label>
+          <div style="display:flex;gap:10px">
+            <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em;flex:1">Desde
+              <input id="vpDesde" type="date" oninput="actualizarVpDias()" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif;box-sizing:border-box"/>
+            </label>
+            <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em;flex:1">Hasta
+              <input id="vpHasta" type="date" oninput="actualizarVpDias()" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif;box-sizing:border-box"/>
+            </label>
+          </div>
+          <div style="font:400 13px Barlow,sans-serif;color:#8d96a6">Días <span id="vpTipoLabel">hábiles (lun–sáb)</span>: <strong id="vpDias" style="color:#5fe08f">—</strong></div>
+          <button class="btn-sm btn-primary" style="width:100%;margin-top:4px" onclick="guardarPeriodoVac()">Cargar período</button>
+        </div>
       </div>
       <div class="sal-panel">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px">
@@ -286,6 +308,18 @@
           <thead id="ferHead"></thead>
           <tbody id="ferBody"><tr><td style="color:#8d96a6">Cargando…</td></tr></tbody>
         </table>
+      </div>
+      <!-- Panel: Agregar feriado trabajado manualmente -->
+      <div class="sal-panel">
+        <h3 style="margin-bottom:14px">Agregar feriado trabajado</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Fecha feriado
+            <input id="fmFecha" type="date" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif;box-sizing:border-box"/>
+          </label>
+          <div style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em;margin-top:4px">Turno de cada operador</div>
+          <div id="fmOpsBody" style="display:flex;flex-direction:column;gap:8px"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
+          <button class="btn-sm btn-primary" style="width:100%;margin-top:4px" onclick="guardarFerManual()">Guardar feriado</button>
+        </div>
       </div>
     </div>
     <!-- columna derecha -->
@@ -319,6 +353,45 @@
           <button class="btn-sm btn-primary" style="width:100%;margin-top:4px" onclick="guardarAjuste()">Guardar ajuste</button>
           <p style="font:400 11px Barlow,sans-serif;color:#6b7486">Queda registrado quién lo cargó y cuándo.</p>
         </div>
+      </div>
+      <!-- Panel: Configurar días de vacaciones por año -->
+      <div class="sal-panel">
+        <h3 style="margin-bottom:14px">Configurar días por año</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Año
+            <input id="saAnio" type="number" min="2024" max="2035" placeholder="2027" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"/>
+          </label>
+          <div style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em;margin-top:4px">Días por operador</div>
+          <div id="saOpsBody" style="display:flex;flex-direction:column;gap:8px"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
+          <button class="btn-sm btn-primary" style="width:100%;margin-top:4px" onclick="guardarSaldoAnio()">Guardar saldo</button>
+        </div>
+      </div>
+      <!-- Panel: Relevos -->
+      <div class="sal-panel">
+        <h3 style="margin-bottom:10px">Relevos</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+          <input id="rlvNombre" type="text" placeholder="Nombre y apellido" style="height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+          <input id="rlvLegajo" type="text" placeholder="Legajo (opcional)" style="height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+          <div style="display:flex;gap:6px">
+            <input id="rlvDesde" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"/>
+            <input id="rlvHasta" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"/>
+          </div>
+          <button class="btn-sm btn-primary" onclick="agregarRelevoPeriodo()" style="width:100%">+ Agregar período</button>
+        </div>
+        <div id="rlvBody" style="max-height:220px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Sin períodos cargados.</p></div>
+      </div>
+      <!-- Panel: Feriados del año -->
+      <div class="sal-panel">
+        <h3 style="margin-bottom:10px;display:flex;align-items:center;gap:8px">
+          <button onclick="cambiarFerCalAnio(-1)" style="background:none;border:none;color:#8d96a6;cursor:pointer;font-size:18px;padding:0 2px;line-height:1" title="Año anterior">‹</button>
+          Feriados <span id="ferCalAnioLabel">2026</span>
+          <button onclick="cambiarFerCalAnio(1)" style="background:none;border:none;color:#8d96a6;cursor:pointer;font-size:18px;padding:0 2px;line-height:1" title="Año siguiente">›</button>
+        </h3>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <input id="ferCalNueva" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+          <button class="btn-sm btn-primary" onclick="agregarFerCalendario()" style="white-space:nowrap">+ Agregar</button>
+        </div>
+        <div id="ferCalBody" style="max-height:280px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
       </div>
     </div>
   </div>
@@ -394,13 +467,23 @@ const FERIADOS_X_ANIO={
     '2026-10-12', // Día de la Raza
     '2026-11-09', // Visita Papa León XIV
     '2026-11-23', // Soberanía Nacional (trasladado)
-    '2026-12-07', // Puente turístico
     '2026-12-08', // Inmaculada Concepción
     '2026-12-25', // Navidad
   ]),
 };
-function esFeriado(f){return (FERIADOS_X_ANIO[2026]||new Set()).has(f);}
+function esFeriado(f){return cachedFerDates.length?cachedFerDates.includes(f):(FERIADOS_X_ANIO[ferAnio]||new Set()).has(f);}
 let ferAnio=2026;
+let ferCalAnioSel=2026;
+let cachedCfg={};
+let cachedFerDates=[];
+let cachedFerManual=[];
+let cachedFerExcluidos=[];
+let cachedRelevoPeriodos=[];
+let renderOPS=[];
+function getNombreRelevo(fecha){
+  const p=cachedRelevoPeriodos.find(p=>fecha>=p.desde&&fecha<=p.hasta);
+  return p?p.nombre:'Relevo';
+}
 
 let currentUser=null, _authChecked=false;
 let mesActual=new Date(), mesActual_y=mesActual.getFullYear(), mesActual_m=mesActual.getMonth();
@@ -461,7 +544,11 @@ async function cargarMes(){
   document.getElementById('gridInner').innerHTML='<p style="color:#9aa3b2;padding:16px">Cargando…</p>';
   const nd=diasEnMes(y,mo);
   const ids=[];
-  for(let d=1;d<=nd;d++) OPS.forEach(op=>ids.push(`MASTER_TAPE_${op.legajo}_${toYMD(y,mo,d)}`));
+  const relevExtraKeys=[...new Set(cachedRelevoPeriodos.map(p=>p.legajo).filter(Boolean))];
+  for(let d=1;d<=nd;d++){
+    OPS.forEach(op=>ids.push(`MASTER_TAPE_${op.legajo}_${toYMD(y,mo,d)}`));
+    relevExtraKeys.forEach(k=>ids.push(`MASTER_TAPE_${k}_${toYMD(y,mo,d)}`));
+  }
   try{
     turnosCache={};
     const snaps=await Promise.all(ids.map(id=>db.collection('turnos').doc(id).get()));
@@ -477,12 +564,14 @@ function getTipo(opIdx,day0){
   const key=opIdx+'_'+day0;
   if(edits[key])return edits[key];
   const fecha=toYMD(mesActual_y,mesActual_m,day0+1);
-  const id=`MASTER_TAPE_${OPS[opIdx].legajo}_${fecha}`;
+  const op=renderOPS[opIdx]||OPS[opIdx];
+  const id=`MASTER_TAPE_${op.turnoKey||op.legajo}_${fecha}`;
   return turnosCache[id]?.tipo||'-';
 }
 
 function getRotacion(opIdx, fechaStr){
-  const rot=ROTACIONES.find(r=>r.legajo===OPS[opIdx].legajo);
+  const op=renderOPS[opIdx]||OPS[opIdx];
+  const rot=ROTACIONES.find(r=>r.legajo===op.legajo);
   if(!rot)return '-';
   const ref=new Date(rot.refDate+'T00:00:00');
   const f=new Date(fechaStr+'T00:00:00');
@@ -521,9 +610,9 @@ function toggleColumna(d){
   renderGrilla();
 }
 function toggleFila(oi){
-  const y=mesActual_y,mo=mesActual_m,nd=diasEnMes(y,mo),op=OPS[oi];
+  const y=mesActual_y,mo=mesActual_m,nd=diasEnMes(y,mo),op=renderOPS[oi]||OPS[oi];
   const ids=[];
-  for(let d=1;d<=nd;d++){const id=`MASTER_TAPE_${op.legajo}_${toYMD(y,mo,d)}`;if(turnosCache[id])ids.push(id);}
+  for(let d=1;d<=nd;d++){const id=`MASTER_TAPE_${op.turnoKey||op.legajo}_${toYMD(y,mo,d)}`;if(turnosCache[id])ids.push(id);}
   const allIn=ids.every(id=>deleteSet.has(id));
   ids.forEach(id=>allIn?deleteSet.delete(id):deleteSet.add(id));
   updateDeleteBar();
@@ -627,14 +716,23 @@ function renderGrilla(){
   html+='</div>';
 
   // Filas operadores
-  OPS.forEach((op,oi)=>{
+  const mesStart=toYMD(y,mo,1),mesEnd=toYMD(y,mo,nd);
+  const relevoPeriodsMes=cachedRelevoPeriodos.filter(p=>p.hasta>=mesStart&&p.desde<=mesEnd);
+  renderOPS=OPS.flatMap(op=>{
+    if(op.legajo!=='RELEVO')return[op];
+    if(!relevoPeriodsMes.length)return[{...op}];
+    return relevoPeriodsMes.map((p,i)=>({legajo:'RELEVO',turnoKey:p.legajo||(i===0?'RELEVO':'RELEVO_'+p.desde.replace(/-/g,'')),nombre:p.nombre,leg_txt:'Relevo',desde:p.desde,hasta:p.hasta}));
+  });
+  renderOPS.forEach((op,oi)=>{
     html+=`<div class="g-row" style="grid-template-columns:${cols}">`;
     const nclk=deleteModeOn?` onclick="toggleFila(${oi})" style="cursor:pointer"`:''
     html+=`<div class="g-name"${nclk}><strong>${esc(op.nombre)}</strong><small>${esc(op.leg_txt)}</small></div>`;
     for(let d=1;d<=nd;d++){
       const day0=d-1, key=oi+'_'+day0;
       const fecha=toYMD(y,mo,d);
-      const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+      const id=`MASTER_TAPE_${op.turnoKey||op.legajo}_${fecha}`;
+      const inPeriod=!op.desde||(fecha>=op.desde&&fecha<=op.hasta);
+      if(!inPeriod){html+=`<div class="k k-" style="opacity:0.12;cursor:default;pointer-events:none"></div>`;continue;}
       const turno=turnosCache[id], editado=!!edits[key];
       const tipo=getTipo(oi,day0), cl=CLS[tipo]||'k-';
       const noPubl=d>pubDia?' unpub':'';
@@ -675,9 +773,9 @@ function renderGrilla(){
 
 function selectCell(opIdx,day0){
   selState={opIdx,day0};
-  const op=OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
+  const op=renderOPS[opIdx]||OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
   const fecha=toYMD(y,mo,d);
-  const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+  const id=`MASTER_TAPE_${op.turnoKey||op.legajo}_${fecha}`;
   const turno=turnosCache[id];
   document.getElementById('selNombre').textContent=op.nombre;
   const dw=new Date(y,mo,d-1).getDay();
@@ -709,23 +807,23 @@ function pickTipo(tipo){
   edits[opIdx+'_'+day0]=tipo;
   renderOpts(tipo);
   renderGrilla();
-  // Ausencias: guardar inmediatamente + auto-relevo
-  if(['VAC','ENF','LI','FDO'].includes(tipo)) guardarTurno();
+  guardarTurno();
 }
 
 async function guardarTurno(){
   if(!selState)return;
   const{opIdx,day0}=selState;
-  const op=OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
+  const op=renderOPS[opIdx]||OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
   const fecha=toYMD(y,mo,d);
-  const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+  const tKey=op.turnoKey||op.legajo;
+  const id=`MASTER_TAPE_${tKey}_${fecha}`;
   const tipo=getTipo(opIdx,day0);
   const nota=document.getElementById('notaInput').value.trim();
   const ex=turnosCache[id];
   const HORAS={M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],'12-20':['12:00','20:00']};
   const [hi,hf]=HORAS[tipo]||['',''];
   const data={
-    fecha,area:AREA,legajo:op.legajo,operador:op.legajo,nombre:op.nombre.toUpperCase(),
+    fecha,area:AREA,legajo:tKey,operador:tKey,nombre:op.nombre.toUpperCase(),
     tipo,origen:'manual',hora_ini:hi,hora_fin:hf,ini:hi,fin:hf,nota,
     ...(ex?.planificado?{planificado:ex.planificado}:{planificado:tipo}),
     updated_at:firebase.firestore.FieldValue.serverTimestamp(),
@@ -759,35 +857,55 @@ async function guardarTurno(){
       }
     }
 
+    // FCOX: actualizar fco_x y fco_pendientes en config al tomar/devolver FCO X
+    if(op.legajo!=='RELEVO'){
+      const oldTipo=ex?.tipo;
+      const cfgRef=db.collection('master_tape_config').doc(op.legajo);
+      if(tipo==='FCOX' && oldTipo!=='FCOX'){
+        batch.set(cfgRef,{fco_x:firebase.firestore.FieldValue.increment(1),fco_pendientes:firebase.firestore.FieldValue.increment(-1)},{merge:true});
+      } else if(oldTipo==='FCOX' && tipo!=='FCOX'){
+        batch.set(cfgRef,{fco_x:firebase.firestore.FieldValue.increment(-1),fco_pendientes:firebase.firestore.FieldValue.increment(1)},{merge:true});
+      }
+    }
+
     await batch.commit();
     turnosCache[id]={id,...data};
     delete edits[opIdx+'_'+day0];
     renderGrilla();
     showMsg('Guardado ✓');
+    cargarSaldos();
   }catch(e){showMsg('Error: '+e.message,true);}
 }
 
 async function resetTurno(){
   if(!selState)return;
   const{opIdx,day0}=selState;
-  const op=OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
+  const op=renderOPS[opIdx]||OPS[opIdx], y=mesActual_y, mo=mesActual_m, d=day0+1;
   const fecha=toYMD(y,mo,d);
-  const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
+  const id=`MASTER_TAPE_${op.turnoKey||op.legajo}_${fecha}`;
   const ex=turnosCache[id];
   if(!ex)return;
   const plan=ex.planificado||ex.tipo;
   if(!plan)return;
   if(!confirm(`¿Volver a rotación (${plan}) para ${op.nombre} el ${d}/${mo+1}?`))return;
   try{
-    await db.collection('turnos').doc(id).update({
+    const batch=db.batch();
+    batch.update(db.collection('turnos').doc(id),{
       tipo:plan,origen:'rotacion',
       updated_at:firebase.firestore.FieldValue.serverTimestamp(),
       updated_by:currentUser?.email||''
     });
+    // Si se revierte un FCOX, devolver el compensatorio
+    if(ex.tipo==='FCOX' && plan!=='FCOX' && op.legajo!=='RELEVO'){
+      const cfgRef=db.collection('master_tape_config').doc(op.legajo);
+      batch.set(cfgRef,{fco_x:firebase.firestore.FieldValue.increment(-1),fco_pendientes:firebase.firestore.FieldValue.increment(1)},{merge:true});
+    }
+    await batch.commit();
     turnosCache[id]={...turnosCache[id],tipo:plan,origen:'rotacion'};
     delete edits[opIdx+'_'+day0];
     renderGrilla();
     showMsg('Revertido a rotación ✓');
+    cargarSaldos();
   }catch(e){showMsg('Error: '+e.message,true);}
 }
 
@@ -820,43 +938,60 @@ function cambiarFerAnio(dir){
 
 async function cargarSaldos(){
   try{
-    // 1. Config (entitlements + ajustes)
+    // 1. Config (entitlements + ajustes) + RELEVO_CONFIG
     const cfgSnap=await db.collection('master_tape_config').get();
     const cfg={};cfgSnap.docs.forEach(d=>{cfg[d.id]=d.data();});
+    cachedRelevoPeriodos=(cfg['RELEVO_CONFIG']?.periodos||[]).slice().sort((a,b)=>a.desde<b.desde?-1:1);
 
-    // 2. Feriados del año seleccionado: leer turnos solo en fechas de feriado
-    const ferDates=[...(FERIADOS_X_ANIO[ferAnio]||[])];
+    // 2. Feriados del año seleccionado: combinar lista fija + manuales de Firestore
+    const ferConfigSnap=await db.collection('master_tape_config').doc('FERIADOS_CONFIG').get();
+    const ferConfigData=ferConfigSnap.exists?ferConfigSnap.data():{};
+    const ferManual=ferConfigData[`manuales_${ferAnio}`]||[];
+    const ferExcluidos=new Set(ferConfigData[`excluidos_${ferAnio}`]||[]);
+    const hardcoded=[...(FERIADOS_X_ANIO[ferAnio]||[])].filter(f=>!ferExcluidos.has(f));
+    const ferDates=[...new Set([...hardcoded,...ferManual])].sort();
+    cachedFerManual=ferManual;
+    cachedFerExcluidos=[...ferExcluidos];
     const ferIds=[];
     OPS.forEach(op=>ferDates.forEach(fecha=>ferIds.push(`MASTER_TAPE_${op.legajo}_${fecha}`)));
     const ferSnaps=await Promise.all(ferIds.map(id=>db.collection('turnos').doc(id).get()));
     const ferCache={};
     ferSnaps.forEach(s=>{if(s.exists)ferCache[s.id]=s.data();});
 
-    // 3. VAC tomadas año seleccionado — query
-    let vacTurnos=[];
+    // 3+4. Todos los turnos MASTER_TAPE por prefijo de ID → split VAC/FCOX client-side
+    let vacTurnos=[],fcoxTurnos=[];
     try{
-      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','VAC').where('fecha','>=',`${ferAnio}-01-01`).where('fecha','<=',`${ferAnio}-12-31`).get();
-      vacTurnos=q.docs.map(d=>d.data());
-    }catch(e){}
-
-    // 4. FCOX tomados año seleccionado — query
-    let fcoxTurnos=[];
-    try{
-      const q=await db.collection('turnos').where('area','==','MASTER_TAPE').where('tipo','==','FCOX').where('fecha','>=',`${ferAnio}-01-01`).where('fecha','<=',`${ferAnio}-12-31`).get();
-      fcoxTurnos=q.docs.map(d=>d.data());
-    }catch(e){}
+      const idField=firebase.firestore.FieldPath.documentId();
+      const allMT=await db.collection('turnos').where(idField,'>=','MASTER_TAPE_').where(idField,'<','MASTER_TAPE_~').get();
+      allMT.docs.forEach(d=>{
+        const t=d.data();
+        if(t.tipo==='VAC')vacTurnos.push(t);
+        else if(t.tipo==='FCOX')fcoxTurnos.push(t);
+      });
+    }catch(e){console.error('MT turnos query error:',e);}
 
     renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos);
+    renderGrilla();
   }catch(e){renderSaldos({},{},[],[],[]);}
 }
 
 function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
+  cachedCfg=cfg;
+  cachedFerDates=ferDates;
   const TRABAJADOS_TIPOS=new Set(['M','T','N','12-20']); // turnos que implican trabajo en feriado
   const opsMain=OPS.filter(op=>op.legajo!=='RELEVO');
+  const _h=new Date();
+  const hoyStr=`${_h.getFullYear()}-${String(_h.getMonth()+1).padStart(2,'0')}-${String(_h.getDate()).padStart(2,'0')}`;
 
-  // --- Poblar select de ajuste ---
+  // --- Poblar selects de ajuste, período y operadores en formularios ---
   const ajOp=document.getElementById('ajOp');
   ajOp.innerHTML='<option value="">—</option>'+opsMain.map(op=>`<option value="${op.legajo}">${op.nombre}</option>`).join('');
+  const vpOp=document.getElementById('vpOp');
+  if(vpOp) vpOp.innerHTML='<option value="">—</option>'+opsMain.map(op=>`<option value="${op.legajo}">${op.nombre}</option>`).join('');
+  const fmOps=document.getElementById('fmOpsBody');
+  if(fmOps) fmOps.innerHTML=opsMain.map(op=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:400 13px Barlow,sans-serif;color:#c4cad5;min-width:80px">${esc(op.nombre)}</span><select id="fm_${op.legajo}" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"><option value="">No trabajó</option><option value="M">M (06-14)</option><option value="T">T (14-22)</option><option value="N">N (22-06)</option><option value="12-20">12-20</option></select></div>`).join('');
+  const saOps=document.getElementById('saOpsBody');
+  if(saOps) saOps.innerHTML=opsMain.map(op=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:400 13px Barlow,sans-serif;color:#c4cad5;min-width:80px">${esc(op.nombre)}</span><input id="sa_${op.legajo}" type="number" min="0" max="99" placeholder="días" style="width:70px;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif;text-align:right"/></div>`).join('');
 
   // --- VAC tomadas por legajo ---
   const vacPorOp={};
@@ -866,10 +1001,11 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
   const fcoxPorOp={};
   fcoxTurnos.forEach(t=>{fcoxPorOp[t.legajo]=(fcoxPorOp[t.legajo]||0)+1;});
 
-  // --- Feriados trabajados por legajo (2026) ---
+  // --- Feriados trabajados por legajo (solo hasta hoy) ---
   const ferPorOp={};
   OPS.forEach(op=>{ferPorOp[op.legajo]=0;});
   ferDates.forEach(fecha=>{
+    if(fecha>hoyStr)return; // no contar feriados futuros
     OPS.forEach(op=>{
       const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
       const t=ferCache[id];
@@ -877,28 +1013,31 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
     });
   });
 
-  // --- VACACIONES table ---
+  // --- VACACIONES table (columnas dinámicas por año) ---
+  const vacYears=new Set([2024,2025,2026]);
+  Object.values(cfg).forEach(c=>Object.keys(c).forEach(k=>{const m=k.match(/^vac_(\d{4})$/);if(m)vacYears.add(+m[1]);}));
+  const vacYearsList=[...vacYears].sort();
+  const vacHead=document.getElementById('vacHead');
+  if(vacHead) vacHead.innerHTML=`<tr><th>Operador</th>${vacYearsList.map(y=>`<th style="text-align:right">${y}</th>`).join('')}<th style="text-align:right">Pend. ant.</th><th style="text-align:right">Ajuste</th><th style="text-align:right">Tomadas</th><th style="text-align:right">Restan</th></tr>`;
   let vh='';
   opsMain.forEach(op=>{
     const s=cfg[op.legajo]||{};
-    const v24=s.vac_2024??null, v25=s.vac_2025??null, v26=s.vac_2026??null;
-    const pend=s.vac_pend_ant??null, aj=s.ajuste_vac??null;
+    const pend=s.vac_pendientes??null, aj=s.vac_ajuste??null;
     const tomadas=vacPorOp[op.legajo]||0;
-    const base=(v24??0)+(v25??0)+(v26??0)+(pend??0)+(aj??0);
-    const restan=base-tomadas;
+    const baseYears=vacYearsList.reduce((sum,y)=>sum+(s[`vac_${y}`]??0),0);
+    let restan;
+    if(s.vac_restan!=null && s.vac_tomadas!=null){
+      // Delta desde baseline; los años con más días que el baseline se suman
+      const baselineTotal=(s.vac_restan||0)+(s.vac_tomadas||0);
+      const extraDays=Math.max(0,baseYears+(pend??0)-baselineTotal);
+      restan=s.vac_restan+(s.vac_tomadas-tomadas)+extraDays;
+    } else {
+      restan=(baseYears+(pend??0)+(aj??0))-tomadas;
+    }
     const restanClr=restan<=0?'#ff8592':restan<=5?'#f2b84b':'#5fe08f';
     const fmtAj=aj===null?'<span style="color:#f2b84b">—</span>':(aj>0?`<span style="color:#5fe08f">+${aj}</span>`:`<span style="color:#ff8592">${aj}</span>`);
     const fmtPend=pend===null?'<span style="color:#6b7486">—</span>':`${pend}`;
-    vh+=`<tr>
-      <td><strong>${esc(op.nombre)}</strong></td>
-      <td style="text-align:right;color:#c4cad5">${v24??'<span style="color:#6b7486">—</span>'}</td>
-      <td style="text-align:right;color:#c4cad5">${v25??'<span style="color:#6b7486">—</span>'}</td>
-      <td style="text-align:right;color:#c4cad5">${v26??'<span style="color:#6b7486">—</span>'}</td>
-      <td style="text-align:right">${fmtPend}</td>
-      <td style="text-align:right">${fmtAj}</td>
-      <td style="text-align:right;color:#c4cad5">${tomadas}</td>
-      <td style="text-align:right"><strong style="color:${restanClr}">${restan}</strong></td>
-    </tr>`;
+    vh+=`<tr><td><strong>${esc(op.nombre)}</strong></td>${vacYearsList.map(y=>{const v=s[`vac_${y}`]??null;return`<td style="text-align:right;color:#c4cad5">${v!==null?v:'<span style="color:#6b7486">—</span>'}</td>`;}).join('')}<td style="text-align:right">${fmtPend}</td><td style="text-align:right">${fmtAj}</td><td style="text-align:right;color:#c4cad5">${tomadas}</td><td style="text-align:right"><strong style="color:${restanClr}">${restan}</strong></td></tr>`;
   });
   document.getElementById('vacBody').innerHTML=vh;
 
@@ -917,7 +1056,7 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
       const id=`MASTER_TAPE_${op.legajo}_${fecha}`;
       const t=ferCache[id];
       const trab=t&&TRABAJADOS_TIPOS.has(t.tipo);
-      if(trab)totales[op.legajo]=(totales[op.legajo]||0)+1;
+      if(trab&&fecha<=hoyStr)totales[op.legajo]=(totales[op.legajo]||0)+1;
       row+=`<td style="text-align:center">${trab?'<span style="color:#e8193a;font-size:16px">●</span>':'<span style="color:#2a3040">·</span>'}</td>`;
     });
     fh+=`<tr>${row}</tr>`;
@@ -930,10 +1069,10 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
   let ch='';
   opsMain.forEach(op=>{
     const s=cfg[op.legajo]||{};
-    const ferTrab=ferPorOp[op.legajo]||0;
-    const ajFco=s.ajuste_fco||0;
-    const fcoxTom=fcoxPorOp[op.legajo]||0;
-    const pend=ferTrab+ajFco-fcoxTom;
+    const ferTrab=s.feriados_trabajados??0;
+    const ajFco=s.fco_ajuste??0;
+    const fcoxTom=s.fco_x??0;
+    const pend=s.fco_pendientes??(ferTrab+ajFco-fcoxTom);
     const pendClr=pend>0?'#f2b84b':pend<0?'#ff8592':'#8d96a6';
     const ajStr=ajFco>0?`+${ajFco}`:ajFco<0?`${ajFco}`:'';
     ch+=`<div style="border-bottom:1px solid #1e2230;padding-bottom:12px;margin-bottom:0">
@@ -947,6 +1086,143 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
     </div>`;
   });
   document.getElementById('compBody').innerHTML=ch;
+
+  cargarFerCalPanel();
+  renderRelevoPeriodos();
+}
+
+function renderRelevoPeriodos(){
+  const el=document.getElementById('rlvBody');
+  if(!el)return;
+  if(!cachedRelevoPeriodos.length){el.innerHTML='<p style="color:#6b7486;font-size:13px">Sin períodos cargados.</p>';return;}
+  el.innerHTML=cachedRelevoPeriodos.map((p,i)=>{
+    const fmtD=p.desde.split('-').reverse().join('/');
+    const fmtH=p.hasta.split('-').reverse().join('/');
+    return `<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid #1e2230;gap:8px">
+      <div>
+        <div style="font:600 13px Barlow,sans-serif;color:#e9ecf2">${esc(p.nombre)}${p.legajo?` <span style="color:#6b7486;font-weight:400">#${esc(p.legajo)}</span>`:''}</div>
+        <div style="font:400 11px Barlow,sans-serif;color:#6b7486">${fmtD} → ${fmtH}</div>
+      </div>
+      <button onclick="borrarRelevoPeriodo(${i})" style="background:none;border:none;color:#ff8592;cursor:pointer;font-size:14px;padding:0 4px;flex-shrink:0" title="Quitar período">✕</button>
+    </div>`;
+  }).join('');
+}
+async function agregarRelevoPeriodo(){
+  const nombre=document.getElementById('rlvNombre').value.trim();
+  const legajo=document.getElementById('rlvLegajo').value.trim();
+  const desde=document.getElementById('rlvDesde').value;
+  const hasta=document.getElementById('rlvHasta').value;
+  if(!nombre||!desde||!hasta){showMsg('Nombre, desde y hasta son obligatorios',true);return;}
+  if(desde>hasta){showMsg('La fecha de inicio debe ser anterior al fin',true);return;}
+  const nuevo={nombre,desde,hasta};
+  if(legajo)nuevo.legajo=legajo;
+  const ref=db.collection('master_tape_config').doc('RELEVO_CONFIG');
+  await ref.set({periodos:firebase.firestore.FieldValue.arrayUnion(nuevo)},{merge:true});
+  document.getElementById('rlvNombre').value='';
+  document.getElementById('rlvLegajo').value='';
+  document.getElementById('rlvDesde').value='';
+  document.getElementById('rlvHasta').value='';
+  showMsg('Período de relevo agregado ✓');
+  cargarSaldos();
+}
+async function borrarRelevoPeriodo(idx){
+  const p=cachedRelevoPeriodos[idx];
+  if(!p||!confirm(`¿Quitar período de ${esc(p.nombre)} (${p.desde} → ${p.hasta})?`))return;
+  const ref=db.collection('master_tape_config').doc('RELEVO_CONFIG');
+  await ref.set({periodos:firebase.firestore.FieldValue.arrayRemove(p)},{merge:true});
+  showMsg('Período quitado ✓');
+  cargarSaldos();
+}
+function cambiarFerCalAnio(dir){
+  ferCalAnioSel+=dir;
+  cargarFerCalPanel();
+}
+async function cargarFerCalPanel(){
+  const ferCalEl=document.getElementById('ferCalBody');
+  if(!ferCalEl)return;
+  ferCalEl.innerHTML='<p style="color:#8d96a6;font-size:13px">Cargando…</p>';
+  const lbl=document.getElementById('ferCalAnioLabel');
+  if(lbl)lbl.textContent=ferCalAnioSel;
+  const snap=await db.collection('master_tape_config').doc('FERIADOS_CONFIG').get();
+  const data=snap.exists?snap.data():{};
+  const ferManual=data[`manuales_${ferCalAnioSel}`]||[];
+  const ferExcluidos=new Set(data[`excluidos_${ferCalAnioSel}`]||[]);
+  const hardcoded=[...(FERIADOS_X_ANIO[ferCalAnioSel]||[])].filter(f=>!ferExcluidos.has(f));
+  const ferDates=[...new Set([...hardcoded,...ferManual])].sort();
+  const ferSet=new Set(ferManual);
+  let fl='';
+  ferDates.forEach(f=>{
+    const [yy,mm,dd]=f.split('-');
+    const label=`${dd}/${mm}/${yy}`;
+    const esManual=ferSet.has(f);
+    const tag=esManual?`<span style="font:600 10px Barlow,sans-serif;color:#6b7486;background:#1e2230;border-radius:4px;padding:1px 5px">+manual</span>`:'';
+    fl+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #1e2230">
+      <span style="font:400 13px Barlow,sans-serif;color:#c4cad5">${label} ${tag}</span>
+      <button onclick="borrarFeriado('${f}')" style="background:none;border:none;color:#ff8592;cursor:pointer;font-size:14px;padding:0 4px" title="Quitar feriado">✕</button>
+    </div>`;
+  });
+  if(!fl)fl='<p style="color:#6b7486;font-size:13px">Sin feriados configurados.</p>';
+  ferCalEl.innerHTML=fl;
+}
+async function borrarFeriado(fecha){
+  if(!confirm(`¿Quitar ${fecha.split('-').reverse().join('/')} de los feriados?`))return;
+  const anio=fecha.slice(0,4);
+  const ferConfigRef=db.collection('master_tape_config').doc('FERIADOS_CONFIG');
+  const isHardcoded=(FERIADOS_X_ANIO[+anio]||new Set()).has(fecha);
+  if(isHardcoded){
+    await ferConfigRef.set({[`excluidos_${anio}`]:firebase.firestore.FieldValue.arrayUnion(fecha)},{merge:true});
+  } else {
+    await ferConfigRef.set({[`manuales_${anio}`]:firebase.firestore.FieldValue.arrayRemove(fecha)},{merge:true});
+  }
+  // Revertir feriados_trabajados/fco_pendientes para operadores que trabajaron ese día
+  const TRAB=new Set(['M','T','N','12-20']);
+  const opsMain=OPS.filter(o=>o.legajo!=='RELEVO');
+  const cfgBatch=db.batch();
+  for(const op of opsMain){
+    const tSnap=await db.collection('turnos').doc(`MASTER_TAPE_${op.legajo}_${fecha}`).get();
+    if(tSnap.exists && TRAB.has(tSnap.data().tipo)){
+      const cfgRef=db.collection('master_tape_config').doc(op.legajo);
+      cfgBatch.set(cfgRef,{
+        feriados_trabajados:firebase.firestore.FieldValue.increment(-1),
+        fco_pendientes:firebase.firestore.FieldValue.increment(-1)
+      },{merge:true});
+    }
+  }
+  await cfgBatch.commit();
+  showMsg('Feriado quitado ✓');
+  cargarSaldos();
+}
+
+async function agregarFerCalendario(){
+  const fecha=document.getElementById('ferCalNueva').value;
+  if(!fecha){showMsg('Ingresá la fecha',true);return;}
+  const anio=fecha.slice(0,4);
+  const ferConfigRef=db.collection('master_tape_config').doc('FERIADOS_CONFIG');
+  const snap=await ferConfigRef.get();
+  const excluidos=(snap.exists?snap.data()[`excluidos_${anio}`]:null)||[];
+  if(excluidos.includes(fecha)){
+    await ferConfigRef.set({[`excluidos_${anio}`]:firebase.firestore.FieldValue.arrayRemove(fecha)},{merge:true});
+  } else {
+    await ferConfigRef.set({[`manuales_${anio}`]:firebase.firestore.FieldValue.arrayUnion(fecha)},{merge:true});
+  }
+  // Actualizar feriados_trabajados/fco_pendientes para operadores que trabajaron ese día
+  const TRAB=new Set(['M','T','N','12-20']);
+  const opsMain=OPS.filter(o=>o.legajo!=='RELEVO');
+  const cfgBatch=db.batch();
+  for(const op of opsMain){
+    const tSnap=await db.collection('turnos').doc(`MASTER_TAPE_${op.legajo}_${fecha}`).get();
+    if(tSnap.exists && TRAB.has(tSnap.data().tipo)){
+      const cfgRef=db.collection('master_tape_config').doc(op.legajo);
+      cfgBatch.set(cfgRef,{
+        feriados_trabajados:firebase.firestore.FieldValue.increment(1),
+        fco_pendientes:firebase.firestore.FieldValue.increment(1)
+      },{merge:true});
+    }
+  }
+  await cfgBatch.commit();
+  document.getElementById('ferCalNueva').value='';
+  showMsg('Feriado agregado ✓');
+  cargarSaldos();
 }
 
 async function guardarAjuste(){
@@ -955,7 +1231,7 @@ async function guardarAjuste(){
   const dias=parseInt(document.getElementById('ajDias').value);
   const motivo=document.getElementById('ajMotivo').value.trim();
   if(!legajo||isNaN(dias)||!motivo){showMsg('Completá todos los campos',true);return;}
-  const field=tipo==='vac'?'ajuste_vac':tipo==='fco'?'ajuste_fco':'vac_pend_ant';
+  const field=tipo==='vac'?'vac_ajuste':tipo==='fco'?'fco_ajuste':'vac_pendientes';
   const snap=await db.collection('master_tape_config').doc(legajo).get();
   const actual=snap.exists?(snap.data()[field]||0):0;
   const nuevo=actual+dias;
@@ -1046,12 +1322,172 @@ function showTab(nombre){
     document.getElementById('tab'+t).classList.toggle('active',t===nombre);
   });
   if(nombre==='Rotaciones')renderRotaciones();
+  if(nombre==='Saldos')cargarSaldos();
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function showMsg(txt,isErr){
   const el=document.getElementById('msgBar');
   el.textContent=txt; el.className='msg-bar '+(isErr?'err':'ok');
   clearTimeout(el._t); el._t=setTimeout(()=>el.className='msg-bar',3500);
+}
+
+// --- VACACIONES: calcular días ---
+// tipo='habiles': lun-sáb sin feriados; tipo='corridos': todos los días
+function calcDias(desde,hasta,tipo,feriados){
+  const ferSet=new Set(feriados||[]);
+  let count=0;
+  const d=new Date(desde+'T00:00:00'),h=new Date(hasta+'T00:00:00');
+  while(d<=h){
+    const iso=d.toISOString().slice(0,10);
+    if(tipo==='corridos'){count++;}
+    else{const dow=d.getDay();if(dow>=1&&dow<=6&&!ferSet.has(iso))count++;}
+    d.setDate(d.getDate()+1);
+  }
+  return count;
+}
+// Período oct-sep: mes>=10 → año actual, mes<10 → año anterior
+function getPeriodAnio(fechaStr){
+  const[y,m]=fechaStr.split('-').map(Number);
+  return m>=10?y:y-1;
+}
+function getVpTipo(){
+  const legajo=document.getElementById('vpOp')?.value;
+  const desde=document.getElementById('vpDesde')?.value;
+  if(!legajo)return 'habiles';
+  const anioManual=document.getElementById('vpAnio')?.value;
+  const anio=anioManual||(desde?getPeriodAnio(desde):null);
+  if(!anio)return 'habiles';
+  const dias=cachedCfg[legajo]?.[`vac_${anio}`]??null;
+  return (dias!==null&&dias>=30)?'habiles':'corridos';
+}
+function actualizarVpAnios(){
+  const legajo=document.getElementById('vpOp')?.value;
+  const sel=document.getElementById('vpAnio');
+  if(!sel)return;
+  sel.innerHTML='<option value="">— auto —</option>';
+  if(!legajo)return;
+  const cfg=cachedCfg[legajo]||{};
+  const anios=Object.keys(cfg).map(k=>{const m=k.match(/^vac_(\d{4})$/);return m?+m[1]:null;}).filter(Boolean).sort();
+  anios.forEach(a=>sel.innerHTML+=`<option value="${a}">${a} (${cfg[`vac_${a}`]} días)</option>`);
+  document.getElementById('vpDias').textContent='—';
+  actualizarVpDias();
+}
+function actualizarVpDias(){
+  const desde=document.getElementById('vpDesde').value;
+  const hasta=document.getElementById('vpHasta').value;
+  const el=document.getElementById('vpDias');
+  const tipoEl=document.getElementById('vpTipoLabel');
+  if(!el)return;
+  const tipo=getVpTipo();
+  if(tipoEl)tipoEl.textContent=tipo==='corridos'?'corridos':'hábiles (lun–sáb)';
+  if(desde&&hasta&&desde<=hasta){el.textContent=calcDias(desde,hasta,tipo,cachedFerDates);}
+  else{el.textContent='—';}
+}
+
+// --- VACACIONES: cargar período ---
+async function guardarPeriodoVac(){
+  const legajo=document.getElementById('vpOp').value;
+  const desde=document.getElementById('vpDesde').value;
+  const hasta=document.getElementById('vpHasta').value;
+  if(!legajo||!desde||!hasta){showMsg('Completá operador y fechas',true);return;}
+  if(desde>hasta){showMsg('Fecha inicio debe ser anterior al fin',true);return;}
+  const tipo=getVpTipo();
+  const ferSet=new Set(cachedFerDates);
+  const dias=calcDias(desde,hasta,tipo,cachedFerDates);
+  if(!confirm(`Se van a cargar ${dias} días VAC (${tipo}) para ${OPS.find(o=>o.legajo===legajo)?.nombre||legajo}.\n¿Confirmás?`))return;
+  // Generar fechas según tipo
+  const fechas=[];
+  const d=new Date(desde+'T00:00:00'),h=new Date(hasta+'T00:00:00');
+  while(d<=h){
+    const iso=d.toISOString().slice(0,10);
+    if(tipo==='corridos'){fechas.push(iso);}
+    else{const dow=d.getDay();if(dow>=1&&dow<=6&&!ferSet.has(iso))fechas.push(iso);}
+    d.setDate(d.getDate()+1);
+  }
+  const opIdx=OPS.findIndex(o=>o.legajo===legajo);
+  const op=OPS[opIdx]||{nombre:legajo};
+  const HORAS2={M:['06:00','14:00'],T:['14:00','22:00'],N:['22:00','06:00'],'12-20':['12:00','20:00']};
+  const batch=db.batch();
+  for(const fecha of fechas){
+    const docId=`MASTER_TAPE_${legajo}_${fecha}`;
+    batch.set(db.collection('turnos').doc(docId),{area:'MASTER_TAPE',legajo,fecha,tipo:'VAC'},{merge:true});
+    // Auto-relevo: asignar turno de rotación del operador al Relevo
+    if(opIdx>=0){
+      const rotTipo=getRotacion(opIdx,fecha);
+      if(rotTipo && rotTipo!=='-'){
+        const relevId=`MASTER_TAPE_RELEVO_${fecha}`;
+        const[ri,rf]=HORAS2[rotTipo]||['',''];
+        batch.set(db.collection('turnos').doc(relevId),{
+          fecha,area:AREA,legajo:'RELEVO',nombre:'RELEVO',
+          tipo:rotTipo,origen:'auto_relevo',hora_ini:ri,hora_fin:rf,ini:ri,fin:rf,
+          nota:`Cubre a ${op.nombre} (Vacaciones)`,
+          planificado:rotTipo,
+          updated_at:firebase.firestore.FieldValue.serverTimestamp(),
+          updated_by:currentUser?.email||'',
+        },{merge:true});
+      }
+    }
+  }
+  await batch.commit();
+  showMsg(`Período cargado: ${fechas.length} días VAC ✓`);
+  document.getElementById('vpDesde').value='';
+  document.getElementById('vpHasta').value='';
+  document.getElementById('vpAnio').value='';
+  document.getElementById('vpDias').textContent='—';
+  cargarSaldos();
+}
+
+// --- VACACIONES: configurar días por año ---
+async function guardarSaldoAnio(){
+  const anio=parseInt(document.getElementById('saAnio').value);
+  if(!anio||anio<2024||anio>2035){showMsg('Año inválido',true);return;}
+  const field=`vac_${anio}`;
+  const opsMain=OPS.filter(o=>o.legajo!=='RELEVO');
+  const batch=db.batch();let count=0;
+  for(const op of opsMain){
+    const val=parseInt(document.getElementById(`sa_${op.legajo}`)?.value);
+    if(!isNaN(val)&&val>=0){batch.set(db.collection('master_tape_config').doc(op.legajo),{[field]:val},{merge:true});count++;}
+  }
+  if(!count){showMsg('Ingresá al menos un valor',true);return;}
+  await batch.commit();
+  showMsg(`Saldo ${anio} guardado para ${count} operador${count>1?'es':''} ✓`);
+  cargarSaldos();
+}
+
+// --- FERIADOS: agregar fecha manual ---
+async function guardarFerManual(){
+  const fecha=document.getElementById('fmFecha').value;
+  if(!fecha){showMsg('Ingresá la fecha',true);return;}
+  const anio=fecha.slice(0,4);
+  const opsMain=OPS.filter(o=>o.legajo!=='RELEVO');
+  const trabajaron=[];
+  for(const op of opsMain){
+    const sel=document.getElementById(`fm_${op.legajo}`);
+    if(sel&&sel.value)trabajaron.push({legajo:op.legajo,tipo:sel.value});
+  }
+  if(!trabajaron.length){showMsg('Marcá al menos un operador',true);return;}
+  const batch=db.batch();
+  for(const{legajo,tipo}of trabajaron){
+    const docId=`MASTER_TAPE_${legajo}_${fecha}`;
+    const ex=await db.collection('turnos').doc(docId).get();
+    if(!ex.exists)batch.set(db.collection('turnos').doc(docId),{area:'MASTER_TAPE',legajo,fecha,tipo});
+  }
+  // Registrar fecha en FERIADOS_CONFIG
+  batch.set(db.collection('master_tape_config').doc('FERIADOS_CONFIG'),{[`manuales_${anio}`]:firebase.firestore.FieldValue.arrayUnion(fecha)},{merge:true});
+  await batch.commit();
+  // Actualizar feriados_trabajados y fco_pendientes en config de cada operador
+  for(const{legajo}of trabajaron){
+    const cfgRef=db.collection('master_tape_config').doc(legajo);
+    const cfgSnap=await cfgRef.get();
+    const cfg=cfgSnap.exists?cfgSnap.data():{};
+    const newFerTrab=(cfg.feriados_trabajados||0)+1;
+    const newPend=newFerTrab+(cfg.fco_ajuste||0)-(cfg.fco_x||0);
+    await cfgRef.set({feriados_trabajados:newFerTrab,fco_pendientes:newPend},{merge:true});
+  }
+  showMsg(`Feriado ${fecha} cargado para ${trabajaron.length} operador${trabajaron.length>1?'es':''} ✓`);
+  document.getElementById('fmFecha').value='';
+  opsMain.forEach(op=>{const s=document.getElementById(`fm_${op.legajo}`);if(s)s.value='';});
+  cargarSaldos();
 }
 </script>
 </body>
