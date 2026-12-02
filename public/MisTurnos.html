@@ -21,7 +21,8 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
 .content{padding:20px;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 
 /* Grilla */
-.grilla-wrap{background:#151820;border:1px solid #222734;border-radius:12px;padding:20px;overflow-x:auto}
+.grilla-wrap{background:#151820;border:1px solid #222734;border-radius:12px;padding:20px}
+.grilla-scroll{overflow-x:auto}
 .grilla-wrap h2{font:700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8d96a6;margin-bottom:14px}
 .g{display:grid;gap:3px}
 .g-row{display:contents}
@@ -142,10 +143,8 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
       <!-- Grilla primero -->
       <div class="grilla-wrap">
         <h2>Turnos del mes</h2>
-        <div id="grillaInner"></div>
+        <div class="grilla-scroll"><div id="grillaInner"></div></div>
       </div>
-      <!-- Saldos -->
-      <div class="saldos-wrap" id="saldosWrap"></div>
       <!-- Panel resumen -->
       <div class="panel-detalle visible" id="panelDetalle">
         <div class="panel-tabs">
@@ -306,7 +305,6 @@ async function cargarTodo(){
   }catch(e){}
 
   _cachePanel={cache, legajo, nd, hoyStr, saldoData};
-  renderSaldos(saldoData, cache, legajo, nd, hoyStr);
   renderGrilla(cache, legajo, nd, hoyStr, todosOps);
   renderPanel();
 }
@@ -477,10 +475,11 @@ function renderPanel(){
   const HORA_FIN   ={M:'14:00',T:'22:00',N:'06:00','12-20':'20:00'};
   const TIPOS_TRABAJO=new Set(['M','T','N','12-20']);
 
-  // --- Horarios: turnos trabajados + FCO comunes + FDO ---
+  // --- Horarios: turnos desde hoy en adelante ---
   let hHTML='';
   for(let d=1;d<=nd;d++){
     const fecha=toYMD(mesY,mesM,d);
+    if(fecha<hoyStr)continue;
     const id=`MASTER_TAPE_${legajo}_${fecha}`;
     const t=cache[id];
     if(!t)continue;
