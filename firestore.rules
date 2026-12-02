@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conSesion() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function rutaPerfil() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+    function perfil() {
+      return get(rutaPerfil()).data;
+    }
+    // Tiene perfil por UID y no está desactivado.
+    function activo() {
+      return conSesion() && exists(rutaPerfil()) && perfil().get('activo', true) == true;
+    }
+    function esAdmin() {
+      return activo() && perfil().get('rol', '') == 'admin';
+    }
+    function puedeArea(area) {
+      return esAdmin() || (activo() && area in perfil().get('areas', []));
+    }
+
+    // --- Historial: solo se agrega ---
+    match /audit_log/{id} {
+      allow read, create: if activo();
+      allow update, delete: if false;
+    }
+
+    // --- Permisos ---
+    match /usuarios/{id} {
+      allow get: if activo() || (conSesion() && request.auth.uid == id);
+      allow list: if activo() || (conSesion() && resource.data.email == request.auth.token.email);
+      allow write: if esAdmin();
+    }
+    match /grupos/{id} {
+      allow read: if activo();
+      allow write: if esAdmin();
+    }
+    match /credenciales/{id=**} {
+      allow read, write: if esAdmin();
+    }
+
+    // --- Datos por área: se lee todo, se escribe solo la propia ---
+    match /turnos/{id} {
+      allow read: if activo();
+      allow create: if puedeArea(request.resource.data.area);
+      allow update: if puedeArea(resource.data.area) && puedeArea(request.resource.data.area);
+      allow delete: if activo() && (resource == null || puedeArea(resource.data.area));
+    }
+    match /operadores/{id} {
+      allow read: if activo();
+      allow create: if puedeArea(request.resource.data.area);
+      allow update: if puedeArea(resource.data.area) && puedeArea(request.resource.data.area);
+      allow delete: if activo() && (resource == null || puedeArea(resource.data.area));
+    }
+    match /tareas_salas/{id} {
+      allow read: if activo();
+      allow write: if puedeArea('TAPE');
+    }
+    match /horarios_panol/{id} {
+      allow read: if activo();
+      allow write: if puedeArea('PAÑOL');
+    }
+    match /horarios_exteriores/{id} {
+      allow read: if activo();
+      allow write: if puedeArea('EXTERIORES');
+    }
+
+    // --- Master Tape config: solo admins del área pueden escribir ---
+    match /master_tape_config/{id} {
+      allow read: if activo();
+      allow write: if puedeArea('MASTER_TAPE');
+    }
+
+    // --- Datos generales: los administra un admin ---
+    match /programas/{id} {
+      allow read: if activo();
+      allow write: if esAdmin();
+      allow update: if activo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['color']);
+    }
+    match /estudios_diario/{id} { allow read: if activo(); allow write: if esAdmin(); }
+    match /estudios/{id}        { allow read: if activo(); allow write: if esAdmin(); }
+    match /controles/{id}       { allow read: if activo(); allow write: if esAdmin(); }
+    match /salas/{id}           { allow read: if activo(); allow write: if esAdmin(); }
+    match /ausencias/{id}       { allow read: if activo(); allow write: if esAdmin(); }
+
+    // --- Cualquier otra colección: igual que antes, con perfil activo ---
+    match /{coleccion}/{doc=**} {
+      allow read, write: if activo() && !(coleccion in [
+        'audit_log', 'usuarios', 'grupos', 'credenciales', 'turnos', 'operadores',
+        'tareas_salas', 'horarios_panol', 'horarios_exteriores', 'programas',
+        'estudios_diario', 'estudios', 'controles', 'salas', 'ausencias',
+        'master_tape_config']);
+    }
+  }
+}
