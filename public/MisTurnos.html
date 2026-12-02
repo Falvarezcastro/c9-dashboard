@@ -94,6 +94,16 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
 .vac-val{font:700 20px 'Barlow Condensed',sans-serif;color:#e9ecf2}
 .vac-val.pos{color:#5fe08f}
 .empty-msg{color:#6b7486;font:400 13px Barlow,sans-serif;padding:20px 0;text-align:center}
+.tab-short{display:none}
+@media(max-width:500px){
+  .content{padding:12px}
+  .grilla-wrap{padding:12px}
+  .panel-tab{font-size:11px;padding:10px 4px;letter-spacing:0}
+  .full-label{display:none}
+  .tab-short{display:inline}
+  .top-bar{padding:10px 14px}
+  .nav-mes{padding:10px 14px}
+}
 </style>
 </head>
 <body>
@@ -135,7 +145,7 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
       <div class="panel-detalle visible" id="panelDetalle">
         <div class="panel-tabs">
           <button class="panel-tab activo" id="tab-horarios" onclick="showTab('horarios')">Horarios</button>
-          <button class="panel-tab" id="tab-feriados" onclick="showTab('feriados')">Franco comp. (FX)</button>
+          <button class="panel-tab" id="tab-feriados" onclick="showTab('feriados')"><span class="full-label">Franco comp. (FX)</span><span class="tab-short">FX</span></button>
           <button class="panel-tab" id="tab-vacaciones" onclick="showTab('vacaciones')">Vacaciones</button>
         </div>
         <div class="panel-cuerpo" id="cuerpo-horarios"></div>
