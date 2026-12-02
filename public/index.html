@@ -424,6 +424,11 @@
         modulos = MODULES.flatMap(m => [m.id, ...(m.aliases || [])]);
       }
 
+      // MisTurnos acompaña automáticamente a quienes tienen MasterTape
+      if (modulos.includes('MasterTape') && !modulos.includes('MisTurnos')) {
+        modulos = [...modulos, 'MisTurnos'];
+      }
+
       return { modulos: [...new Set(modulos.filter(Boolean))], nombre: doc.nombre || "", rol: doc.rol || "" };
     }
 
