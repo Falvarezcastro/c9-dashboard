@@ -141,6 +141,20 @@
       .content{flex-direction:column}
       .side-panel{max-width:none;position:static}
     }
+    /* Config drawer */
+    .cfg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;cursor:pointer}
+    .cfg-overlay.open{display:block}
+    .cfg-drawer{position:fixed;top:0;right:0;height:100vh;width:380px;max-width:95vw;
+      background:#0e1014;border-left:1px solid #2a3040;z-index:201;
+      overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;
+      transform:translateX(100%);transition:transform .25s ease}
+    .cfg-drawer.open{transform:translateX(0)}
+    .cfg-dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+    .cfg-dh h2{font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+    .btn-cfg{width:38px;height:38px;border-radius:8px;border:1px solid #2a3040;
+      background:#1b1f29;color:#c8d0dc;cursor:pointer;font-size:19px;
+      display:flex;align-items:center;justify-content:center;line-height:1}
+    .btn-cfg:hover{background:#222633;border-color:#4a5260;color:#fff}
   </style>
 </head>
 <body>
@@ -158,6 +172,7 @@
     <button class="tab-link"        id="tabBtnSaldos"      onclick="showTab('Saldos')">FRANCOS Y VACACIONES</button>
     <button class="tab-link"        id="tabBtnRotaciones"  onclick="showTab('Rotaciones')">ROTACIONES</button>
     <button class="tab-link"        style="background:#1a1d25;color:#9aa3b2" onclick="window.location='/'">← Panel</button>
+    <button class="btn-cfg" onclick="toggleCfg()" title="Configuración">⚙</button>
   </nav>
 </div>
 
@@ -366,45 +381,54 @@
           <button class="btn-sm btn-primary" style="width:100%;margin-top:4px" onclick="guardarSaldoAnio()">Guardar saldo</button>
         </div>
       </div>
-      <!-- Panel: Operadores -->
-      <div class="sal-panel">
-        <h3 style="margin-bottom:10px">Operadores</h3>
-        <div style="display:flex;gap:6px;margin-bottom:6px">
-          <input id="opNombre" type="text" placeholder="Nombre y apellido" style="flex:2;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
-          <input id="opLegajo" type="text" placeholder="Legajo" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
-        </div>
-        <input id="opEmail" type="email" placeholder="Email (para vista del operador)" style="width:100%;box-sizing:border-box;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif;margin-bottom:6px"/>
-        <button class="btn-sm btn-primary" onclick="agregarOp()" style="width:100%;margin-bottom:10px">+ Agregar operador</button>
-        <div id="opsBody" style="max-height:260px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
-      </div>
-      <!-- Panel: Relevos -->
-      <div class="sal-panel">
-        <h3 style="margin-bottom:10px">Relevos</h3>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-          <input id="rlvNombre" type="text" placeholder="Nombre y apellido" style="height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
-          <input id="rlvLegajo" type="text" placeholder="Legajo (opcional)" style="height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
-          <div style="display:flex;gap:6px">
-            <input id="rlvDesde" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"/>
-            <input id="rlvHasta" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"/>
-          </div>
-          <button class="btn-sm btn-primary" onclick="agregarRelevoPeriodo()" style="width:100%">+ Agregar período</button>
-        </div>
-        <div id="rlvBody" style="max-height:220px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Sin períodos cargados.</p></div>
-      </div>
-      <!-- Panel: Feriados del año -->
-      <div class="sal-panel">
-        <h3 style="margin-bottom:10px;display:flex;align-items:center;gap:8px">
-          <button onclick="cambiarFerCalAnio(-1)" style="background:none;border:none;color:#8d96a6;cursor:pointer;font-size:18px;padding:0 2px;line-height:1" title="Año anterior">‹</button>
-          Feriados <span id="ferCalAnioLabel">2026</span>
-          <button onclick="cambiarFerCalAnio(1)" style="background:none;border:none;color:#8d96a6;cursor:pointer;font-size:18px;padding:0 2px;line-height:1" title="Año siguiente">›</button>
-        </h3>
-        <div style="display:flex;gap:6px;margin-bottom:10px">
-          <input id="ferCalNueva" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
-          <button class="btn-sm btn-primary" onclick="agregarFerCalendario()" style="white-space:nowrap">+ Agregar</button>
-        </div>
-        <div id="ferCalBody" style="max-height:280px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
-      </div>
     </div>
+  </div>
+</div>
+
+<!-- Config Overlay + Drawer -->
+<div class="cfg-overlay" id="cfgOverlay" onclick="toggleCfg()"></div>
+<div class="cfg-drawer" id="cfgDrawer">
+  <div class="cfg-dh">
+    <h2>Configuración</h2>
+    <button class="btn-cfg" onclick="toggleCfg()">✕</button>
+  </div>
+  <!-- Operadores -->
+  <div class="sal-panel">
+    <h3 style="margin-bottom:10px">Operadores</h3>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input id="opNombre" type="text" placeholder="Nombre y apellido" style="flex:2;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+      <input id="opLegajo" type="text" placeholder="Legajo" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+    </div>
+    <input id="opEmail" type="email" placeholder="Email (para vista del operador)" style="width:100%;box-sizing:border-box;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif;margin-bottom:6px"/>
+    <button class="btn-sm btn-primary" onclick="agregarOp()" style="width:100%;margin-bottom:10px">+ Agregar operador</button>
+    <div id="opsBody" style="max-height:220px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
+  </div>
+  <!-- Relevos -->
+  <div class="sal-panel">
+    <h3 style="margin-bottom:10px">Relevos</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
+      <input id="rlvNombre" type="text" placeholder="Nombre y apellido" style="height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+      <input id="rlvLegajo" type="text" placeholder="Legajo (opcional)" style="height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+      <div style="display:flex;gap:6px">
+        <input id="rlvDesde" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"/>
+        <input id="rlvHasta" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 8px;font:400 13px Barlow,sans-serif"/>
+      </div>
+      <button class="btn-sm btn-primary" onclick="agregarRelevoPeriodo()" style="width:100%">+ Agregar período</button>
+    </div>
+    <div id="rlvBody" style="max-height:180px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Sin períodos cargados.</p></div>
+  </div>
+  <!-- Feriados -->
+  <div class="sal-panel">
+    <h3 style="margin-bottom:10px;display:flex;align-items:center;gap:8px">
+      <button onclick="cambiarFerCalAnio(-1)" style="background:none;border:none;color:#8d96a6;cursor:pointer;font-size:18px;padding:0 2px;line-height:1">‹</button>
+      Feriados <span id="ferCalAnioLabel">2026</span>
+      <button onclick="cambiarFerCalAnio(1)" style="background:none;border:none;color:#8d96a6;cursor:pointer;font-size:18px;padding:0 2px;line-height:1">›</button>
+    </h3>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <input id="ferCalNueva" type="date" style="flex:1;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 13px Barlow,sans-serif"/>
+      <button class="btn-sm btn-primary" onclick="agregarFerCalendario()" style="white-space:nowrap">+ Agregar</button>
+    </div>
+    <div id="ferCalBody" style="max-height:220px;overflow-y:auto"><p style="color:#8d96a6;font-size:13px">Cargando…</p></div>
   </div>
 </div>
 
@@ -1399,6 +1423,10 @@ function showTab(nombre){
   });
   if(nombre==='Rotaciones')renderRotaciones();
   if(nombre==='Saldos')cargarSaldos();
+}
+function toggleCfg(){
+  document.getElementById('cfgOverlay').classList.toggle('open');
+  document.getElementById('cfgDrawer').classList.toggle('open');
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function showMsg(txt,isErr){
