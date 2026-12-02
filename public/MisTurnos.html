@@ -139,6 +139,11 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
   <div class="content">
     <div class="spinner" id="spinner">Cargando…</div>
     <div id="mainContent" style="display:none">
+      <!-- Grilla primero -->
+      <div class="grilla-wrap">
+        <h2>Turnos del mes</h2>
+        <div id="grillaInner"></div>
+      </div>
       <!-- Saldos -->
       <div class="saldos-wrap" id="saldosWrap"></div>
       <!-- Panel resumen -->
@@ -151,11 +156,6 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
         <div class="panel-cuerpo" id="cuerpo-horarios"></div>
         <div class="panel-cuerpo" id="cuerpo-feriados" style="display:none"></div>
         <div class="panel-cuerpo" id="cuerpo-vacaciones" style="display:none"></div>
-      </div>
-      <!-- Grilla -->
-      <div class="grilla-wrap">
-        <h2>Turnos del mes</h2>
-        <div id="grillaInner"></div>
       </div>
     </div>
     <div id="noOp" style="display:none;padding:40px;text-align:center;color:#6b7486;font-size:14px">
@@ -346,8 +346,8 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
   const cols=`160px repeat(${nd},34px)`;
   let html=`<div style="display:grid;grid-template-columns:${cols};gap:3px">`;
 
-  // Header días
-  html+='<div></div>';
+  // Header días — esquina sticky
+  html+='<div style="position:sticky;left:0;z-index:2;background:#151820"></div>';
   for(let d=1;d<=nd;d++){
     const fecha=toYMD(mesY,mesM,d);
     const dw=new Date(mesY,mesM,d).getDay();
@@ -368,9 +368,10 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
   opsARender.forEach(op=>{
     const lg=String(op.legajo||op._id);
     const esPropio=lg===String(legajo);
+    const stickyBase='position:sticky;left:0;z-index:1;background:#151820;';
     const nameStyle=esPropio
-      ?'font:600 13px Barlow,sans-serif;color:#e9ecf2;padding:0 4px;display:flex;align-items:center;border-left:2px solid #3a6adf;'
-      :'font:400 13px Barlow,sans-serif;color:#8d96a6;padding:0 4px;display:flex;align-items:center;border-left:2px solid transparent;';
+      ?`${stickyBase}font:600 13px Barlow,sans-serif;color:#e9ecf2;padding:0 4px;display:flex;align-items:center;border-left:2px solid #3a6adf;`
+      :`${stickyBase}font:400 13px Barlow,sans-serif;color:#8d96a6;padding:0 4px;display:flex;align-items:center;border-left:2px solid transparent;`;
     html+=`<div style="${nameStyle}">${esc(op.nombre)}</div>`;
     for(let d=1;d<=nd;d++){
       const fecha=toYMD(mesY,mesM,d);
