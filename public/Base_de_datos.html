@@ -1265,13 +1265,24 @@ function generarPassword(){
 async function crearCuentaAuth(email, password){
   // Usa app secundaria para no desloguear al admin actual
   let secondApp = null;
+  const appName = 'secondAuth_' + Date.now();
   try {
-    secondApp = firebase.initializeApp(firebase.app().options, 'tempAuthCreator_' + Date.now());
+    secondApp = firebase.initializeApp(firebaseConfig, appName);
     const secondAuth = secondApp.auth();
     const cred = await secondAuth.createUserWithEmailAndPassword(email, password);
     const uid = cred.user.uid;
     await secondAuth.signOut();
     return uid;
+  } catch(err){
+    // Traducir errores comunes de Firebase Auth
+    const msgs = {
+      'auth/email-already-in-use': 'Ya existe una cuenta con ese email.',
+      'auth/invalid-email': 'Email inválido.',
+      'auth/weak-password': 'Contraseña muy débil (mínimo 6 caracteres).',
+      'auth/operation-not-allowed': 'El método email/contraseña no está habilitado en Firebase.',
+    };
+    const msg = msgs[err.code] || err.message;
+    throw new Error(msg);
   } finally {
     if(secondApp) secondApp.delete().catch(()=>{});
   }
