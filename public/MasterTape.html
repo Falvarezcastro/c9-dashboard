@@ -1645,7 +1645,16 @@ function flattenDoc(obj, prefix=''){
     } else if(v&&typeof v==='object'&&!Array.isArray(v)){
       Object.assign(out,flattenDoc(v,key));
     } else if(Array.isArray(v)){
-      out[key]=v.join(', ');
+      if(v.length===0){ out[key]=''; }
+      else if(typeof v[0]==='object'&&v[0]!==null){
+        // array de objetos: aplanar cada uno con índice
+        v.forEach((item,i)=>{
+          if(item&&typeof item==='object') Object.assign(out,flattenDoc(item,`${key}.${i}`));
+          else out[`${key}.${i}`]=item??'';
+        });
+      } else {
+        out[key]=v.join(', ');
+      }
     } else {
       out[key]=v??'';
     }
