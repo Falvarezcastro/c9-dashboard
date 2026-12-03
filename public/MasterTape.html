@@ -1629,47 +1629,6 @@ function sheetsMsg(txt, err=false){
   if(el){el.textContent=txt;el.style.color=err?'#ff8592':'#5fe08f';}
 }
 
-async function leerColeccionCompleta(coleccion, filtro=null){
-  let q=db.collection(coleccion);
-  if(filtro) q=q.where(...filtro);
-  const snap=await q.get();
-  return snap.docs.map(d=>({_id:d.id,...d.data()}));
-}
-
-function flattenDoc(obj, prefix=''){
-  const out={};
-  for(const [k,v] of Object.entries(obj)){
-    const key=prefix?`${prefix}.${k}`:k;
-    if(v&&typeof v==='object'&&typeof v.toDate==='function'){
-      out[key]=v.toDate().toLocaleDateString('es-AR');
-    } else if(v&&typeof v==='object'&&!Array.isArray(v)){
-      Object.assign(out,flattenDoc(v,key));
-    } else if(Array.isArray(v)){
-      if(v.length===0){ out[key]=''; }
-      else if(typeof v[0]==='object'&&v[0]!==null){
-        // array de objetos: aplanar cada uno con índice
-        v.forEach((item,i)=>{
-          if(item&&typeof item==='object') Object.assign(out,flattenDoc(item,`${key}.${i}`));
-          else out[`${key}.${i}`]=item??'';
-        });
-      } else {
-        out[key]=v.join(', ');
-      }
-    } else {
-      out[key]=v??'';
-    }
-  }
-  return out;
-}
-
-function docsAFilas(docs){
-  if(!docs.length) return {headers:[],rows:[]};
-  const flat=docs.map(d=>flattenDoc(d));
-  const headers=[...new Set(flat.flatMap(Object.keys))];
-  const rows=flat.map(d=>headers.map(h=>d[h]??''));
-  return {headers,rows};
-}
-
 async function crearHoja(token, spreadsheetId, titulo){
   await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`,{
     method:'POST',
@@ -1677,118 +1636,274 @@ async function crearHoja(token, spreadsheetId, titulo){
     body:JSON.stringify({requests:[{addSheet:{properties:{title:titulo}}}]})
   });
 }
-
-async function escribirHoja(token, spreadsheetId, titulo, headers, rows){
-  const values=[headers,...rows];
-  await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(titulo+'!A1')}:append?valueInputOption=RAW`,{
-    method:'POST',
-    headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
-    body:JSON.stringify({values})
-  });
-}
-
 function extraerSheetId(val){
   if(!val) return null;
-  // URL formato: .../spreadsheets/d/ID/...
   const m=val.match(/\/spreadsheets\/d\/([\w-]+)/);
   if(m) return m[1];
-  // Si parece un ID directo (solo alfanuméricos y guiones, >20 chars)
   if(/^[\w-]{20,}$/.test(val.trim())) return val.trim();
   return null;
 }
+
+// ── Helpers formato horarios ──
+function hmFmtDia(d){
+  const m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return String(d.getDate()).padStart(2,'0')+'-'+m[d.getMonth()];
+}
+function hmFmtDow(d){ return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]; }
+function hmParseFecha(v){
+  if(!v) return null;
+  if(v&&typeof v.toDate==='function') return v.toDate();
+  if(v instanceof Date) return v;
+  if(typeof v==='string'){
+    const a=v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(a) return new Date(+a[1],+a[2]-1,+a[3]);
+    const b=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if(b) return new Date(+b[3],+b[2]-1,+b[1]);
+  }
+  return null;
+}
+function hmFechaKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function hmFormatCelda(t){
+  if(!t) return '';
+  const tipo=(t.tipo||'').trim();
+  const notipos=['FCO','FCO X','FCOX','VAC','ENF','FDO','AUS','ausente','FDO-FER'];
+  if(notipos.includes(tipo)) return tipo==='FCOX'?'FCO X':tipo;
+  const ini=t.ini||t.hora_inicio||'';
+  const fin=t.hora_fin||'';
+  if(ini&&fin) return `${ini} a ${fin}`;
+  return tipo||'';
+}
+
+async function hmClearHoja(token,ssId,titulo){
+  await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${ssId}/values/${encodeURIComponent(titulo+'!A:ZZZ')}:clear`,{
+    method:'POST',headers:{'Authorization':`Bearer ${token}`}
+  });
+}
+async function hmAppendFilas(token,ssId,titulo,filas){
+  if(!filas||!filas.length) return;
+  const CHUNK=80;
+  for(let i=0;i<filas.length;i+=CHUNK){
+    const chunk=filas.slice(i,i+CHUNK).map(r=>(r||[]).map(c=>c===null||c===undefined?'':String(c)));
+    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${ssId}/values/${encodeURIComponent(titulo+'!A1')}:append?valueInputOption=RAW`,{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
+      body:JSON.stringify({values:chunk})
+    });
+  }
+}
+
 async function exportarASheets(){
   const clientId=(document.getElementById('sheetsClientId').value.trim())||localStorage.getItem('c9_sheets_client_id')||'';
   if(!clientId){sheetsMsg('Pegá tu Google Client ID primero.',true);return;}
   const destRaw=(document.getElementById('sheetsDestUrl').value.trim())||localStorage.getItem('c9_sheets_dest_url')||'';
   const destId=extraerSheetId(destRaw);
+  const scope='https://www.googleapis.com/auth/spreadsheets'+(destId?'':' https://www.googleapis.com/auth/drive.file');
 
   sheetsMsg('Solicitando acceso a Google…');
-  const scope='https://www.googleapis.com/auth/spreadsheets'+(destId?'':' https://www.googleapis.com/auth/drive.file');
   const token=await new Promise((resolve,reject)=>{
-    const client=google.accounts.oauth2.initTokenClient({
-      client_id:clientId,
-      scope,
+    google.accounts.oauth2.initTokenClient({client_id:clientId,scope,
       callback:(resp)=>resp.error?reject(new Error(resp.error)):resolve(resp.access_token)
-    });
-    client.requestAccessToken();
+    }).requestAccessToken();
   }).catch(e=>{sheetsMsg('Error OAuth: '+e.message,true);return null;});
   if(!token) return;
 
   sheetsMsg('Leyendo datos de Firestore…');
   try{
-    const [operadores,turnos,config,usuarios]=await Promise.all([
-      leerColeccionCompleta('operadores'),
-      leerColeccionCompleta('turnos',['area','==','MASTER_TAPE']),
-      leerColeccionCompleta('master_tape_config'),
-      leerColeccionCompleta('usuarios')
+    const [opsSnap,turnosSnap,cfgSnap]=await Promise.all([
+      db.collection('operadores').where('area','==','MASTER_TAPE').get(),
+      db.collection('turnos').where('area','==','MASTER_TAPE').get(),
+      db.collection('master_tape_config').get()
     ]);
 
-    const feriados=config.find(d=>d._id==='FERIADOS_CONFIG');
-    const relevos=config.find(d=>d._id==='RELEVO_CONFIG');
-    const meta=config.find(d=>d._id==='_meta');
-    const saldos=config.filter(d=>!['FERIADOS_CONFIG','RELEVO_CONFIG','_meta'].includes(d._id));
+    // Operadores ordenados por orden
+    const ops=opsSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.orden||0)-(b.orden||0));
 
-    const hojas=[
-      {titulo:'Operadores', docs:operadores},
-      {titulo:'Turnos', docs:turnos},
-      {titulo:'Saldos (VAC-FCO)', docs:saldos},
-      {titulo:'Usuarios', docs:usuarios},
-    ];
-    if(feriados) hojas.push({titulo:'Feriados', docs:[feriados]});
-    if(relevos)  hojas.push({titulo:'Relevos',  docs:[relevos]});
-    if(meta)     hojas.push({titulo:'Meta',      docs:[meta]});
+    // Mapa turnos: {legajo: {fechaKey: turno}}
+    const turnoMap={};
+    turnosSnap.docs.forEach(doc=>{
+      const t=doc.data();
+      const leg=String(t.operador||t.legajo||'');
+      const fd=hmParseFecha(t.fecha);
+      if(!leg||!fd) return;
+      if(!turnoMap[leg]) turnoMap[leg]={};
+      turnoMap[leg][hmFechaKey(fd)]=t;
+    });
 
-    let ssId, ssUrl;
-    if(destId){
-      // Usar sheet existente — obtener hojas actuales
-      sheetsMsg('Verificando spreadsheet existente…');
-      const metaRes=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${destId}?fields=spreadsheetId,spreadsheetUrl,sheets.properties`,{
-        headers:{'Authorization':`Bearer ${token}`}
+    // Config
+    let metaDoc={},feriadosDoc={},relevosDoc={};
+    const saldoMap={};
+    cfgSnap.docs.forEach(doc=>{
+      const id=doc.id,data=doc.data();
+      if(id==='_meta') metaDoc=data;
+      else if(id==='FERIADOS_CONFIG') feriadosDoc=data;
+      else if(id==='RELEVO_CONFIG') relevosDoc=data;
+      else saldoMap[id]=data;
+    });
+
+    // Rango de fechas
+    let minDate=new Date(2099,0,1),maxDate=new Date(2000,0,1);
+    turnosSnap.docs.forEach(doc=>{
+      const fd=hmParseFecha(doc.data().fecha);
+      if(!fd) return;
+      if(fd<minDate) minDate=fd;
+      if(fd>maxDate) maxDate=fd;
+    });
+    const pubDesde=hmParseFecha(metaDoc.pub_desde);
+    const pubHasta=hmParseFecha(metaDoc.pub_hasta);
+    let startDate=new Date((pubDesde||minDate).getFullYear(),0,1);
+    let endDate=pubHasta||maxDate;
+
+    const fechas=[];
+    for(let d=new Date(startDate);d<=endDate;){
+      fechas.push(new Date(d));
+      d.setDate(d.getDate()+1);
+    }
+    if(!fechas.length){sheetsMsg('Sin datos de turnos para exportar.',true);return;}
+
+    // Feriados set
+    const feriadoSet=new Set();
+    const ferExtract=(v,depth=0)=>{
+      if(!v||depth>4) return;
+      if(v&&typeof v.toDate==='function'){feriadoSet.add(hmFechaKey(v.toDate()));return;}
+      if(Array.isArray(v)){v.forEach(x=>ferExtract(x,depth+1));return;}
+      if(typeof v==='string'){const d=hmParseFecha(v);if(d&&d.getFullYear()>=2020)feriadoSet.add(hmFechaKey(d));return;}
+      if(typeof v==='object'&&v!==null) Object.values(v).forEach(x=>ferExtract(x,depth+1));
+    };
+    ferExtract(feriadosDoc);
+
+    sheetsMsg('Construyendo grilla…');
+    const year=startDate.getFullYear();
+    const pubHastaFmt=pubHasta?pubHasta.toLocaleDateString('es-AR'):'';
+
+    // ══ HORARIOS rows ══
+    const r1=['AREA:','MASTER TAPE','HASTA EL',pubHastaFmt,''];
+    const r2=['AÑO:',String(year)];
+    const r3=[String(year),'','','','','','','','HABILES'];
+    const r4=['','','','','','','','','FERIADO'];
+    const r5=['','','','','','VACACIONES','','','','','',''];
+    fechas.forEach(d=>r5.push(hmFmtDow(d)));
+    const r6=['NOMBRE','FCO X','FERIADOS TRAB.','AJUSTE','PENDIENTES',
+              String(year),String(year+1),String(year+2),
+              'PENDIENTES','AJUSTE','TOMADAS','RESTAN'];
+    fechas.forEach(d=>r6.push(hmFmtDia(d)));
+
+    const horRows=[r1,r2,r3,r4,r5,r6,[],[]];
+
+    for(const op of ops){
+      const leg=String(op.legajo||'');
+      const nombre=op.nombre||op.nombre_completo||'';
+      const saldo=saldoMap[leg]||{};
+      const tMap=turnoMap[leg]||{};
+
+      let fcoX=0,ferTrab=0;
+      fechas.forEach(d=>{
+        const fk=hmFechaKey(d);
+        const t=tMap[fk];
+        if(!t) return;
+        const tipo=(t.tipo||'').trim();
+        if(tipo==='FCO X'||tipo==='FCOX') fcoX++;
+        if(feriadoSet.has(fk)&&!['FCO','FCO X','FCOX','VAC','ENF','FDO'].includes(tipo)) ferTrab++;
       });
-      const metaJson=await metaRes.json();
-      if(!metaJson.spreadsheetId){sheetsMsg('No se pudo acceder al Sheet. Verificá el ID y los permisos.',true);return;}
-      ssId=metaJson.spreadsheetId;
-      ssUrl=metaJson.spreadsheetUrl;
-      const existentes=new Set((metaJson.sheets||[]).map(s=>s.properties.title));
 
-      for(let i=0;i<hojas.length;i++){
-        const {titulo,docs}=hojas[i];
-        sheetsMsg(`Escribiendo hoja ${i+1}/${hojas.length}: ${titulo}…`);
-        if(!existentes.has(titulo)) await crearHoja(token,ssId,titulo);
-        // Limpiar contenido previo
-        await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${ssId}/values/${encodeURIComponent(titulo+'!A1:ZZ')}:clear`,{
-          method:'POST', headers:{'Authorization':`Bearer ${token}`}
-        });
-        const {headers,rows}=docsAFilas(docs);
-        if(headers.length) await escribirHoja(token,ssId,titulo,headers,rows);
+      const vAjuste=saldo.vac_ajuste??'';
+      const vTom=saldo.vac_tomadas??'';
+      const vRestan=saldo.vac_restan??'';
+      const vPend=saldo.vac_pendientes??'';
+      const vBase=saldo.vac_base??saldo.dias_anuales??'';
+      const fcoAjuste=saldo.fco_ajuste??saldo.ajuste??'';
+      const fcoPend=saldo.fco_pendientes??saldo.pendientes??'';
+
+      const opRow=[
+        `${nombre} ${leg}`.trim(),
+        fcoX||saldo.fco_x||'',
+        ferTrab||saldo.feriados_trabajados||'',
+        fcoAjuste,fcoPend,
+        vBase,vBase,vBase,
+        vPend,vAjuste,vTom,vRestan
+      ];
+      fechas.forEach(d=>opRow.push(hmFormatCelda(tMap[hmFechaKey(d)])));
+      horRows.push(opRow);
+      horRows.push([]);
+    }
+
+    // ══ FERIADOS sheets por año ══
+    const años=[...new Set(fechas.map(d=>d.getFullYear()))].sort();
+    const ferHojas=[];
+    for(const yr of años){
+      const ferAño=[...feriadoSet]
+        .map(fk=>{const d=new Date(fk+'T00:00:00');return isNaN(d.getTime())?null:d;})
+        .filter(d=>d&&d.getFullYear()===yr)
+        .sort((a,b)=>a-b);
+      if(!ferAño.length) continue;
+      const fRows=[[],[],
+        ['','FECHA',...ops.map(op=>`${op.nombre||op.nombre_completo||''} ${op.legajo||''}`.trim())]
+      ];
+      for(const fd of ferAño){
+        const fk=hmFechaKey(fd);
+        const fila=['',fd.toLocaleDateString('es-AR')];
+        for(const op of ops){
+          const t=(turnoMap[String(op.legajo||'')]||{})[fk];
+          const tipo=(t?.tipo||'').trim();
+          fila.push(t&&!['FCO','FCO X','FCOX','VAC','ENF','FDO'].includes(tipo)?'1':'');
+        }
+        fRows.push(fila);
       }
-      sheetsMsg('✅ Sheet actualizado. Abriendo…');
+      ferHojas.push({titulo:`FERIADOS ${yr}`,filas:fRows});
+    }
+
+    // ══ ROTACIONES sheet ══
+    const rotRows=[[],[],[],[]];
+    const rotCiclos=relevosDoc.ciclos||relevosDoc.rotaciones||[];
+    if(Array.isArray(rotCiclos)){
+      rotCiclos.forEach((rot,i)=>{
+        const dias=Array.isArray(rot.dias)?rot.dias:Array.isArray(rot)?rot:[];
+        rotRows.push([String(i+1),...dias.map(d=>typeof d==='string'?d:hmFormatCelda(d)||'')]);
+        rotRows.push([]);
+      });
+    }
+
+    // ══ Escribir ══
+    const todasHojas=[{titulo:'HORARIOS',filas:horRows},...ferHojas,{titulo:'ROTACIONES',filas:rotRows}];
+    let ssId,ssUrl;
+
+    if(destId){
+      sheetsMsg('Verificando spreadsheet…');
+      const mr=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${destId}?fields=spreadsheetId,spreadsheetUrl,sheets.properties`,
+        {headers:{'Authorization':`Bearer ${token}`}});
+      const mj=await mr.json();
+      if(!mj.spreadsheetId){sheetsMsg('No se pudo acceder al Sheet.',true);return;}
+      ssId=mj.spreadsheetId; ssUrl=mj.spreadsheetUrl;
+      const exist=new Set((mj.sheets||[]).map(s=>s.properties.title));
+      for(let i=0;i<todasHojas.length;i++){
+        const {titulo,filas}=todasHojas[i];
+        sheetsMsg(`Escribiendo ${i+1}/${todasHojas.length}: ${titulo}…`);
+        if(!exist.has(titulo)) await crearHoja(token,ssId,titulo);
+        await hmClearHoja(token,ssId,titulo);
+        await hmAppendFilas(token,ssId,titulo,filas);
+      }
     } else {
-      // Crear sheet nuevo
       sheetsMsg('Creando spreadsheet…');
-      const fecha=new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
-      const ssRes=await fetch('https://sheets.googleapis.com/v4/spreadsheets',{
+      const fechaStr=new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
+      const sr=await fetch('https://sheets.googleapis.com/v4/spreadsheets',{
         method:'POST',
         headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
-        body:JSON.stringify({properties:{title:`MasterTape Backup ${fecha}`},sheets:[{properties:{title:'Operadores'}}]})
+        body:JSON.stringify({properties:{title:`MasterTape ${fechaStr}`},sheets:[{properties:{title:'HORARIOS'}}]})
       });
-      const ss=await ssRes.json();
-      if(!ss.spreadsheetId){sheetsMsg('Error creando spreadsheet: '+(ss.error?.message||'desconocido'),true);return;}
-      ssId=ss.spreadsheetId;
-      ssUrl=ss.spreadsheetUrl;
-
-      for(let i=0;i<hojas.length;i++){
-        const {titulo,docs}=hojas[i];
-        sheetsMsg(`Escribiendo hoja ${i+1}/${hojas.length}: ${titulo}…`);
+      const ss=await sr.json();
+      if(!ss.spreadsheetId){sheetsMsg('Error: '+(ss.error?.message||''),true);return;}
+      ssId=ss.spreadsheetId; ssUrl=ss.spreadsheetUrl;
+      for(let i=0;i<todasHojas.length;i++){
+        const {titulo,filas}=todasHojas[i];
+        sheetsMsg(`Escribiendo ${i+1}/${todasHojas.length}: ${titulo}…`);
         if(i>0) await crearHoja(token,ssId,titulo);
-        const {headers,rows}=docsAFilas(docs);
-        if(headers.length) await escribirHoja(token,ssId,titulo,headers,rows);
+        await hmAppendFilas(token,ssId,titulo,filas);
       }
-      sheetsMsg('✅ Sheet creado. Abriendo…');
     }
+    sheetsMsg('✅ Listo. Abriendo…');
     window.open(ssUrl,'_blank');
-  } catch(e){
+  }catch(e){
     sheetsMsg('Error: '+e.message,true);
+    console.error(e);
   }
 }
 // ══════════════════════════════════════════════════════
