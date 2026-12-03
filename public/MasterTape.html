@@ -433,11 +433,15 @@
   <!-- Exportar a Google Sheets -->
   <div class="sal-panel">
     <h3 style="margin-bottom:10px">Exportar a Google Sheets</h3>
-    <p style="font:400 12px Barlow,sans-serif;color:#8d96a6;margin-bottom:10px">Crea un Sheet nuevo en tu Drive con operadores, turnos, vacaciones, FCO y feriados.</p>
+    <p style="font:400 12px Barlow,sans-serif;color:#8d96a6;margin-bottom:10px">Exporta operadores, turnos, vacaciones, FCO y feriados a Google Sheets.</p>
     <label style="font:600 11px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Google Client ID</label>
     <input id="sheetsClientId" type="text" placeholder="Pegá tu OAuth Client ID aquí"
       style="width:100%;box-sizing:border-box;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 12px Barlow,sans-serif;margin-bottom:8px"
       oninput="localStorage.setItem('c9_sheets_client_id', this.value)"/>
+    <label style="font:600 11px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:4px">Sheet de destino <span style="font-weight:400;text-transform:none">(opcional — dejalo vacío para crear uno nuevo)</span></label>
+    <input id="sheetsDestUrl" type="text" placeholder="URL o ID del Sheet existente"
+      style="width:100%;box-sizing:border-box;height:34px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 12px Barlow,sans-serif;margin-bottom:8px"
+      oninput="localStorage.setItem('c9_sheets_dest_url', this.value)"/>
     <button class="btn-sm btn-primary" onclick="exportarASheets()" style="width:100%;background:#0f9d58">
       ↗ Exportar ahora
     </button>
@@ -1441,11 +1445,14 @@ function showTab(nombre){
 function toggleCfg(){
   document.getElementById('cfgOverlay').classList.toggle('open');
   document.getElementById('cfgDrawer').classList.toggle('open');
-  // Restaurar Client ID guardado
+  // Restaurar campos guardados
   try{
     const saved=localStorage.getItem('c9_sheets_client_id')||'';
     const el=document.getElementById('sheetsClientId');
     if(el&&!el.value&&saved) el.value=saved;
+    const savedDest=localStorage.getItem('c9_sheets_dest_url')||'';
+    const elDest=document.getElementById('sheetsDestUrl');
+    if(elDest&&!elDest.value&&savedDest) elDest.value=savedDest;
   }catch(e){}
 }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -1671,15 +1678,27 @@ async function escribirHoja(token, spreadsheetId, titulo, headers, rows){
   });
 }
 
+function extraerSheetId(val){
+  if(!val) return null;
+  // URL formato: .../spreadsheets/d/ID/...
+  const m=val.match(/\/spreadsheets\/d\/([\w-]+)/);
+  if(m) return m[1];
+  // Si parece un ID directo (solo alfanuméricos y guiones, >20 chars)
+  if(/^[\w-]{20,}$/.test(val.trim())) return val.trim();
+  return null;
+}
 async function exportarASheets(){
   const clientId=(document.getElementById('sheetsClientId').value.trim())||localStorage.getItem('c9_sheets_client_id')||'';
   if(!clientId){sheetsMsg('Pegá tu Google Client ID primero.',true);return;}
+  const destRaw=(document.getElementById('sheetsDestUrl').value.trim())||localStorage.getItem('c9_sheets_dest_url')||'';
+  const destId=extraerSheetId(destRaw);
 
   sheetsMsg('Solicitando acceso a Google…');
+  const scope='https://www.googleapis.com/auth/spreadsheets'+(destId?'':' https://www.googleapis.com/auth/drive.file');
   const token=await new Promise((resolve,reject)=>{
     const client=google.accounts.oauth2.initTokenClient({
       client_id:clientId,
-      scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',
+      scope,
       callback:(resp)=>resp.error?reject(new Error(resp.error)):resolve(resp.access_token)
     });
     client.requestAccessToken();
@@ -1695,22 +1714,10 @@ async function exportarASheets(){
       leerColeccionCompleta('usuarios')
     ]);
 
-    // Separar config en sub-tablas
     const feriados=config.find(d=>d._id==='FERIADOS_CONFIG');
     const relevos=config.find(d=>d._id==='RELEVO_CONFIG');
     const meta=config.find(d=>d._id==='_meta');
     const saldos=config.filter(d=>!['FERIADOS_CONFIG','RELEVO_CONFIG','_meta'].includes(d._id));
-
-    sheetsMsg('Creando spreadsheet…');
-    const fecha=new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
-    const ssRes=await fetch('https://sheets.googleapis.com/v4/spreadsheets',{
-      method:'POST',
-      headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
-      body:JSON.stringify({properties:{title:`MasterTape Backup ${fecha}`},sheets:[{properties:{title:'Operadores'}}]})
-    });
-    const ss=await ssRes.json();
-    if(!ss.spreadsheetId){sheetsMsg('Error creando spreadsheet: '+(ss.error?.message||'desconocido'),true);return;}
-    const ssId=ss.spreadsheetId;
 
     const hojas=[
       {titulo:'Operadores', docs:operadores},
@@ -1722,16 +1729,55 @@ async function exportarASheets(){
     if(relevos)  hojas.push({titulo:'Relevos',  docs:[relevos]});
     if(meta)     hojas.push({titulo:'Meta',      docs:[meta]});
 
-    for(let i=0;i<hojas.length;i++){
-      const {titulo,docs}=hojas[i];
-      sheetsMsg(`Escribiendo hoja ${i+1}/${hojas.length}: ${titulo}…`);
-      if(i>0) await crearHoja(token,ssId,titulo);
-      const {headers,rows}=docsAFilas(docs);
-      if(headers.length) await escribirHoja(token,ssId,titulo,headers,rows);
-    }
+    let ssId, ssUrl;
+    if(destId){
+      // Usar sheet existente — obtener hojas actuales
+      sheetsMsg('Verificando spreadsheet existente…');
+      const metaRes=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${destId}?fields=spreadsheetId,spreadsheetUrl,sheets.properties`,{
+        headers:{'Authorization':`Bearer ${token}`}
+      });
+      const metaJson=await metaRes.json();
+      if(!metaJson.spreadsheetId){sheetsMsg('No se pudo acceder al Sheet. Verificá el ID y los permisos.',true);return;}
+      ssId=metaJson.spreadsheetId;
+      ssUrl=metaJson.spreadsheetUrl;
+      const existentes=new Set((metaJson.sheets||[]).map(s=>s.properties.title));
 
-    sheetsMsg(`✅ Sheet creado. Abriendo…`);
-    window.open(ss.spreadsheetUrl,'_blank');
+      for(let i=0;i<hojas.length;i++){
+        const {titulo,docs}=hojas[i];
+        sheetsMsg(`Escribiendo hoja ${i+1}/${hojas.length}: ${titulo}…`);
+        if(!existentes.has(titulo)) await crearHoja(token,ssId,titulo);
+        // Limpiar contenido previo
+        await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${ssId}/values/${encodeURIComponent(titulo+'!A1:ZZ')}:clear`,{
+          method:'POST', headers:{'Authorization':`Bearer ${token}`}
+        });
+        const {headers,rows}=docsAFilas(docs);
+        if(headers.length) await escribirHoja(token,ssId,titulo,headers,rows);
+      }
+      sheetsMsg('✅ Sheet actualizado. Abriendo…');
+    } else {
+      // Crear sheet nuevo
+      sheetsMsg('Creando spreadsheet…');
+      const fecha=new Date().toLocaleDateString('es-AR').replace(/\//g,'-');
+      const ssRes=await fetch('https://sheets.googleapis.com/v4/spreadsheets',{
+        method:'POST',
+        headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},
+        body:JSON.stringify({properties:{title:`MasterTape Backup ${fecha}`},sheets:[{properties:{title:'Operadores'}}]})
+      });
+      const ss=await ssRes.json();
+      if(!ss.spreadsheetId){sheetsMsg('Error creando spreadsheet: '+(ss.error?.message||'desconocido'),true);return;}
+      ssId=ss.spreadsheetId;
+      ssUrl=ss.spreadsheetUrl;
+
+      for(let i=0;i<hojas.length;i++){
+        const {titulo,docs}=hojas[i];
+        sheetsMsg(`Escribiendo hoja ${i+1}/${hojas.length}: ${titulo}…`);
+        if(i>0) await crearHoja(token,ssId,titulo);
+        const {headers,rows}=docsAFilas(docs);
+        if(headers.length) await escribirHoja(token,ssId,titulo,headers,rows);
+      }
+      sheetsMsg('✅ Sheet creado. Abriendo…');
+    }
+    window.open(ssUrl,'_blank');
   } catch(e){
     sheetsMsg('Error: '+e.message,true);
   }
