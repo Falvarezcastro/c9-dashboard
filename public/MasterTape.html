@@ -359,8 +359,8 @@
               <option value="pend">Pend. anteriores</option>
             </select>
           </label>
-          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Días (+/−)
-            <input id="ajDias" type="number" placeholder="Ej.: −1 ó 4" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"/>
+          <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Días a descontar (+) / sumar (−)
+            <input id="ajDias" type="number" placeholder="Ej.: 5 descuenta · −5 suma" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"/>
           </label>
           <label style="font:600 12px Barlow,sans-serif;color:#8d96a6;text-transform:uppercase;letter-spacing:.05em">Motivo (obligatorio)
             <input id="ajMotivo" type="text" placeholder="Ej.: corrección planilla 2025" style="margin-top:4px;width:100%;height:38px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 10px;font:400 14px Barlow,sans-serif"/>
@@ -1063,15 +1063,15 @@ function renderSaldos(cfg,ferCache,ferDates,vacTurnos,fcoxTurnos){
     const baseYears=vacYearsList.reduce((sum,y)=>sum+(s[`vac_${y}`]??0),0);
     let restan;
     if(s.vac_restan!=null && s.vac_tomadas!=null){
-      // Delta desde baseline; los años con más días que el baseline se suman
+      // Delta desde baseline; ajuste RESTA días (positivo=descuento, negativo=extra)
       const baselineTotal=(s.vac_restan||0)+(s.vac_tomadas||0);
-      const extraDays=Math.max(0,baseYears+(pend??0)-baselineTotal);
+      const extraDays=Math.max(0,baseYears+(pend??0)-(aj??0)-baselineTotal);
       restan=s.vac_restan+(s.vac_tomadas-tomadas)+extraDays;
     } else {
-      restan=(baseYears+(pend??0)+(aj??0))-tomadas;
+      restan=(baseYears+(pend??0)-(aj??0))-tomadas;
     }
     const restanClr=restan<=0?'#ff8592':restan<=5?'#f2b84b':'#5fe08f';
-    const fmtAj=aj===null?'<span style="color:#f2b84b">—</span>':(aj>0?`<span style="color:#5fe08f">+${aj}</span>`:`<span style="color:#ff8592">${aj}</span>`);
+    const fmtAj=aj===null?'<span style="color:#f2b84b">—</span>':(aj>0?`<span style="color:#ff8592">-${aj}</span>`:`<span style="color:#5fe08f">+${Math.abs(aj)}</span>`);
     const fmtPend=pend===null?'<span style="color:#6b7486">—</span>':`${pend}`;
     vh+=`<tr><td><strong>${esc(op.nombre)}</strong></td>${vacYearsList.map(y=>{const v=s[`vac_${y}`]??null;return`<td style="text-align:right;color:#c4cad5">${v!==null?v:'<span style="color:#6b7486">—</span>'}</td>`;}).join('')}<td style="text-align:right">${fmtPend}</td><td style="text-align:right">${fmtAj}</td><td style="text-align:right;color:#c4cad5">${tomadas}</td><td style="text-align:right"><strong style="color:${restanClr}">${restan}</strong></td></tr>`;
   });
