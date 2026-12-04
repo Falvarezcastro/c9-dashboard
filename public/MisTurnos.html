@@ -218,7 +218,7 @@ firebase.initializeApp({
   appId:"1:259817619945:web:3fb7d890e4a491e6774b78"
 });
 const db=firebase.firestore(), auth=firebase.auth();
-const AREA='MASTER_TAPE';
+let AREA='MASTER_TAPE', CFG_COL='master_tape_config', TURNO_PFX='MASTER_TAPE_';
 
 // Tema claro/oscuro
 (function(){
@@ -315,10 +315,14 @@ async function cargarOperador(){
       return;
     }
     opData={...snap.docs[0].data(),_id:snap.docs[0].id};
+    // Detectar área del operador y configurar constantes dinámicas
+    AREA=opData.area||'MASTER_TAPE';
+    CFG_COL=AREA==='SWITCHER'?'switcher_config':'master_tape_config';
+    TURNO_PFX=AREA==='SWITCHER'?'SWITCHER_':'MASTER_TAPE_';
     // Verificar si es relevo activo → usar 'RELEVO' como turnoKey
     try{
       const hoy=new Date().toISOString().substring(0,10);
-      const rlvSnap=await db.collection('master_tape_config').doc('RELEVO_CONFIG').get();
+      const rlvSnap=await db.collection(CFG_COL).doc('RELEVO_CONFIG').get();
       if(rlvSnap.exists){
         const periodos=rlvSnap.data().periodos||[];
         const p=periodos.find(p=>String(p.operadorLegajo||p.legajo)===String(opData.legajo)&&p.desde<=hoy&&p.hasta>=hoy);
@@ -340,7 +344,7 @@ async function cargarOperador(){
 
 async function cargarFeriados(){
   try{
-    const ferSnap=await db.collection('master_tape_config').doc('FERIADOS_CONFIG').get();
+    const ferSnap=await db.collection(CFG_COL).doc('FERIADOS_CONFIG').get();
     if(!ferSnap.exists)return;
     const d=ferSnap.data();
     cachedFerManual=d[`manuales_${mesY}`]||[];
@@ -374,10 +378,10 @@ async function cargarTodo(){
   const allIds=[];
   todosOps.forEach(op=>{
     const lg=String(op.legajo||op._id);
-    for(let d=1;d<=nd;d++) allIds.push(`MASTER_TAPE_${lg}_${toYMD(mesY,mesM,d)}`);
+    for(let d=1;d<=nd;d++) allIds.push(`${TURNO_PFX}${lg}_${toYMD(mesY,mesM,d)}`);
   });
   // También incluir los propios por si no estaba en la lista
-  for(let d=1;d<=nd;d++) allIds.push(`MASTER_TAPE_${turnoKey}_${toYMD(mesY,mesM,d)}`);
+  for(let d=1;d<=nd;d++) allIds.push(`${TURNO_PFX}${turnoKey}_${toYMD(mesY,mesM,d)}`);
   const uniqueIds=[...new Set(allIds)];
   const snaps=await Promise.all(uniqueIds.map(id=>db.collection('turnos').doc(id).get()));
   const cache={};
@@ -387,8 +391,8 @@ async function cargarTodo(){
   let saldoData={};
   try{
     const [sSnap, metaSnap]=await Promise.all([
-      db.collection('master_tape_config').doc(legajoReal).get(),
-      db.collection('master_tape_config').doc('_meta').get()
+      db.collection(CFG_COL).doc(legajoReal).get(),
+      db.collection(CFG_COL).doc('_meta').get()
     ]);
     if(sSnap.exists)saldoData=sSnap.data();
     pubHasta=metaSnap.exists?(metaSnap.data().pub_hasta||null):null;
@@ -400,7 +404,21 @@ async function cargarTodo(){
     const vSnap=await db.collection('turnos').where('legajo','==',legajoReal).where('tipo','==','VAC').get();
     vacTurnosOp=vSnap.docs.map(d=>d.data());
   }catch(e){}
-  _cachePanel={cache, legajo:turnoKey, nd, hoyStr, saldoData, vacTurnosOp};
+  let ferTurnosOp=[], fcoxTurnosOp=[];
+  if(AREA==='SWITCHER'){
+    try{
+      const allFerDates=[...new Set([
+        ...Object.values(FERIADOS).flatMap(s=>[...s]),
+        ...cachedFerManual
+      ].filter(f=>f<=hoyStr))];
+      const ferIds=allFerDates.map(f=>`${TURNO_PFX}${legajoReal}_${f}`);
+      const ferSnaps=await Promise.all(ferIds.map(id=>db.collection('turnos').doc(id).get()));
+      ferTurnosOp=ferSnaps.filter(s=>s.exists&&TRABAJADOS_TIPOS.has(s.data().tipo)).map(s=>s.data());
+      const fxSnap=await db.collection('turnos').where('legajo','==',legajoReal).where('tipo','==','FCOX').get();
+      fcoxTurnosOp=fxSnap.docs.map(d=>d.data());
+    }catch(e){}
+  }
+  _cachePanel={cache, legajo:turnoKey, nd, hoyStr, saldoData, vacTurnosOp, ferTurnosOp, fcoxTurnosOp};
   renderGrilla(cache, turnoKey, nd, hoyStr, todosOps);
   renderPanel();
 }
@@ -416,7 +434,7 @@ function renderSaldos(s, cache, legajo, nd, hoyStr){
   for(let d=1;d<=nd;d++){
     const fecha=toYMD(mesY,mesM,d);
     if(fecha>hoyStr)continue;
-    const id=`MASTER_TAPE_${legajo}_${fecha}`;
+    const id=`${TURNO_PFX}${legajo}_${fecha}`;
     const t=cache[id];
     if(!t)continue;
     if(TRABAJADOS_TIPOS.has(t.tipo))trabMes++;
@@ -482,7 +500,7 @@ function renderGrilla(cache, legajo, nd, hoyStr, todosOps){
         daysHtml+=`<div class="k k-" style="opacity:.25" title="Sin publicar"></div>`;
         continue;
       }
-      const id=`MASTER_TAPE_${lg}_${fecha}`;
+      const id=`${TURNO_PFX}${lg}_${fecha}`;
       const t=cache[id];
       const tipo=t?.tipo||'-';
       const cl=CLS[tipo]||'k-';
@@ -528,7 +546,7 @@ async function cargarVacFuturas(legajo, cacheMesActual, ndActual){
   // Mes actual
   for(let d=1;d<=ndActual;d++){
     const fecha=toYMD(mesY,mesM,d);
-    const id=`MASTER_TAPE_${legajo}_${fecha}`;
+    const id=`${TURNO_PFX}${legajo}_${fecha}`;
     const t=cacheMesActual[id];
     if(t&&t.tipo==='VAC') periodos.push({y:mesY,m:mesM,d});
   }
@@ -538,7 +556,7 @@ async function cargarVacFuturas(legajo, cacheMesActual, ndActual){
     if(m>11){m-=12;y++;}
     const nd=diasEnMes(y,m);
     const ids=[];
-    for(let d=1;d<=nd;d++) ids.push(`MASTER_TAPE_${legajo}_${toYMD(y,m,d)}`);
+    for(let d=1;d<=nd;d++) ids.push(`${TURNO_PFX}${legajo}_${toYMD(y,m,d)}`);
     try{
       const snaps=await Promise.all(ids.map(id=>db.collection('turnos').doc(id).get()));
       snaps.forEach((s,i)=>{
@@ -586,7 +604,7 @@ function renderPanel(){
   for(let d=1;d<=nd;d++){
     const fecha=toYMD(mesY,mesM,d);
     if(fecha<hoyStr)continue;
-    const id=`MASTER_TAPE_${legajo}_${fecha}`;
+    const id=`${TURNO_PFX}${legajo}_${fecha}`;
     const t=cache[id];
     if(!t)continue;
     const tipo=t.tipo;
@@ -615,10 +633,18 @@ function renderPanel(){
   document.getElementById('cuerpo-horarios').innerHTML=hHTML||'<div class="empty-msg">Sin turnos en el mes.</div>';
 
   // --- Franco compensatorio (FX): solo FCOX ---
-  const ferTrab=saldoData.feriados_trabajados??0;
-  const fcoxTom=saldoData.fco_x??0;
-  const ajFco=saldoData.fco_ajuste??0;
-  const pend=saldoData.fco_pendientes??(ferTrab+ajFco-fcoxTom);
+  let ferTrab, fcoxTom, ajFco, pend;
+  if(AREA==='SWITCHER'){
+    ferTrab=(_cachePanel.ferTurnosOp||[]).length;
+    fcoxTom=(_cachePanel.fcoxTurnosOp||[]).length;
+    ajFco=saldoData.fco_ajuste??0;
+    pend=ferTrab+ajFco-fcoxTom;
+  }else{
+    ferTrab=saldoData.feriados_trabajados??0;
+    fcoxTom=saldoData.fco_x??0;
+    ajFco=saldoData.fco_ajuste??0;
+    pend=saldoData.fco_pendientes??(ferTrab+ajFco-fcoxTom);
+  }
   let fHTML=`
     <div class="vac-row"><span class="vac-label">Feriados trabajados</span><span class="vac-val">${ferTrab}</span></div>
     <div class="vac-row"><span class="vac-label">FX tomados</span><span class="vac-val">${fcoxTom}</span></div>
@@ -626,7 +652,7 @@ function renderPanel(){
   let diasFcox='';
   for(let d=1;d<=nd;d++){
     const fecha=toYMD(mesY,mesM,d);
-    const id=`MASTER_TAPE_${legajo}_${fecha}`;
+    const id=`${TURNO_PFX}${legajo}_${fecha}`;
     const t=cache[id];
     if(!t||t.tipo!=='FCOX')continue;
     const dw=new Date(mesY,mesM,d).getDay();
