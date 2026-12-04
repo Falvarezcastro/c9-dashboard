@@ -7,40 +7,62 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap"/>
 <style>
+:root{
+  --bg:#0d1017;--surface:#151820;--surface2:#111520;--border:#1e2434;--border2:#222734;
+  --text:#e9ecf2;--muted:#6b7486;--muted2:#8d96a6;--text2:#c4d0e8;
+  --input-bg:#0f1218;--input-border:#2a3040;
+  --btn-border:#2a3040;--btn-hover-border:#4a5568;
+  --panel-row:#1a1f2e;
+  --day-wknd:#c4a855;--day-fer-bg:#1e2010;--day-fer:#a0a860;--day-fer-b:#c8d060;
+  --day-hoy-bg:#1e2a4a;--day-hoy:#7eb3ff;
+  --k-empty:#1a1f2e;--k-empty-c:#3a4258;
+}
+body.light{
+  --bg:#f0f3f9;--surface:#ffffff;--surface2:#f8fafc;--border:#dde3ee;--border2:#e2e8f4;
+  --text:#1a2035;--muted:#64748b;--muted2:#94a3b8;--text2:#334155;
+  --input-bg:#f1f5fb;--input-border:#c8d4e8;
+  --btn-border:#c8d4e8;--btn-hover-border:#94a3b8;
+  --panel-row:#e8edf5;
+  --day-wknd:#a07820;--day-fer-bg:#f0f4d8;--day-fer:#6b7a20;--day-fer-b:#8a9a30;
+  --day-hoy-bg:#dbeafe;--day-hoy:#2563eb;
+  --k-empty:#e8edf5;--k-empty-c:#94a3b8;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:100vh}
-.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#111520;border-bottom:1px solid #1e2434}
-.top-bar h1{font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#e9ecf2}
-.top-bar .sub{font:400 12px Barlow,sans-serif;color:#6b7486;margin-top:2px}
-.btn-link{background:none;border:1px solid #2a3040;border-radius:8px;color:#8d96a6;cursor:pointer;font:400 13px Barlow,sans-serif;padding:6px 14px}
-.btn-link:hover{color:#e9ecf2;border-color:#4a5568}
-.nav-mes{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#111520;border-bottom:1px solid #1e2434}
-.nav-mes button{background:none;border:none;color:#8d96a6;cursor:pointer;font-size:20px;padding:0 4px;line-height:1}
-.nav-mes button:hover{color:#e9ecf2}
+body{background:var(--bg);color:var(--text);font-family:Barlow,sans-serif;min-height:100vh;transition:background .2s,color .2s}
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.top-bar h1{font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--text)}
+.top-bar .sub{font:400 12px Barlow,sans-serif;color:var(--muted);margin-top:2px}
+.btn-link{background:none;border:1px solid var(--btn-border);border-radius:8px;color:var(--muted2);cursor:pointer;font:400 13px Barlow,sans-serif;padding:6px 14px;transition:color .15s,border-color .15s}
+.btn-link:hover{color:var(--text);border-color:var(--btn-hover-border)}
+.btn-theme{background:none;border:1px solid var(--btn-border);border-radius:8px;color:var(--muted2);cursor:pointer;font-size:16px;padding:4px 10px;line-height:1.4;transition:color .15s,border-color .15s}
+.btn-theme:hover{color:var(--text);border-color:var(--btn-hover-border)}
+.nav-mes{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.nav-mes button{background:none;border:none;color:var(--muted2);cursor:pointer;font-size:20px;padding:0 4px;line-height:1}
+.nav-mes button:hover{color:var(--text)}
 .nav-mes .mes-label{font:700 18px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;min-width:160px;text-align:center}
 .content{padding:20px;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 
 /* Grilla */
-.grilla-wrap{background:#151820;border:1px solid #222734;border-radius:12px;padding:20px}
-.grilla-wrap h2{font:700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8d96a6;margin-bottom:14px}
+.grilla-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:20px}
+.grilla-wrap h2{font:700 16px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted2);margin-bottom:14px}
 .grilla-layout{display:flex}
 .g-names{flex:0 0 160px;display:flex;flex-direction:column;gap:3px}
 .g-name-corner{height:40px;flex-shrink:0}
-.g-name-cell{height:34px;display:flex;align-items:center;padding:0 4px;border-radius:4px;font:600 13px Barlow,sans-serif;color:#e9ecf2}
-.g-name-cell.otro{font-weight:400;color:#8d96a6}
+.g-name-cell{height:34px;display:flex;align-items:center;padding:0 4px;border-radius:4px;font:600 13px Barlow,sans-serif;color:var(--text)}
+.g-name-cell.otro{font-weight:400;color:var(--muted2)}
 .g-days{overflow-x:auto;flex:1;min-width:0}
 .g-days-inner{display:inline-flex;flex-direction:column;gap:3px;min-width:100%}
 .g-hdr-row,.g-row{display:flex;gap:3px}
-.day-hdr{display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 10px Barlow,sans-serif;color:#6b7486;padding:4px 2px;width:34px;height:40px;border-radius:4px;flex-shrink:0}
-.day-hdr b{font:700 13px Barlow,sans-serif;color:#8d96a6}
-.day-hdr.day-wknd{color:#8d96a6}
-.day-hdr.day-wknd b{color:#c4a855}
-.day-hdr.day-fer{background:#1e2010;color:#a0a860}
-.day-hdr.day-fer b{color:#c8d060}
-.day-hdr.day-hoy{background:#1e2a4a}
-.day-hdr.day-hoy b{color:#7eb3ff}
+.day-hdr{display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 10px Barlow,sans-serif;color:var(--muted);padding:4px 2px;width:34px;height:40px;border-radius:4px;flex-shrink:0}
+.day-hdr b{font:700 13px Barlow,sans-serif;color:var(--muted2)}
+.day-hdr.day-wknd{color:var(--muted2)}
+.day-hdr.day-wknd b{color:var(--day-wknd)}
+.day-hdr.day-fer{background:var(--day-fer-bg);color:var(--day-fer)}
+.day-hdr.day-fer b{color:var(--day-fer-b)}
+.day-hdr.day-hoy{background:var(--day-hoy-bg)}
+.day-hdr.day-hoy b{color:var(--day-hoy)}
 .k{display:flex;align-items:center;justify-content:center;height:34px;width:34px;flex-shrink:0;border-radius:6px;font:700 11px Barlow,sans-serif;border:none;cursor:default}
-.k-{background:#1a1f2e;color:#3a4258}
+.k-{background:var(--k-empty);color:var(--k-empty-c)}
 .k-M{background:#1a3a5c;color:#7eb3ff}
 .k-T{background:#1a3a1a;color:#5fe08f}
 .k-N{background:#2a1a3a;color:#b07aff}
@@ -53,53 +75,65 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
 .k-FDO{background:#2a1010;color:#ff9090}
 .k-LI{background:#1a2a3a;color:#60a0d0}
 .k-R{background:#1e2434;color:#6b7486}
+body.light .k-M{background:#bfdbfe;color:#1d4ed8}
+body.light .k-T{background:#bbf7d0;color:#15803d}
+body.light .k-N{background:#ede9fe;color:#6d28d9}
+body.light .k-12{background:#fed7aa;color:#c2410c}
+body.light .k-FCO{background:#e2e8f0;color:#64748b}
+body.light .k-FCOX{background:#fee2e2;color:#dc2626}
+body.light .k-FCOA{background:#cffafe;color:#0e7490}
+body.light .k-VAC{background:#fef9c3;color:#a16207}
+body.light .k-ENF{background:#fecaca;color:#b91c1c}
+body.light .k-FDO{background:#fecaca;color:#b91c1c}
+body.light .k-LI{background:#bae6fd;color:#0369a1}
+body.light .k-R{background:#e2e8f0;color:#64748b}
 .k-hoy{outline:2px solid #3a6adf;outline-offset:-2px}
 .unpub{opacity:.45}
 
 /* Saldos */
 .saldos-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.sal-card{background:#151820;border:1px solid #222734;border-radius:12px;padding:16px 20px}
-.sal-card .label{font:400 12px Barlow,sans-serif;color:#6b7486;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.sal-card .valor{font:700 28px 'Barlow Condensed',sans-serif;color:#e9ecf2}
-.sal-card .sub{font:400 12px Barlow,sans-serif;color:#6b7486;margin-top:4px}
+.sal-card{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:16px 20px}
+.sal-card .label{font:400 12px Barlow,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.sal-card .valor{font:700 28px 'Barlow Condensed',sans-serif;color:var(--text)}
+.sal-card .sub{font:400 12px Barlow,sans-serif;color:var(--muted);margin-top:4px}
 .sal-card.pend .valor{color:#5fe08f}
 .sal-card.neg .valor{color:#ff8080}
 
 /* Login */
-.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0d1017}
-.login-box{background:#151820;border:1px solid #222734;border-radius:16px;padding:36px 32px;width:360px;max-width:95vw}
-.login-box h2{font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:24px;color:#e9ecf2}
-.login-box input{width:100%;height:40px;border-radius:8px;border:1px solid #2a3040;background:#0f1218;color:#e9ecf2;padding:0 12px;font:400 14px Barlow,sans-serif;margin-bottom:12px}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.login-box{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:36px 32px;width:360px;max-width:95vw}
+.login-box h2{font:700 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:24px;color:var(--text)}
+.login-box input{width:100%;height:40px;border-radius:8px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);padding:0 12px;font:400 14px Barlow,sans-serif;margin-bottom:12px}
 .login-box input:focus{outline:none;border-color:#3a6adf}
 .btn-primary{background:#3a6adf;border:none;border-radius:8px;color:#fff;cursor:pointer;font:600 14px Barlow,sans-serif;height:40px;width:100%}
 .btn-primary:hover{background:#4a7aef}
 .login-err{color:#ff8080;font-size:13px;margin-top:10px;min-height:20px}
 .msg-bar{position:fixed;top:14px;right:20px;background:#1e2a4a;border:1px solid #3a5adf;border-radius:10px;padding:10px 16px;font:600 13px Barlow,sans-serif;color:#7eb3ff;z-index:999;display:none}
 .msg-bar.err{background:#2a1a1a;border-color:#df3a3a;color:#ff8080}
-.spinner{display:none;color:#6b7486;padding:40px;text-align:center;font-size:14px}
+.spinner{display:none;color:var(--muted);padding:40px;text-align:center;font-size:14px}
 .btn-detalle{background:#1e2a4a;border:1px solid #3a5adf;border-radius:10px;color:#7eb3ff;cursor:pointer;font:600 14px Barlow,sans-serif;padding:10px 20px;display:flex;align-items:center;gap:8px;width:100%}
 .btn-detalle:hover{background:#253560;border-color:#5a7aef}
 .btn-detalle svg{flex-shrink:0;transition:transform .25s}
 .btn-detalle.abierto svg{transform:rotate(180deg)}
-.panel-detalle{display:none;background:#151820;border:1px solid #222734;border-radius:12px;overflow:hidden}
+.panel-detalle{display:none;background:var(--surface);border:1px solid var(--border2);border-radius:12px;overflow:hidden}
 .panel-detalle.visible{display:block}
-.panel-tabs{display:flex;border-bottom:1px solid #222734}
-.panel-tab{flex:1;background:none;border:none;color:#6b7486;cursor:pointer;font:600 13px Barlow,sans-serif;padding:12px 8px;text-align:center;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid transparent;margin-bottom:-1px}
-.panel-tab:hover{color:#c4d0e8}
+.panel-tabs{display:flex;border-bottom:1px solid var(--border2)}
+.panel-tab{flex:1;background:none;border:none;color:var(--muted);cursor:pointer;font:600 13px Barlow,sans-serif;padding:12px 8px;text-align:center;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid transparent;margin-bottom:-1px}
+.panel-tab:hover{color:var(--text2)}
 .panel-tab.activo{color:#7eb3ff;border-bottom-color:#3a6adf}
 .panel-cuerpo{padding:16px 20px;max-height:380px;overflow-y:auto}
-.lista-turno{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #1a1f2e}
+.lista-turno{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--panel-row)}
 .lista-turno:last-child{border-bottom:none}
-.lt-fecha{font:400 12px Barlow,sans-serif;color:#6b7486;min-width:90px}
+.lt-fecha{font:400 12px Barlow,sans-serif;color:var(--muted);min-width:90px}
 .lt-badge{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;font:700 11px Barlow,sans-serif}
-.lt-desc{font:400 13px Barlow,sans-serif;color:#c4d0e8}
-.lt-desc small{color:#6b7486;font-size:11px;display:block;margin-top:1px}
-.vac-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1a1f2e}
+.lt-desc{font:400 13px Barlow,sans-serif;color:var(--text2)}
+.lt-desc small{color:var(--muted);font-size:11px;display:block;margin-top:1px}
+.vac-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--panel-row)}
 .vac-row:last-child{border-bottom:none}
-.vac-label{font:400 13px Barlow,sans-serif;color:#8d96a6}
-.vac-val{font:700 20px 'Barlow Condensed',sans-serif;color:#e9ecf2}
+.vac-label{font:400 13px Barlow,sans-serif;color:var(--muted2)}
+.vac-val{font:700 20px 'Barlow Condensed',sans-serif;color:var(--text)}
 .vac-val.pos{color:#5fe08f}
-.empty-msg{color:#6b7486;font:400 13px Barlow,sans-serif;padding:20px 0;text-align:center}
+.empty-msg{color:var(--muted);font:400 13px Barlow,sans-serif;padding:20px 0;text-align:center}
 .tab-short{display:none}
 @media(max-width:500px){
   .content{padding:12px}
@@ -133,6 +167,7 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
       <div class="sub" id="opLegajoLabel"></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
+      <button class="btn-theme" id="btnTheme" onclick="toggleTheme()" title="Cambiar tema">🌙</button>
       <a href="/" style="text-decoration:none"><button class="btn-link">← Panel</button></a>
       <button class="btn-link" onclick="auth.signOut()">Salir</button>
     </div>
@@ -153,9 +188,9 @@ body{background:#0d1017;color:#e9ecf2;font-family:Barlow,sans-serif;min-height:1
       <!-- Panel resumen -->
       <div class="panel-detalle visible" id="panelDetalle">
         <div class="panel-tabs">
-          <button class="panel-tab activo" id="tab-horarios" onclick="showTab('horarios')">Horarios</button>
-          <button class="panel-tab" id="tab-feriados" onclick="showTab('feriados')"><span class="full-label">Franco comp. (FX)</span><span class="tab-short">FX</span></button>
-          <button class="panel-tab" id="tab-vacaciones" onclick="showTab('vacaciones')">Vacaciones</button>
+          <button id="tab-horarios" class="panel-tab activo" onclick="showTab('horarios')"><span class="full-label">Horarios</span><span class="tab-short">🗓</span></button>
+          <button id="tab-feriados" class="panel-tab" onclick="showTab('feriados')"><span class="full-label">Francos</span><span class="tab-short">🔴</span></button>
+          <button id="tab-vacaciones" class="panel-tab" onclick="showTab('vacaciones')"><span class="full-label">Vacaciones</span><span class="tab-short">🌴</span></button>
         </div>
         <div class="panel-cuerpo" id="cuerpo-horarios"></div>
         <div class="panel-cuerpo" id="cuerpo-feriados" style="display:none"></div>
@@ -184,6 +219,22 @@ firebase.initializeApp({
 });
 const db=firebase.firestore(), auth=firebase.auth();
 const AREA='MASTER_TAPE';
+
+// Tema claro/oscuro
+(function(){
+  try{if(localStorage.getItem('mt_theme')==='light')document.body.classList.add('light');}catch(e){}
+})();
+function toggleTheme(){
+  const isLight=document.body.classList.toggle('light');
+  document.getElementById('btnTheme').textContent=isLight?'☀️':'🌙';
+  try{localStorage.setItem('mt_theme',isLight?'light':'dark');}catch(e){}
+}
+(function(){
+  try{
+    const btn=document.getElementById('btnTheme');
+    if(btn)btn.textContent=document.body.classList.contains('light')?'☀️':'🌙';
+  }catch(e){}
+})();
 
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -256,7 +307,6 @@ async function doLogin(){
 async function cargarOperador(){
   try{
     const snap=await db.collection('operadores')
-      .where('area','==',AREA)
       .where('email','==',currentUser.email.toLowerCase())
       .limit(1).get();
     if(snap.empty){
@@ -265,8 +315,19 @@ async function cargarOperador(){
       return;
     }
     opData={...snap.docs[0].data(),_id:snap.docs[0].id};
+    // Verificar si es relevo activo → usar 'RELEVO' como turnoKey
+    try{
+      const hoy=new Date().toISOString().substring(0,10);
+      const rlvSnap=await db.collection('master_tape_config').doc('RELEVO_CONFIG').get();
+      if(rlvSnap.exists){
+        const periodos=rlvSnap.data().periodos||[];
+        const p=periodos.find(p=>String(p.operadorLegajo||p.legajo)===String(opData.legajo)&&p.desde<=hoy&&p.hasta>=hoy);
+        if(p){opData._turnoKey='RELEVO';opData._relevoPeriodo=p;}
+      }
+    }catch(e){}
     document.getElementById('opNombreLabel').textContent=opData.nombre||'Mis Turnos';
-    document.getElementById('opLegajoLabel').textContent=opData.legajo?`Leg. ${opData.legajo}`:'Área: '+AREA;
+    const lbl=opData._turnoKey==='RELEVO'?'Relevo':(opData.legajo?`Leg. ${opData.legajo}`:'Área: '+AREA);
+    document.getElementById('opLegajoLabel').textContent=lbl;
     await cargarFeriados();
     await cargarTodo();
     document.getElementById('spinner').style.display='none';
@@ -291,7 +352,8 @@ async function cargarFeriados(){
 
 async function cargarTodo(){
   document.getElementById('mesLabel').textContent=`${MESES[mesM]} ${mesY}`;
-  const legajo=String(opData.legajo||opData._id);
+  const legajoReal=String(opData.legajo||opData._id);
+  const turnoKey=opData._turnoKey||legajoReal; // 'RELEVO' si es relevo activo
   const nd=diasEnMes(mesY,mesM);
   const hoy=new Date(), hoyStr=toYMD(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
 
@@ -303,6 +365,11 @@ async function cargarTodo(){
     todosOps.sort((a,b)=>(a.orden||99)-(b.orden||99));
   }catch(e){}
 
+  // Si es relevo, agregar entrada RELEVO a todosOps para que aparezca en la grilla
+  if(turnoKey==='RELEVO'&&!todosOps.find(o=>String(o.legajo||o._id)==='RELEVO')){
+    todosOps=[{legajo:'RELEVO',nombre:opData.nombre,_id:'RELEVO',orden:-1},...todosOps];
+  }
+
   // Cargar turnos del mes para todos los operadores
   const allIds=[];
   todosOps.forEach(op=>{
@@ -310,25 +377,31 @@ async function cargarTodo(){
     for(let d=1;d<=nd;d++) allIds.push(`MASTER_TAPE_${lg}_${toYMD(mesY,mesM,d)}`);
   });
   // También incluir los propios por si no estaba en la lista
-  for(let d=1;d<=nd;d++) allIds.push(`MASTER_TAPE_${legajo}_${toYMD(mesY,mesM,d)}`);
+  for(let d=1;d<=nd;d++) allIds.push(`MASTER_TAPE_${turnoKey}_${toYMD(mesY,mesM,d)}`);
   const uniqueIds=[...new Set(allIds)];
   const snaps=await Promise.all(uniqueIds.map(id=>db.collection('turnos').doc(id).get()));
   const cache={};
   snaps.forEach(s=>{if(s.exists)cache[s.id]={...s.data()};});
 
-  // Cargar saldos propios + pub_hasta
+  // Cargar saldos propios (siempre con legajoReal) + pub_hasta
   let saldoData={};
   try{
     const [sSnap, metaSnap]=await Promise.all([
-      db.collection('master_tape_config').doc(legajo).get(),
+      db.collection('master_tape_config').doc(legajoReal).get(),
       db.collection('master_tape_config').doc('_meta').get()
     ]);
     if(sSnap.exists)saldoData=sSnap.data();
     pubHasta=metaSnap.exists?(metaSnap.data().pub_hasta||null):null;
   }catch(e){}
 
-  _cachePanel={cache, legajo, nd, hoyStr, saldoData};
-  renderGrilla(cache, legajo, nd, hoyStr, todosOps);
+  // Cargar todos los turnos VAC del operador (histórico completo para contar tomadas)
+  let vacTurnosOp=[];
+  try{
+    const vSnap=await db.collection('turnos').where('legajo','==',legajoReal).where('tipo','==','VAC').get();
+    vacTurnosOp=vSnap.docs.map(d=>d.data());
+  }catch(e){}
+  _cachePanel={cache, legajo:turnoKey, nd, hoyStr, saldoData, vacTurnosOp};
+  renderGrilla(cache, turnoKey, nd, hoyStr, todosOps);
   renderPanel();
 }
 
@@ -517,24 +590,21 @@ function renderPanel(){
     const t=cache[id];
     if(!t)continue;
     const tipo=t.tipo;
-    if(!TIPOS_TRABAJO.has(tipo)&&tipo!=='FCO'&&tipo!=='FDO'&&tipo!=='FCOX')continue;
+    if(!TIPOS_TRABAJO.has(tipo)&&tipo!=='FCOX'&&tipo!=='HC')continue;
     const dw=new Date(mesY,mesM,d).getDay();
     const fer=esFeriado(fecha);
     const cl=CLS[tipo]||'k-';
     let horario='';
     let subtexto='';
-    if(TIPOS_TRABAJO.has(tipo)){
+    if(tipo==='HC'){
+      horario=t.ini&&(t.hora_fin||t.fin)?`${t.ini} a ${t.hora_fin||t.fin}`:'Horario especial';
+      subtexto=fer?'feriado':'turno';
+    } else if(TIPOS_TRABAJO.has(tipo)){
       horario=`${HORA_INICIO[tipo]} a ${HORA_FIN[tipo]}`;
       subtexto=fer?'feriado':'turno';
-    } else if(tipo==='FCO'){
-      horario='Franco';
-      subtexto='libre';
     } else if(tipo==='FCOX'){
       horario='Franco compensatorio';
       subtexto='FX tomado';
-    } else if(tipo==='FDO'){
-      horario='Feriado';
-      subtexto='libre';
     }
     hHTML+=`<div class="lista-turno">
       <div class="lt-fecha">${DOW_LARGO[dw]} ${d} ${MES_CORTO[mesM]}${fer&&TIPOS_TRABAJO.has(tipo)?' 🔴':''}</div>
@@ -570,12 +640,32 @@ function renderPanel(){
   if(!diasFcox&&pend===0) fHTML+=`<div style="margin-top:8px"><div class="empty-msg">Sin FX este mes.</div></div>`;
   document.getElementById('cuerpo-feriados').innerHTML=fHTML;
 
-  // --- Vacaciones: pendientes + períodos en próximos meses ---
-  const vacRest=saldoData.vac_restan??((saldoData.vac_2026??0)-(saldoData.vac_tomadas??0));
-  let vHTML=`<div class="vac-row" style="padding:16px 0"><span class="vac-label" style="color:#e9ecf2;font-weight:600;font-size:14px">Pendientes de tomar</span><span class="vac-val pos" style="font-size:28px">${vacRest} días</span></div>`;
-  vHTML+=`<div id="vac-periodos" style="border-top:1px solid #222734;margin-top:4px;padding-top:8px"><div class="empty-msg">Buscando períodos...</div></div>`;
+  // --- Vacaciones: fórmula dinámica igual a MasterTape ---
+  const s=saldoData;
+  const vacTomadas=(_cachePanel.vacTurnosOp||[]).length;
+  const vacYears=new Set([2024,2025,2026]);
+  Object.keys(s).forEach(k=>{const m=k.match(/^vac_(\d{4})$/);if(m)vacYears.add(+m[1]);});
+  const vacYearsList=[...vacYears].sort();
+  const baseYears=vacYearsList.reduce((sum,y)=>sum+(s[`vac_${y}`]??0),0);
+  const vacPend=s.vac_pendientes??null, vacAj=s.vac_ajuste??null;
+  let vacRest;
+  if(s.vac_restan!=null&&s.vac_tomadas!=null){
+    const bt=(s.vac_restan||0)+(s.vac_tomadas||0);
+    const extra=Math.max(0,baseYears+(vacPend??0)-(vacAj??0)-bt);
+    vacRest=s.vac_restan+(s.vac_tomadas-vacTomadas)+extra;
+  }else{
+    vacRest=(baseYears+(vacPend??0)-(vacAj??0))-vacTomadas;
+  }
+  const restanClr=vacRest<=0?'#ff8592':vacRest<=5?'#f2b84b':'#5fe08f';
+  let vHTML=`<div class="vac-row" style="padding:12px 0;border-bottom:1px solid #1e2434;margin-bottom:4px">
+    <span class="vac-label" style="color:#e9ecf2;font-weight:600;font-size:14px">Días que restan</span>
+    <span class="vac-val" style="font-size:28px;color:${restanClr}">${vacRest}</span>
+  </div>`;
+  vacYearsList.forEach(y=>{const v=s[`vac_${y}`]??null;if(v!==null)vHTML+=`<div class="vac-row"><span class="vac-label">${y}</span><span class="vac-val" style="font-size:16px;color:#c4cad5">${v}</span></div>`;});
+  if(vacPend!==null&&vacPend!==0)vHTML+=`<div class="vac-row"><span class="vac-label">Pend. anteriores</span><span class="vac-val" style="font-size:16px">${vacPend}</span></div>`;
+  vHTML+=`<div class="vac-row" style="border-top:1px solid #1e2434;margin-top:4px;padding-top:8px"><span class="vac-label">Tomadas</span><span class="vac-val" style="font-size:16px;color:#c4cad5">${vacTomadas}</span></div>`;
+  vHTML+=`<div id="vac-periodos" style="border-top:1px solid #1e2434;margin-top:8px;padding-top:8px"><div class="empty-msg">Buscando períodos...</div></div>`;
   document.getElementById('cuerpo-vacaciones').innerHTML=vHTML;
-  // Cargar VAC de los próximos 4 meses async
   cargarVacFuturas(legajo,cache,nd);
 }
 </script>
