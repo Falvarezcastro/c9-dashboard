@@ -330,7 +330,8 @@ async function cargarOperador(){
       }
     }catch(e){}
     document.getElementById('opNombreLabel').textContent=opData.nombre||'Mis Turnos';
-    const lbl=opData._turnoKey==='RELEVO'?'Relevo':(opData.legajo?`Leg. ${opData.legajo}`:'Área: '+AREA);
+    const dispLeg=opData.legajoNum||opData.legajo;
+    const lbl=opData._turnoKey==='RELEVO'?'Relevo':(dispLeg?`Leg. ${dispLeg}`:'Área: '+AREA);
     document.getElementById('opLegajoLabel').textContent=lbl;
     await cargarFeriados();
     await cargarTodo();
